@@ -95,7 +95,7 @@ anime:
     apiKey: 08a6bef260044f70c150251c79f2e476
     listId: '8556173'
 music:
-  api: https://meting.mikus.ink/api
+  api: https://meting.liveling.top
   playlists:
     - id: '10116198879'
       name: 我的喜欢
