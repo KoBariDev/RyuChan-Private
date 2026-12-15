@@ -1,5 +1,5 @@
 // 评论系统配置
-import type { Config } from "@interfaces/site";
+import type { Config } from "@/types/site";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import yaml from "js-yaml";
@@ -45,7 +45,6 @@ export const TMDB_CONFIG = config.anime?.tmdb;
 export const BILIBILI_CONFIG = config.anime?.bilibili;
 
 // GitHub 配置
-export const GITHUB_CONFIG = config.github;
 
 // 代码块的主题
 export const CODE_THEME = config.site.theme.code;
@@ -77,12 +76,20 @@ export const commentsConfig = config.comments;
 
 // Music 配置
 export const MUSIC_CONFIG = config.music || {
-  api: 'https://meting.mikus.ink/api',
+  api: 'https://meting.sdcom.top/api',
   playlists: []
 };
 
+// 天气组件配置（Open-Meteo，免 key）
+export const WEATHER_CONFIG = {
+  enable: config.weather?.enable ?? true,
+  city: config.weather?.city || '上海',
+  latitude: config.weather?.latitude ?? 31.23,
+  longitude: config.weather?.longitude ?? 121.47,
+};
+
 // 音乐 API 基址（Meting 兼容）
-export const MUSIC_API = config.music?.api || 'https://meting.mikus.ink/api';
+export const MUSIC_API = config.music?.api || 'https://meting.sdcom.top/api';
 
 // 创建翻译缓存
 const translationCache: Record<string, string> = {};

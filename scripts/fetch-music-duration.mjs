@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { parseBuffer } from 'music-metadata';
@@ -6,6 +7,7 @@ import yaml from 'js-yaml';
 
 const MUSIC_DATA_PATH = path.resolve('src/data/music.json');
 const CONFIG_PATH = path.resolve('ryuchan.config.yaml');
+const CUSTOM_PLAYLISTS_DIR = path.resolve('src/data/music-custom');
 const CONCURRENCY = 8;
 const RETRIES = 3;
 const SAVE_INTERVAL = 20; // incremental save every N resolved
@@ -23,6 +25,20 @@ function formatDuration(seconds) {
   return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
 }
 
+// 签名 URL 的 auth/r 参数每次请求都变，缓存与指纹必须按去掉签名参数的 URL 匹配，
+// 否则时长缓存永远失效、每次构建全量重抓。
+function normalizeUrlKey(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.delete('auth');
+    u.searchParams.delete('r');
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
@@ -33,7 +49,7 @@ function sleep(ms) {
  * @param {string} server 平台来源 netease | tencent
  */
 async function fetchPlaylistSongs(apiBase, playlistId, server = 'netease') {
-  const base = (apiBase || 'https://meting.mikus.ink/api').replace(/\/+$/, '');
+  const base = (apiBase || 'https://meting.sdcom.top/api').replace(/\/+$/, '');
   const apiUrl = `${base}?server=${encodeURIComponent(server || 'netease')}&type=playlist&id=${encodeURIComponent(playlistId)}`;
   log(`  🎵 Fetching playlist ${playlistId} (${server}) via ${base}...`);
   try {
@@ -282,6 +298,36 @@ function computeConfigFingerprint(playlists, apiBase) {
     .digest('hex');
 }
 
+/**
+ * Load custom playlist data from src/data/music-custom/*.yaml
+ * Returns { [id]: { name, songs: [...] } }
+ */
+function loadCustomPlaylists() {
+  try {
+    if (!fsSync.existsSync(CUSTOM_PLAYLISTS_DIR)) return {};
+    const result = {};
+    for (const f of fsSync.readdirSync(CUSTOM_PLAYLISTS_DIR).filter(x => x.endsWith('.yaml')).sort()) {
+      const d = yaml.load(fsSync.readFileSync(path.join(CUSTOM_PLAYLISTS_DIR, f), 'utf8'));
+      if (!d?.name) continue;
+      const id = f.replace(/\.yaml$/, '');
+      result[id] = {
+        name: d.name,
+        songs: (d.songs || []).map(s => ({
+          title: s.title || 'Unknown',
+          artist: s.artist || 'Unknown',
+          cover: s.cover || '',
+          url: s.url || '',
+          lrc: s.lrc || '',
+          duration: s.duration || ''
+        }))
+      };
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
 async function fetchMusicDuration() {
   try {
     // --- Load config ---
@@ -293,7 +339,7 @@ async function fetchMusicDuration() {
       log('Could not load config, using defaults');
     }
 
-    const apiBase = (config?.music?.api || 'https://meting.mikus.ink/api').replace(/\/+$/, '');
+    const apiBase = (config?.music?.api || 'https://meting.sdcom.top/api').replace(/\/+$/, '');
     const playlists = config?.music?.playlists || [];
 
     if (playlists.length === 0) {
@@ -328,14 +374,32 @@ async function fetchMusicDuration() {
         existingData = parsed;
       }
       existingData.songs.forEach(s => {
-        if (s.url && s.duration) urlToDuration.set(s.url, s.duration);
+        if (s.url && s.duration) urlToDuration.set(normalizeUrlKey(s.url), s.duration);
       });
       existingUrlFingerprint = existingData._urlFingerprint || null;
       existingConfigFingerprint = existingData._configFingerprint || null;
     } catch (e) { /* no existing data */ }
 
+    // --- Load custom playlists from src/data/music-custom ---
+    const customPlaylists = loadCustomPlaylists();
+    if (Object.keys(customPlaylists).length > 0) {
+      log(`🎵 Custom playlists from src/data/music-custom: ${Object.keys(customPlaylists).length} playlist(s)`);
+      for (const [id, pl] of Object.entries(customPlaylists)) {
+        if (!existingData.playlistSongs[id]) {
+          existingData.playlistSongs[id] = pl.songs;
+          log(`  ✅ Loaded custom playlist "${pl.name}": ${pl.songs.length} songs`);
+        }
+      }
+    }
+
     // --- Config fingerprint check (fast, no API calls) ---
-    const configFingerprint = computeConfigFingerprint(playlists, apiBase);
+    // Include custom playlist IDs in config fingerprint so changes trigger re-prefetch
+    const customIds = Object.keys(customPlaylists);
+    const fpPlaylists = [
+      ...playlists,
+      ...customIds.map(id => ({ id, type: 'custom' }))
+    ];
+    const configFingerprint = computeConfigFingerprint(fpPlaylists, apiBase);
 
     // --- Fetch all playlists in parallel ---
     const playlistResults = await Promise.all(
@@ -371,16 +435,17 @@ async function fetchMusicDuration() {
       playlistSongs[playlist.id] = [];
 
       for (const song of songs) {
-        if (!seenUrls.has(song.url)) {
-          seenUrls.add(song.url);
-          if (urlToDuration.has(song.url)) {
-            song.duration = urlToDuration.get(song.url);
+        const key = normalizeUrlKey(song.url);
+        if (!seenUrls.has(key)) {
+          seenUrls.add(key);
+          if (urlToDuration.has(key)) {
+            song.duration = urlToDuration.get(key);
           }
           allSongs.push(song);
-          urlToSong.set(song.url, song);
+          urlToSong.set(key, song);
           playlistSongs[playlist.id].push(song);
         } else {
-          playlistSongs[playlist.id].push(urlToSong.get(song.url));
+          playlistSongs[playlist.id].push(urlToSong.get(key));
         }
       }
     }

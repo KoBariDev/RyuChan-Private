@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import Showcase from "@/components/mdx/Showcase.astro";
 import { loadFriends } from "@/lib/load-friends";
-import FriendsEditPage from "@/components/write/FriendsEditPage";
+import FriendsEditPage from "@/features/editor/FriendsEditPage";
 
 const friends = loadFriends();
 
@@ -55,7 +55,8 @@ const sites = [
       >
         <Icon name="lucide:info" class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <p>
-          想要将你的网站添加到这里吗？点击右上角的 "Add Your Site" 按钮，提交一个 Pull Request 来编辑此页面！
+          想要将你的网站添加到这里吗？点击右上角的 "Add Your Site"
+          按钮，提交一个 Pull Request 来编辑此页面！
         </p>
       </div>
     </div>

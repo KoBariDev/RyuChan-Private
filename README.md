@@ -42,7 +42,13 @@
 - ✅ 追番管理（集成 TMDB API，支持动漫追踪和评分）  
 - ✅ 网站导航（分类资源导航，支持搜索和筛选）  
 - ✅ 静态页面（About、Friends、Projects 页面）  
-- ✅ 文章增强功能（阅读统计、赞赏、分享）  
+- ✅ 文章增强功能（阅读统计、赞赏、分享）
+- ✅ 音乐播放器（Meting 歌单 + 自定义歌单，全局播放、全屏歌词，歌词签名失效自动兜底）
+- ✅ 天气组件（侧边栏自动识别访客城市，Open-Meteo 免 key）
+- ✅ MDX 组件（提示框/折叠/Diff 图片对比/链接卡等 17 个，编辑器一键插入、发布自动补 import）
+- ✅ 思源黑体中文排版、首页文章卡滚动入场动画、页面切换交叉淡化
+- ✅ 相册与照片墙（在线管理，拍立得风格展示）
+- ✅ 评论系统三选一（Twikoo / Waline / Giscus），Umami 统计  
 
 ---
 
@@ -52,7 +58,8 @@ RyuChan 提供了强大的在线文章发布功能，让你无需本地开发环
 
 ### 🚀 核心功能  
 
-- **📝 富文本编辑器**: 支持Markdown语法，提供快捷键操作（Ctrl+B加粗、Ctrl+I斜体、Ctrl+K链接）  
+- **📝 编辑器**: 固定格式工具栏（标题/粗斜删/代码/链接/列表/引用/表格）+ 内容独立滚动，快捷键 Ctrl+B/I/K，右侧封面/文章设置/图片折叠面板
+- **🧩 MDX 组件菜单**: 工具栏一键插入 17 个 MDX 组件，选 .mdx 格式发布时自动注入 import，不用手写  
 - **🖼️ 图片管理**: 支持本地上传和URL链接，拖拽操作，自动生成Markdown引用  
 - **🎨 封面设置**: 拖拽或上传图片作为文章封面  
 - **👀 实时预览**: 边写边预览，所见即所得的渲染效果  
@@ -91,11 +98,11 @@ RyuChan 提供了革命性的可视化配置编辑器，让你通过Web界面轻
 
 ### 🎯 核心功能  
 
-- **🎨 可视化界面**: 直观的表单控件替代复杂的YAML语法 [4-cite-0](#4-cite-0)   
-- **📸 图片上传**: 直接上传网站图标、头像等图片资源 [4-cite-1](#4-cite-1)   
-- **🔗 社交链接管理**: 可视化添加、删除、排序社交媒体链接 [4-cite-2](#4-cite-2)   
-- **⚡ 实时预览**: 配置更改即时生效，支持可视化/代码模式切换 [4-cite-3](#4-cite-3)   
-- **🔒 安全保存**: 基于GitHub API的安全认证，配置变更直接提交到仓库 [4-cite-4](#4-cite-4)   
+- **🎨 可视化界面**: 直观的表单控件替代复杂的YAML语法   
+- **📸 图片上传**: 直接上传网站图标、头像等图片资源   
+- **🔗 社交链接管理**: 可视化添加、删除、排序社交媒体链接   
+- **⚡ 实时预览**: 配置更改即时生效，支持可视化/代码模式切换   
+- **🔒 安全保存**: 基于GitHub API的安全认证，配置变更直接提交到仓库   
 
 ### 📋 支持的配置项  
 
@@ -108,7 +115,7 @@ RyuChan 提供了革命性的可视化配置编辑器，让你通过Web界面轻
 
 ### 🚀 快速开始  
 
-1. **访问配置页面**: 浏览器打开 `/config` [4-cite-5](#4-cite-5)   
+1. **访问配置页面**: 浏览器打开 `/config`   
 2. **身份验证**: 导入GitHub App的.pem私钥文件  
 3. **可视化编辑**:   
    - 在表单中修改各项设置  
@@ -175,11 +182,69 @@ pnpm i
 **首次运行或更新内容后**，请先执行 `search:index` 来生成搜索索引：
 
 ```
-# 生成搜索索引以供开发时使用  [2](#header-2)
+# 生成搜索索引以供开发时使用
 pnpm run search:index  
   
 pnpm run dev
 ```
+
+
+## 🚀 部署
+
+单仓部署，内容、配置和代码都在本仓库，推送即自动构建。任选一种：
+
+在平台控制台连接本仓库即可，push 到 `main` 自动构建部署，构建命令 `pnpm build`，输出目录 `dist`：
+
+- **Cloudflare Workers**：Workers & Pages → 创建 Worker → 连接 Git 仓库（仓库自带 `wrangler.toml`，静态资源托管 `dist`）。
+- **Cloudflare Pages**：Workers & Pages → 创建 Pages 项目 → 连接 Git 仓库。
+- **Vercel**：Add New Project → 导入本仓库，框架预设选 Astro。
+
+## 📁 目录结构
+
+```
+ryuchan.config.yaml     # 站点配置（也可通过 /config 在线编辑）
+src/content/blog/       # 文章（Markdown / MDX）
+src/content/about/      # 关于页内容
+src/data/               # 友链 friends.yaml、项目 projects.yaml、导航 navigation.yaml、
+                        # 相册 albums.json、音乐 music.json 与自定义歌单 music-custom/
+public/                 # 图片等静态资源（文章配图在 public/images/）
+src/pages/              # 页面路由
+src/components/         # 组件（mdx/ 为文章组件，sidebar/ 含天气组件）
+src/features/           # editor/ 在线编辑，music/ 音乐播放器
+```
+
+## 🎵 音乐
+
+- 歌单在 `ryuchan.config.yaml` 的 `music.playlists` 配置，支持网易云 / QQ 音乐（Meting API，默认 `https://meting.sdcom.top/api`，可在 `music.api` 改）和自定义歌单。
+- 注意：公共 Meting 实例没有会员 Cookie，VIP 歌曲无法播放；需要的话可自部署 Meting-API 并填自己的 Cookie。
+- 自定义歌单放在 `src/data/music-custom/*.yaml`，格式见目录内示例；在 `/config` 里也能可视化编辑。
+- 构建前会自动抓取歌曲时长并缓存到 `src/data/music.json`（`pnpm prefetch:music` 可手动触发）；缓存按去签名参数的 URL 匹配，命中时约 1 秒。
+
+## 🌤️ 天气组件
+
+侧边栏分类上方显示天气：自动按 IP 识别访客城市并显示在标题位置，温度右侧显示状况与今日高低温；「用我的位置」可精确定位到区。在 `ryuchan.config.yaml` 的 `weather` 段改默认城市或关闭（`enable: false`）。数据来自 Open-Meteo，免费免 key。
+
+## ⚡ 构建说明
+
+完整构建约 40 秒：已移除压缩插件（平台自带 gzip/brotli）、音乐时长走缓存、页面开启 prefetch 预加载。部署只用平台 Git 集成（Vercel / Cloudflare Workers Builds），不要再加 Actions 部署工作流，避免重复构建。
+
+## 🔄 从双仓分离版迁移
+
+旧版本（v3.x 双仓版）把内容放在独立的 RyuChan-Content 仓库，现已回退为单仓。迁移方法：把内容仓的文件拷回本仓库对应位置即可——
+
+| 内容仓路径 | 本仓库路径 |
+|-----------|-----------|
+| `src/content/blog/src/*` | `src/content/blog/` |
+| `src/content/about/src/*` | `src/content/about/` |
+| `assets/images/*` | `public/images/` |
+| `assets/albums/*` | `public/image/albums/` |
+| `assets/media/*` | `public/image/` |
+| `assets/brand/*`（含 qrcode/） | `public/`（平铺） |
+| `src/content/music/custom/*` | `src/data/music-custom/` |
+| 各模块 `config.yaml` | 合并为根目录 `ryuchan.config.yaml`（参考本仓库示例） |
+| 友链/项目/导航/相册独立 YAML | 合并为 `src/data/friends.yaml` / `projects.yaml` / `navigation.yaml` / `albums.json` |
+
+迁移后删除内容仓的 dispatch 工作流和前端仓的 `CONTENT_*` 环境变量即可。
 
 ## 🔧 配置
 
@@ -278,7 +343,7 @@ menu:
 
 ## 📝 许可证
 
-本项目采用 [MIT 许可证](https://app.devin.ai/search/LICENSE)。
+本项目采用 [MIT 许可证](LICENSE)。
 
 ## 🤝 贡献
 

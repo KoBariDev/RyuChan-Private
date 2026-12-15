@@ -94,8 +94,13 @@ anime:
   tmdb:
     apiKey: 08a6bef260044f70c150251c79f2e476
     listId: '8556173'
+weather:
+  enable: true
+  city: 上海
+  latitude: 31.23
+  longitude: 121.47
 music:
-  api: https://meting.liveling.top
+  api: https://meting.sdcom.top/api
   playlists:
     - id: '10116198879'
       name: 我的喜欢

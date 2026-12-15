@@ -1,8 +1,9 @@
 ---  
-import { USER_AVATAR, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig, USER_DESCRIPTION, USER_NAME } from "../../config";  
+import { USER_AVATAR, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig, USER_DESCRIPTION, USER_NAME, WEATHER_CONFIG } from "../../config";
+import WeatherBar from "./WeatherBar.astro";  
 import { Icon } from "astro-icon/components";   
 import { Image } from "astro:assets";  
-import { getAllPosts, getCategoriesWithPosts, getTagsWithCount } from "@utils/blogUtils";  
+import { getAllPosts, getCategoriesWithPosts, getTagsWithCount } from "@/lib/blogUtils";  
   
 // 获取所有博客文章和分类信息  
 const allPosts = await getAllPosts();  
@@ -134,6 +135,8 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
   </div>  
 </div>  
   
+{WEATHER_CONFIG.enable && <WeatherBar />}
+
 <!-- 第二个盒子：分类列表 -->  
 <div class="card-base p-3 mb-4">  
   <div class="font-bold transition text-lg text-base-content relative ml-4 mb-2 before:w-1 before:h-4 before:rounded-md before:bg-primary before:absolute before:left-[-16px] before:top-[5.5px]">  
@@ -209,7 +212,7 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
     {tagEntries.length > 8 && (  
       <div class="hidden-tags" style="display: none;">  
         <div class="flex gap-1 flex-wrap mt-1">  
-          {tagEntries.slice(8).map(([tag, count]) => (  
+          {tagEntries.slice(8).map(([tag]) => (  
             <a href={`/blog/tag/${tag}`} aria-label={`View all posts with the ${tag} tag`} class="h-6 text-base px-2 rounded-md border border-secondary text-base-content hover:bg-secondary hover:text-secondary-content hover:scale-110 transition-all inline-flex items-center justify-center">  
               {tag}  
             </a>  
