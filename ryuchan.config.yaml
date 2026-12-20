@@ -100,7 +100,7 @@ weather:
   latitude: 31.23
   longitude: 121.47
 music:
-  api: https://meting.sdcom.top/api
+  api: http://ddns.131714.xyz:23456/api
   playlists:
     - id: '10116198879'
       name: 我的喜欢
