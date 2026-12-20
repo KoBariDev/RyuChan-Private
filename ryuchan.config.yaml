@@ -105,12 +105,9 @@ music:
     - id: '10116198879'
       name: 我的喜欢
       server: netease
-    - id: '7039749142'
-      name: 周杰伦
-      server: tencent
-    - id: '7559655733'
-      name: 王力宏
-      server: tencent
+    - id: '3197517896'
+      name: 网易云精选
+      server: netease
     - id: '17966019560'
       name: 告五人
       server: netease
