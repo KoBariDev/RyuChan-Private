@@ -100,7 +100,7 @@ weather:
   latitude: 31.23
   longitude: 121.47
 music:
-  api: http://ddns.131714.xyz:23456/api
+  api: https://music.kobari.de5.net/api
   playlists:
     - id: '10116198879'
       name: 我的喜欢
