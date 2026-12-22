@@ -44,7 +44,13 @@ interface Props {
 }
 
 const { blog, prevPost, nextPost } = Astro.props;
-const { Content, remarkPluginFrontmatter, headings } = await blog.render();
+const { Content, remarkPluginFrontmatter, headings: rawHeadings } =
+  await blog.render();
+// 与 rehypeDemoteH1 的智能偏移保持一致：正文 # 起手时目录层级整体 +1，
+// 使目录缩进与渲染后的标题层级对齐；## 起手不变。
+const headings = rawHeadings.some((h) => h.depth === 1)
+  ? rawHeadings.map((h) => ({ ...h, depth: Math.min(h.depth + 1, 6) }))
+  : rawHeadings;
 const displayDate = blog.data.pubDate
   ? dayjs(blog.data.pubDate).format(DATE_FORMAT)
   : "";
@@ -123,7 +129,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
       commentsConfig.type === "giscus" &&
       commentsConfig.giscus && (
         <>
-          <h1 class="text-2xl font-bold">Comments</h1>
+          <h2 class="text-2xl font-bold">Comments</h2>
           <MainCard>
             <section class="comments">
               <Giscus {...commentsConfig.giscus} />
@@ -138,7 +144,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
       commentsConfig.type === "waline" &&
       commentsConfig.waline && (
         <>
-          <h1 class="text-2xl font-bold">Comments</h1>
+          <h2 class="text-2xl font-bold">Comments</h2>
           <MainCard>
             <section class="comments">
               <Waline {...commentsConfig.waline} />
@@ -152,7 +158,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
       commentsConfig.type === "twikoo" &&
       commentsConfig.twikoo && (
         <>
-          <h1 class="text-2xl font-bold">Comments</h1>
+          <h2 class="text-2xl font-bold">Comments</h2>
           <MainCard>
             <section class="comments">
               <Twikoo {...commentsConfig.twikoo} />
