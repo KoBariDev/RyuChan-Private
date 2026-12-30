@@ -16,7 +16,7 @@ site:
     pageSize: 8
   banner:
     # 首次访问默认模式：normal / fullscreen / background / hidden；访客手动切换后以其选择为准
-    defaultMode: hidden
+    defaultMode: normal
     enableRandom: true
     randomUrl: https://t.alcy.cc/ycy
     randomCount: 5
