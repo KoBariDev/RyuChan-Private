@@ -9,7 +9,7 @@ site:
     light: cmyk
     dark: night
     code: snazzy-light
-    codeDark: tokyo-night
+    codeDark: aurora-x
     # 首次访问默认模式：light / dark / system（跟随系统）；访客手动切换后以其选择为准
     default: dark
   date_format: ddd MMM DD YYYY
@@ -177,8 +177,8 @@ user:
   name: KoBariDev
   description: Ciallo～(∠・ω<)⌒★
   site: https://hub.131714.xyz
-  avatar: /profile.png
-  title_image: /logo.png
+  avatar: /profile.webp
+  title_image: /logo.webp
   qr_wechat: /WeChat.jpg
   qr_alipay: /Alipay.jpg
   sidebar:

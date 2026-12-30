@@ -45,7 +45,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 ---      
       
 <!-- 桌面端透明导航栏 -->      
-<nav class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-opacity duration-300 ease-out opacity-100 pointer-events-auto" id="navbar-desktop" style="will-change: opacity; transform: translateZ(0); backface-visibility: hidden;">      
+<nav class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-opacity duration-300 ease-out opacity-100 pointer-events-auto" id="navbar-desktop" transition:persist="navbar-desktop" style="will-change: opacity; transform: translateZ(0); backface-visibility: hidden;">      
   <div class="max-w-blog mx-auto px-4">      
     <!-- 透明背景，添加毛玻璃效果 -->      
     <div id="navbar-bg" class="bg-base-100/80 backdrop-blur-xl border border-white/20 px-6 py-0 rounded-full shadow-2xl transition-colors duration-300">
@@ -117,7 +117,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 </nav>      
       
 <!-- 移动端顶部悬浮导航栏 -->
-<nav id="navbar-mobile" class="fixed top-0 left-0 right-0 z-50 md:hidden transition-all duration-300 ease-out" style="will-change: transform, opacity; transform: translateZ(0); backface-visibility: hidden;">
+<nav id="navbar-mobile" transition:persist="navbar-mobile" class="fixed top-0 left-0 right-0 z-50 md:hidden transition-all duration-300 ease-out" style="will-change: transform, opacity; transform: translateZ(0); backface-visibility: hidden;">
   <div class="max-w-blog mx-auto px-2 pt-2">
     <div class="flex items-center justify-between px-4 py-3 bg-base-100/80 backdrop-blur-xl rounded-full shadow-2xl border border-white/20 w-full">
       <!-- 移动端头像 - 点击跳到首页 -->
@@ -186,23 +186,23 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       
 <!-- 左侧栏布局：竖列，hover 展开；autohide 时藏到左边缘，感应带+把手提示 -->
 <div class="rail-zone" aria-hidden="true"></div>
-<nav id="navbar-rail" class="rail-nav" aria-label="左侧导航">
+<nav id="navbar-rail" transition:persist="navbar-rail" class="rail-nav" aria-label="左侧导航">
   <a href="/" class="rail-me" aria-label="首页">
     <img src={USER_AVATAR} alt={USER_NAME} class="rail-ava" />
     <span class="rail-lab"><b>{USER_NAME}</b><small>{USER_DESCRIPTION}</small></span>
   </a>
-  <form action="/blog/search" method="get" class="rail-search">
+  <a href="/blog/search" class="rail-item" title="搜索" aria-label="搜索">
     <Icon name="lucide:search" class="w-5 h-5 flex-none" />
-    <input type="text" name="q" placeholder="搜索文章…" aria-label="搜索" class="rail-lab" />
-  </form>
+    <span class="rail-lab">搜索</span>
+  </a>
   <div class="rail-menu">
-    <a href="/" class:list={["rail-item", currentPath === "/" && "on"]}>
+    <a href="/" data-astro-prefetch="viewport" class:list={["rail-item", currentPath === "/" && "on"]}>
       <Icon name="lucide:home" class="w-5 h-5 flex-none" />
       <span class="rail-lab">首页</span>
     </a>
     {typedMenu.map((item) => (
       <>
-        <a href={item.href} target={item.target || "_self"} class:list={["rail-item", isActivePath(item.href) && "on"]}>
+        <a href={item.href} data-astro-prefetch="viewport" target={item.target || "_self"} class:list={["rail-item", isActivePath(item.href) && "on"]}>
           <Icon name={item.svg} class="w-5 h-5 flex-none" />
           <span class="rail-lab">{item.text}</span>
         </a>
@@ -217,6 +217,11 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
     <div class="rail-sep"></div>
   </div>
   <div class="rail-sp"></div>
+  <div class="rail-trio-rows">
+    <a href="/blog/tags" class:list={["rail-item", isActivePath("/blog/tags") && "on"]} title="标签" aria-label="标签"><Icon name="lucide:tag" class="w-5 h-5 flex-none" /><span class="rail-lab">标签</span></a>
+    <a href="/blog/categories" class:list={["rail-item", isActivePath("/blog/categories") && "on"]} title="分类" aria-label="分类"><Icon name="lucide:folder" class="w-5 h-5 flex-none" /><span class="rail-lab">分类</span></a>
+    <a href="/blog/archives" class:list={["rail-item", isActivePath("/blog/archives") && "on"]} title="归档" aria-label="归档"><Icon name="lucide:archive" class="w-5 h-5 flex-none" /><span class="rail-lab">归档</span></a>
+  </div>
   <div class="rail-tools">
     <div class="rail-item rail-toolrow">
       <ThemeToggle className="btn btn-ghost btn-circle btn-sm text-primary" />
@@ -233,20 +238,6 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       <span class="rail-lab">统计</span>
     </button>
   )}
-    <div class="rail-trio-one" title="标签 / 分类 / 归档" aria-hidden="true">
-      <Icon name="lucide:library" class="w-5 h-5" />
-    </div>
-    <div class="rail-trio">
-      <a href="/blog/tags" class:list={[isActivePath("/blog/tags") && "on"]} title="标签" aria-label="标签">
-        <Icon name="lucide:tag" class="w-5 h-5" /><span>标签</span>
-      </a>
-      <a href="/blog/categories" class:list={[isActivePath("/blog/categories") && "on"]} title="分类" aria-label="分类">
-        <Icon name="lucide:folder" class="w-5 h-5" /><span>分类</span>
-      </a>
-      <a href="/blog/archives" class:list={[isActivePath("/blog/archives") && "on"]} title="归档" aria-label="归档">
-        <Icon name="lucide:archive" class="w-5 h-5" /><span>归档</span>
-      </a>
-    </div>
 </nav>
 <div class="rail-handle" aria-hidden="true"><span>›</span><i></i><i></i><i></i></div>
 
@@ -256,7 +247,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
   <div><b data-rail-views>-</b><span>访问量</span></div>
   <div><b data-rail-visitors>-</b><span>访客数</span></div>
 </div>
-<nav id="navbar-dock" class="dock-nav" aria-label="底部导航">
+<nav id="navbar-dock" transition:persist="navbar-dock" class="dock-nav" aria-label="底部导航">
   <a href="/" class:list={["dock-item", currentPath === "/" && "on"]}>
     <Icon name="lucide:home" class="w-6 h-6" />
     <span>首页</span>
@@ -280,6 +271,14 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 <script>
   // 触屏（iPad 等无 hover）：点把手/感应带唤出左栏并展开，点外面收回
   document.addEventListener("astro:page-load", () => {
+    // persist 后高亮按当前路径同步
+    const path = location.pathname;
+    document.querySelectorAll(".rail-item[href], .rail-trio a[href], .dock-item[href], #navbar-desktop a[href]").forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      const on = href === "/" ? path === "/" : path.startsWith(href);
+      a.classList.toggle("on", on);
+      a.classList.toggle("nav-on", on);
+    });
     const rail = document.getElementById("navbar-rail");
     if (!rail || rail.dataset.touchBound) return;
     rail.dataset.touchBound = "1";
@@ -310,6 +309,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
     });
     document.querySelector("[data-rail-stats]")?.addEventListener("click", (e) => {
       e.stopPropagation();
+      document.querySelectorAll("[data-layout-panel]").forEach((p) => p.setAttribute("hidden", ""));
       const pop = document.querySelector("[data-rail-stats-pop]");
       if (!pop) return;
       const willOpen = pop.hasAttribute("hidden");
