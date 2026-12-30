@@ -1,0 +1,202 @@
+---
+import { Icon } from "astro-icon/components";
+import { SITE_LAYOUT } from "@config";
+
+// 布局按钮 + 面板：放在导航栏里（顶部/左侧栏/Dock 各一份），面板默认关闭。
+// 访客选择存 localStorage("ryuchan-layout")，未选过用配置默认值。
+const themes = [
+  { name: "light", color: "#ffffff" }, { name: "dark", color: "#1d232a" },
+  { name: "cupcake", color: "#65c3c8" }, { name: "bumblebee", color: "#e0a82e" },
+  { name: "emerald", color: "#66cc8a" }, { name: "corporate", color: "#4b6bfb" },
+  { name: "synthwave", color: "#e779c1" }, { name: "retro", color: "#ef9995" },
+  { name: "cyberpunk", color: "#ff7598" }, { name: "valentine", color: "#e96d7b" },
+  { name: "halloween", color: "#f28c18" }, { name: "garden", color: "#fe0075" },
+  { name: "forest", color: "#1eb854" }, { name: "aqua", color: "#09ecf3" },
+  { name: "lofi", color: "#808080" }, { name: "pastel", color: "#d1c1d7" },
+  { name: "fantasy", color: "#6e0b75" }, { name: "wireframe", color: "#b8b8b8" },
+  { name: "black", color: "#000000" }, { name: "luxury", color: "#ffffff" },
+  { name: "dracula", color: "#ff79c6" }, { name: "cmyk", color: "#45AEEE" },
+  { name: "autumn", color: "#8C0327" }, { name: "business", color: "#1C4E80" },
+  { name: "acid", color: "#FF00F4" }, { name: "lemonade", color: "#519903" },
+  { name: "night", color: "#38bdf8" }, { name: "coffee", color: "#DB924B" },
+  { name: "winter", color: "#047AFF" },
+];
+const { className = "btn btn-ghost btn-circle hover:bg-white/10 text-primary" } = Astro.props;
+---
+
+<div class="layout-settings">
+  <button type="button" class={className} data-layout-toggle title="外观" aria-label="外观设置">
+    <Icon name="material-symbols:dashboard-customize-outline-rounded" class="w-5 h-5" />
+  </button>
+  <div class="layout-panel" data-layout-panel hidden>
+    <h5>外观</h5>
+    <a href="/config" class="layout-config-link">
+      <Icon name="material-symbols:settings-outline" class="w-4 h-4" /> 站点配置
+    </a>
+    <div class="layout-lab layout-sec-desktop">导航位置</div>
+    <div class="layout-seg layout-sec-desktop">
+      <button type="button" data-navpos="top">上</button>
+      <button type="button" data-navpos="dock">下</button>
+      <button type="button" data-navpos="left">左</button>
+      <button type="button" data-navpos="right">右</button>
+    </div>
+    <div class="layout-lab layout-sec-desktop">文章卡片</div>
+    <div class="layout-seg layout-sec-desktop">
+      <button type="button" data-layout-key="posts" data-layout-value="magazine">杂志网格</button>
+      <button type="button" data-layout-key="posts" data-layout-value="magazine-list">杂志列表</button>
+      <button type="button" data-layout-key="posts" data-layout-value="grid">网格</button>
+      <button type="button" data-layout-key="posts" data-layout-value="list">列表</button>
+    </div>
+    <div class="layout-lab">Banner 模式</div>
+    <div class="layout-seg">
+      <button type="button" data-banner-seg="normal">Banner</button>
+      <button type="button" data-banner-seg="fullscreen">全屏</button>
+      <button type="button" data-banner-seg="background">背景</button>
+      <button type="button" data-banner-seg="hidden">隐藏</button>
+    </div>
+    <div class="layout-lab">主题色板</div>
+    <div class="layout-themes">
+      {themes.map((theme) => (
+        <button type="button" data-panel-theme={theme.name} title={theme.name} aria-label={theme.name}>
+          <span style={`background-color: ${theme.color};`}></span>
+          <em>{theme.name}</em>
+        </button>
+      ))}
+    </div>
+    <button type="button" class="layout-reset" data-layout-reset>恢复站点默认</button>
+  </div>
+</div>
+
+<script define:vars={{ SITE_LAYOUT }} is:inline>
+  (function () {
+    if (window.__ryuchanLayoutInit) return;
+    window.__ryuchanLayoutInit = true;
+
+    function currentLayout() {
+      let stored = {};
+      try { stored = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}"); } catch {}
+      return {
+        navbar: ["top", "rail", "dock"].includes(stored.navbar) ? stored.navbar : SITE_LAYOUT.navbar,
+        posts: ["list", "grid", "magazine"].includes(stored.posts) ? stored.posts : SITE_LAYOUT.posts,
+        autohide: typeof stored.autohide === "boolean" ? stored.autohide : SITE_LAYOUT.autohide,
+        railSide: ["left", "right"].includes(stored.railSide) ? stored.railSide : SITE_LAYOUT.railSide,
+        showStats: stored.showStats !== false,
+      };
+    }
+    function apply(layout) {
+      const el = document.documentElement;
+      el.setAttribute("data-navbar", layout.navbar);
+      el.setAttribute("data-posts", layout.posts);
+      el.setAttribute("data-autohide", String(layout.autohide));
+      el.setAttribute("data-rail-side", layout.railSide);
+      el.setAttribute("data-show-stats", String(layout.showStats));
+      const pos = layout.navbar === "rail" ? layout.railSide : layout.navbar;
+      document.querySelectorAll("[data-navpos]").forEach((btn) =>
+        btn.classList.toggle("on", btn.getAttribute("data-navpos") === pos));
+      document.querySelectorAll("[data-layout-key]").forEach((btn) => {
+        const key = btn.getAttribute("data-layout-key");
+        btn.classList.toggle("on", btn.getAttribute("data-layout-value") === String(layout[key]));
+      });
+    }
+    function save(layout) {
+      localStorage.setItem("ryuchan-layout", JSON.stringify(layout));
+      apply(layout);
+    }
+
+    document.addEventListener("astro:page-load", () => {
+      apply(currentLayout());
+      document.querySelectorAll("[data-layout-toggle]").forEach((btn, i) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        const ownPanel = btn.closest(".layout-settings")?.querySelector("[data-layout-panel]");
+        if (ownPanel && !ownPanel.id) ownPanel.id = "layout-panel-" + i;
+        btn.dataset.panelId = ownPanel?.id || "";
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const panel = document.getElementById(btn.dataset.panelId);
+          const willOpen = panel?.hasAttribute("hidden");
+          document.querySelectorAll("[data-layout-panel]").forEach((p) => p.setAttribute("hidden", ""));
+          document.querySelectorAll("[data-layout-toggle]").forEach((b) => b.classList.remove("layout-open"));
+          if (willOpen && panel) {
+            // 面板移到 body，避免被左栏 overflow/transform 裁剪
+            document.body.appendChild(panel);
+            panel.removeAttribute("hidden");
+            btn.classList.add("layout-open");
+          }
+        });
+      });
+      document.querySelectorAll("[data-navpos]").forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const layout = currentLayout();
+          const pos = btn.getAttribute("data-navpos");
+          if (pos === "left" || pos === "right") { layout.navbar = "rail"; layout.railSide = pos; }
+          else layout.navbar = pos;
+          save(layout);
+        });
+      });
+      document.querySelectorAll("[data-layout-key]").forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const layout = currentLayout();
+          const key = btn.getAttribute("data-layout-key");
+          const value = btn.getAttribute("data-layout-value");
+          layout[key] = (key === "autohide" || key === "showStats") ? value === "true" : value;
+          save(layout);
+        });
+      });
+      const syncBannerSeg = () => {
+        const mode = document.documentElement.getAttribute("data-banner-mode") || "normal";
+        document.querySelectorAll("[data-banner-seg]").forEach((b) =>
+          b.classList.toggle("on", b.getAttribute("data-banner-seg") === mode));
+      };
+      syncBannerSeg();
+      document.querySelectorAll("[data-banner-seg]").forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const mode = btn.getAttribute("data-banner-seg");
+          document.documentElement.setAttribute("data-banner-mode", mode);
+          localStorage.setItem("banner-mode", mode);
+          syncBannerSeg();
+        });
+      });
+      const syncPanelTheme = () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        document.querySelectorAll("[data-panel-theme]").forEach((b) =>
+          b.classList.toggle("on", b.getAttribute("data-panel-theme") === cur));
+      };
+      syncPanelTheme();
+      document.querySelectorAll("[data-panel-theme]").forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const theme = btn.getAttribute("data-panel-theme");
+          document.documentElement.setAttribute("data-theme", theme);
+          localStorage.setItem("theme", theme);
+          const isDark = ["dark","synthwave","halloween","forest","black","luxury","dracula","business","night","coffee"].includes(theme);
+          document.documentElement.setAttribute("data-theme-type", isDark ? "dark" : "light");
+          syncPanelTheme();
+        });
+      });
+      document.querySelectorAll("[data-layout-reset]").forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          localStorage.removeItem("ryuchan-layout");
+          apply(currentLayout());
+        });
+      });
+    });
+    const closePanels = () => {
+      document.querySelectorAll("[data-layout-panel]").forEach((p) => p.setAttribute("hidden", ""));
+      document.querySelectorAll("[data-layout-toggle]").forEach((b) => b.classList.remove("layout-open"));
+    };
+    document.addEventListener("astro:before-swap", closePanels);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".layout-settings, [data-layout-panel]")) closePanels();
+    });
+  })();
+</script>

@@ -484,6 +484,33 @@ export function ConfigPage() {
                                             />
                                             <label className="label py-1"><span className="label-text-alt text-base-content/50">仅首次访问生效，访客手动切换后以其选择为准</span></label>
                                         </div>
+                                        <div className="form-control w-full">
+                                            <label className="label"><span className="label-text font-medium">默认导航布局</span></label>
+                                            <CustomSelect
+                                                value={parsedConfig?.site?.layout?.navbar || 'rail'}
+                                                onChange={val => updateConfigValue('site.layout.navbar', val)}
+                                                options={[
+                                                    { value: 'rail', label: '左侧栏 (rail)' },
+                                                    { value: 'top', label: '顶部胶囊 (top)' },
+                                                    { value: 'dock', label: '底部 Dock (dock)' },
+                                                ]}
+                                            />
+                                            <label className="label py-1"><span className="label-text-alt text-base-content/50">访客可在导航栏「布局」面板切换</span></label>
+                                        </div>
+                                        <div className="form-control w-full">
+                                            <label className="label"><span className="label-text font-medium">默认文章布局</span></label>
+                                            <CustomSelect
+                                                value={parsedConfig?.site?.layout?.posts || 'magazine'}
+                                                onChange={val => updateConfigValue('site.layout.posts', val)}
+                                                options={[
+                                                    { value: 'magazine', label: '杂志网格 (magazine)' },
+                                                    { value: 'magazine-list', label: '杂志列表 (magazine-list)' },
+                                                    { value: 'grid', label: '双列网格 (grid)' },
+                                                    { value: 'list', label: '横向列表 (list)' },
+                                                ]}
+                                            />
+                                            <label className="label py-1"><span className="label-text-alt text-base-content/50">左侧栏自动隐藏在配置 site.layout.autohide</span></label>
+                                        </div>
                                     </div>
 
                                     {/* ICP Info */}

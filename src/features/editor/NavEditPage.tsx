@@ -677,13 +677,13 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="relative flex-1 max-w-2xl">
+          <div className="relative flex items-center justify-center">
+            <div className="relative w-full max-w-2xl">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">{svg.search}</div>
               <input type="text" className="block w-full pl-11 pr-4 py-3 bg-base-100 border-none rounded-3xl text-base-content placeholder-base-content/40 focus:ring-2 focus:ring-primary/50 focus:bg-base-100 shadow-sm transition-all duration-300" placeholder="搜索资源..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
             </div>
             {!globalEditMode && (
-              <button onClick={handleEnterEditMode} className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20 shrink-0">{svg.edit} 编辑</button>
+              <button onClick={handleEnterEditMode} className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20 shrink-0 absolute right-0">{svg.edit} 编辑</button>
             )}
           </div>
 

@@ -7,7 +7,7 @@ import { defineConfig } from "astro/config";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import { CODE_THEME, USER_SITE, GITHUB_CONFIG } from "./src/config.ts";
+import { CODE_THEME, CODE_THEME_DARK, USER_SITE, GITHUB_CONFIG } from "./src/config.ts";
 
 import updateConfig from "./src/integration/updateConfig.ts";
 
@@ -56,7 +56,8 @@ export default defineConfig({
 
   markdown: {
     shikiConfig: {
-      theme: CODE_THEME,
+      themes: { light: CODE_THEME, dark: CODE_THEME_DARK },
+      defaultColor: false,
       transformers: [{
         preprocess(code, options) {
           this.meta = { lang: options.lang || "plaintext" };

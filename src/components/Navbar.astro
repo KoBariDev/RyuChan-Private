@@ -1,9 +1,11 @@
 ---      
 import { Icon } from "astro-icon/components";      
 import ThemeToggle from "./widgets/ThemeToggle.astro";      
-import ThemeSelector from "./widgets/ThemeSelector.astro";
-import BannerSettings from "./widgets/BannerSettings.astro";
 import MobileSettings from "./widgets/MobileSettings.astro";
+import LayoutSettings from "./widgets/LayoutSettings.astro";
+import WeatherBar from "./sidebar/WeatherBar.astro";
+import { USER_NAME, USER_DESCRIPTION, WEATHER_CONFIG, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig } from "../config";
+import { getAllPosts } from "@/lib/blogUtils";
 import { SITE_TITLE, SITE_MENU, USER_AVATAR, SITE_TITLE_IMAGE, SITE_TITLE_TYPE } from "../config";      
       
 // Get current path to determine active link      
@@ -28,7 +30,18 @@ type MenuItem = {
 };      
       
 // Ensure the menu is properly typed      
-const typedMenu = SITE_MENU as MenuItem[];      
+const typedMenu = SITE_MENU as MenuItem[];
+const postCount = (await getAllPosts()).length;
+const socialHref = (icon: any) => {
+  let href = icon.href;
+  const isMail = icon.svg.includes("mail") || (icon.svg.includes("at-line") && !icon.svg.includes("wechat"));
+  const isQQ = icon.svg.includes("qq") && /^\d+$/.test(href);
+  if (isMail && !href.startsWith("mailto:")) href = `mailto:${href}`;
+  else if (isQQ) href = `tencent://message/?uin=${href}&Site=&Menu=yes`;
+  else if (!isMail && !isQQ && href && !href.startsWith("http")) href = `https://${href}`;
+  return href;
+};
+const isActivePath = (href: string) => currentPath === href || (href !== "/" && currentPath.startsWith(href));      
 ---      
       
 <!-- 桌面端透明导航栏 -->      
@@ -52,11 +65,15 @@ const typedMenu = SITE_MENU as MenuItem[];
         </a>
               
         <!-- 桌面端水平菜单 - 响应主题颜色 -->      
-        <div class="flex items-center space-x-1">      
+        <div class="flex items-center space-x-1">
+          <a href="/" class:list={["nav-item btn btn-ghost text-lg font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2", currentPath === "/" && "nav-on"]}>
+            <Icon name="lucide:home" class="w-5 h-5" />
+            首页
+          </a>
           {typedMenu.map((item) => (      
             item.subItems ? (      
               <div class="dropdown dropdown-hover">      
-                <div tabindex="0" role="button" class="nav-item btn btn-ghost text-xl md:text-3xl lg:text-xl font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2">      
+                <div tabindex="0" role="button" class:list={["nav-item btn btn-ghost text-xl md:text-3xl lg:text-xl font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2", (isActivePath(item.href) || item.subItems?.some((sub) => isActivePath(sub.href))) && "nav-on"]}>      
                   <Icon name={item.svg} class="w-5 h-5" />
                   <span>{item.text}</span>
                 </div>      
@@ -79,7 +96,7 @@ const typedMenu = SITE_MENU as MenuItem[];
                 <a       
                 href={item.href}       
                 target={item.target || "_self"}       
-                class="nav-item btn btn-ghost text-lg font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2"      
+                class:list={["nav-item btn btn-ghost text-lg font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2", isActivePath(item.href) && "nav-on"]}      
               >      
                 <Icon name={item.svg} class="w-5 h-5" />
                 {item.text}      
@@ -90,11 +107,7 @@ const typedMenu = SITE_MENU as MenuItem[];
               
         <!-- 右侧工具栏 -->      
         <div class="flex items-center space-x-2">      
-          <a href="/config" class="btn btn-ghost btn-circle hover:bg-white/10 text-primary" aria-label="Config">
-            <Icon name="material-symbols:settings-outline" class="w-5 h-5" />
-          </a>
-          <ThemeSelector />
-          <BannerSettings />
+          <LayoutSettings />
           <!-- 主题切换 -->      
           <ThemeToggle className="btn btn-ghost btn-circle hover:bg-white/10 text-primary" />      
         </div>      
@@ -171,6 +184,168 @@ const typedMenu = SITE_MENU as MenuItem[];
   </div>
 </nav>
       
+<!-- 左侧栏布局：竖列，hover 展开；autohide 时藏到左边缘，感应带+把手提示 -->
+<div class="rail-zone" aria-hidden="true"></div>
+<nav id="navbar-rail" class="rail-nav" aria-label="左侧导航">
+  <a href="/" class="rail-me" aria-label="首页">
+    <img src={USER_AVATAR} alt={USER_NAME} class="rail-ava" />
+    <span class="rail-lab"><b>{USER_NAME}</b><small>{USER_DESCRIPTION}</small></span>
+  </a>
+  <form action="/blog/search" method="get" class="rail-search">
+    <Icon name="lucide:search" class="w-5 h-5 flex-none" />
+    <input type="text" name="q" placeholder="搜索文章…" aria-label="搜索" class="rail-lab" />
+  </form>
+  <div class="rail-menu">
+    <a href="/" class:list={["rail-item", currentPath === "/" && "on"]}>
+      <Icon name="lucide:home" class="w-5 h-5 flex-none" />
+      <span class="rail-lab">首页</span>
+    </a>
+    {typedMenu.map((item) => (
+      <>
+        <a href={item.href} target={item.target || "_self"} class:list={["rail-item", isActivePath(item.href) && "on"]}>
+          <Icon name={item.svg} class="w-5 h-5 flex-none" />
+          <span class="rail-lab">{item.text}</span>
+        </a>
+        {item.subItems?.map((sub) => (
+          <a href={sub.href} target={sub.target || "_self"} class:list={["rail-item rail-sub", isActivePath(sub.href) && "on"]}>
+            <Icon name={sub.svg} class="w-4 h-4 flex-none" />
+            <span class="rail-lab">{sub.text}</span>
+          </a>
+        ))}
+      </>
+    ))}
+    <div class="rail-sep"></div>
+  </div>
+  <div class="rail-sp"></div>
+  <div class="rail-tools">
+    <div class="rail-item rail-toolrow">
+      <ThemeToggle className="btn btn-ghost btn-circle btn-sm text-primary" />
+      <span class="rail-lab" data-rail-theme-label>深色</span>
+    </div>
+    <div class="rail-item rail-toolrow">
+      <LayoutSettings className="btn btn-ghost btn-circle btn-sm text-primary" />
+      <span class="rail-lab">外观</span>
+    </div>
+  </div>
+  {umamiConfig.enable && (
+    <button type="button" class="rail-item rail-stats-btn" data-rail-stats title="站点统计" aria-label="站点统计">
+      <Icon name="lucide:chart-column" class="w-5 h-5 flex-none" />
+      <span class="rail-lab">统计</span>
+    </button>
+  )}
+    <div class="rail-trio-one" title="标签 / 分类 / 归档" aria-hidden="true">
+      <Icon name="lucide:library" class="w-5 h-5" />
+    </div>
+    <div class="rail-trio">
+      <a href="/blog/tags" class:list={[isActivePath("/blog/tags") && "on"]} title="标签" aria-label="标签">
+        <Icon name="lucide:tag" class="w-5 h-5" /><span>标签</span>
+      </a>
+      <a href="/blog/categories" class:list={[isActivePath("/blog/categories") && "on"]} title="分类" aria-label="分类">
+        <Icon name="lucide:folder" class="w-5 h-5" /><span>分类</span>
+      </a>
+      <a href="/blog/archives" class:list={[isActivePath("/blog/archives") && "on"]} title="归档" aria-label="归档">
+        <Icon name="lucide:archive" class="w-5 h-5" /><span>归档</span>
+      </a>
+    </div>
+</nav>
+<div class="rail-handle" aria-hidden="true"><span>›</span><i></i><i></i><i></i></div>
+
+<!-- 底部 Dock 布局（桌面 dock 模式 + 手机 rail/dock 模式） -->
+<div class="rail-stats-pop" data-rail-stats-pop hidden>
+  <div><b>{postCount}</b><span>文章</span></div>
+  <div><b data-rail-views>-</b><span>访问量</span></div>
+  <div><b data-rail-visitors>-</b><span>访客数</span></div>
+</div>
+<nav id="navbar-dock" class="dock-nav" aria-label="底部导航">
+  <a href="/" class:list={["dock-item", currentPath === "/" && "on"]}>
+    <Icon name="lucide:home" class="w-6 h-6" />
+    <span>首页</span>
+  </a>
+  {typedMenu.map((item) => (
+    <a href={item.href} target={item.target || "_self"} class:list={["dock-item", isActivePath(item.href) && "on"]}>
+      <Icon name={item.svg} class="w-6 h-6" />
+      <span>{item.text}</span>
+    </a>
+  ))}
+  <div class="dock-item dock-tool">
+    <ThemeToggle className="btn btn-ghost btn-circle btn-sm text-primary" />
+    <span>主题</span>
+  </div>
+  <div class="dock-item dock-tool">
+    <LayoutSettings className="btn btn-ghost btn-circle btn-sm text-primary" />
+    <span>外观</span>
+  </div>
+</nav>
+
+<script>
+  // 触屏（iPad 等无 hover）：点把手/感应带唤出左栏并展开，点外面收回
+  document.addEventListener("astro:page-load", () => {
+    const rail = document.getElementById("navbar-rail");
+    if (!rail || rail.dataset.touchBound) return;
+    rail.dataset.touchBound = "1";
+    const isTouch = window.matchMedia("(hover: none)").matches;
+    const openRail = () => rail.classList.add("open");
+    const closeRail = () => rail.classList.remove("open");
+    document.querySelector(".rail-handle")?.addEventListener("click", openRail);
+    document.querySelector(".rail-zone")?.addEventListener("click", openRail);
+    if (isTouch) rail.addEventListener("click", (e) => {
+      // 点菜单/按钮直接生效，不拦截成先展开；点空白处才展开
+      if (!rail.classList.contains("open") && !e.target.closest("a, button, input")) {
+        e.preventDefault();
+        openRail();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#navbar-rail, .rail-handle, .rail-zone, .layout-panel")) closeRail();
+    });
+    // 触屏下拉（调色/Banner）：daisyUI 靠 focus，iPad 点不开，改点击切换
+    document.querySelectorAll("#navbar-rail .dropdown, #navbar-dock .dropdown").forEach((dd) => {
+      const trigger = dd.querySelector(":scope > div[tabindex]");
+      trigger?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = dd.classList.contains("dropdown-open");
+        document.querySelectorAll(".dropdown-open").forEach((d) => d.classList.remove("dropdown-open"));
+        if (!wasOpen) dd.classList.add("dropdown-open");
+      });
+    });
+    document.querySelector("[data-rail-stats]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = document.querySelector("[data-rail-stats-pop]");
+      if (!pop) return;
+      const willOpen = pop.hasAttribute("hidden");
+      if (willOpen) {
+        const v = document.getElementById("site-views")?.textContent;
+        const u = document.getElementById("site-visitors")?.textContent;
+        if (v) pop.querySelector("[data-rail-views]").textContent = v;
+        if (u) pop.querySelector("[data-rail-visitors]").textContent = u;
+        const r = e.currentTarget.getBoundingClientRect();
+        pop.style.top = `${r.top + r.height / 2}px`;
+        pop.removeAttribute("hidden");
+      } else pop.setAttribute("hidden", "");
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-rail-stats-pop], [data-rail-stats]")) {
+        document.querySelector("[data-rail-stats-pop]")?.setAttribute("hidden", "");
+      }
+    });
+    const syncThemeLabel = () => {
+      const dark = document.documentElement.getAttribute("data-theme-type") === "dark";
+      document.querySelectorAll("[data-rail-theme-label]").forEach((el) => {
+        el.textContent = dark ? "浅色" : "深色";
+      });
+    };
+    syncThemeLabel();
+    new MutationObserver(syncThemeLabel).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-theme-type"],
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".dropdown")) {
+        document.querySelectorAll(".dropdown-open").forEach((d) => d.classList.remove("dropdown-open"));
+      }
+    });
+  });
+</script>
+
 <script>      
   document.addEventListener("astro:page-load", () => {
     // 导航栏淡入淡出逻辑

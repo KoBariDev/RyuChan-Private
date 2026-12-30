@@ -6,6 +6,7 @@ import {
   SITE_LANGUAGE,
   SITE_THEME,
   BANNER_DEFAULT_MODE,
+  SITE_LAYOUT,
   umamiConfig,
 } from "@config";
 import { ClientRouter } from "astro:transitions";
@@ -17,6 +18,7 @@ import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import Banner from "@components/Banner.astro";
 import MobileTOC from "@components/widgets/MobileTOC.astro";
+import FloatingTOC from "@components/widgets/FloatingTOC.astro";
 import GlobalAudio from "@components/widgets/GlobalAudio.astro";
 
 const {
@@ -28,6 +30,7 @@ const {
   showSidebar = true,
   showBanner = true,
   needsKatex = false,
+  isPostPage = false,
 } = Astro.props;
 
 // 服务端先按配置的默认模式渲染（system 无法在服务端判断，先 light，head 脚本会纠正）
@@ -43,6 +46,10 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
   data-theme={defaultThemeName}
   data-theme-type={defaultIsDark ? "dark" : "light"}
   data-banner-mode={BANNER_DEFAULT_MODE}
+  data-navbar={SITE_LAYOUT.navbar}
+  data-posts={SITE_LAYOUT.posts}
+  data-autohide={String(SITE_LAYOUT.autohide)}
+  data-rail-side={SITE_LAYOUT.railSide}
 >
   <head>
     <ClientRouter />
@@ -91,8 +98,17 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     </script>
 
     <!-- 主题管理脚本 -->
-    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE }} is:inline>
+    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
       (function () {
+        // 布局：访客切换过以其选择为准，否则用配置默认（不写入 localStorage）
+        try {
+          const storedLayout = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}");
+          const el = document.documentElement;
+          if (["top", "rail", "dock"].includes(storedLayout.navbar)) el.setAttribute("data-navbar", storedLayout.navbar);
+          if (["list", "grid", "magazine"].includes(storedLayout.posts)) el.setAttribute("data-posts", storedLayout.posts);
+          if (typeof storedLayout.autohide === "boolean") el.setAttribute("data-autohide", String(storedLayout.autohide));
+          if (["left", "right"].includes(storedLayout.railSide)) el.setAttribute("data-rail-side", storedLayout.railSide);
+        } catch {}
         const storedTheme = localStorage.getItem("theme");
         const storedBannerMode = localStorage.getItem("banner-mode") || BANNER_DEFAULT_MODE;
 
@@ -139,10 +155,10 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     <Navbar />
     <div class={`site-content max-w-blog mx-auto w-full flex-grow ${showBanner ? 'mt-8' : 'mt-24'}`}>
       <div
-        class={`grid grid-cols-1 ${showSidebar ? "md:grid-cols-5 lg:grid-cols-4" : ""} gap-4 px-4 pb-4 h-full`}
+        class={`layout-grid ${isPostPage ? "is-post-page" : ""} grid grid-cols-1 ${showSidebar ? "md:grid-cols-5 lg:grid-cols-4" : ""} gap-4 px-4 pb-4 h-full`}
       >
         <main
-          class={`col-span-1 ${showSidebar ? "md:col-span-4 lg:col-span-3" : "w-full"} bg-transparent order-1 md:order-2 flex flex-col gap-4`}
+          class={`layout-main col-span-1 ${showSidebar ? "md:col-span-4 lg:col-span-3" : "w-full"} bg-transparent order-1 md:order-2 flex flex-col gap-4`}
         >
           <div
             class="flex-grow flex flex-col gap-4"
@@ -154,7 +170,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
         </main>
         {
           showSidebar && (
-            <aside class="col-span-1 bg-transparent order-2 md:order-1 md:top-4 hidden md:block">
+            <aside class="layout-aside col-span-1 bg-transparent order-2 md:order-1 md:top-4 hidden md:block">
               <Sidebar headings={headings} showTOC={showTOC} />
               <slot name="sidebar" />
             </aside>
@@ -165,11 +181,20 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
 
 
     <MobileTOC headings={headings} showTOC={showTOC} />
+    <FloatingTOC headings={headings} showTOC={showTOC} />
     <GlobalAudio />
 
     <!-- 其余脚本保持不变 -->
-    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE }} is:inline>
+    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
       document.addEventListener("astro:after-swap", () => {
+        try {
+          const storedLayout = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}");
+          const el = document.documentElement;
+          el.setAttribute("data-navbar", ["top", "rail", "dock"].includes(storedLayout.navbar) ? storedLayout.navbar : SITE_LAYOUT.navbar);
+          el.setAttribute("data-posts", ["list", "grid", "magazine"].includes(storedLayout.posts) ? storedLayout.posts : SITE_LAYOUT.posts);
+          el.setAttribute("data-autohide", String(typeof storedLayout.autohide === "boolean" ? storedLayout.autohide : SITE_LAYOUT.autohide));
+          el.setAttribute("data-rail-side", ["left", "right"].includes(storedLayout.railSide) ? storedLayout.railSide : SITE_LAYOUT.railSide);
+        } catch {}
         const storedTheme = localStorage.getItem("theme");
         const storedBannerMode = localStorage.getItem("banner-mode") || BANNER_DEFAULT_MODE;
 

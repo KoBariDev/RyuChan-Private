@@ -1,0 +1,51 @@
+---
+import { Icon } from "astro-icon/components";
+
+// 左侧栏 / Dock 布局下替代侧边栏 TOCBar：右侧悬浮圆点，hover 展开标题。
+const { headings = [], showTOC = false } = Astro.props;
+---
+
+{
+  showTOC && headings.length > 0 && (
+    <nav class="floating-toc" aria-label="文章目录">
+      <span class="floating-toc-title">目录</span>
+      <ul>
+        {headings.map((heading: any, index: number) => (
+          <li>
+            <a
+              href={`#heading-${index}`}
+              class="floating-toc-link"
+              data-heading-slug={heading.slug}
+              style={`padding-left: ${12 + (heading.depth - 1) * 14}px`}
+            >
+              <i />
+              <span>{heading.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script is:inline>
+  document.addEventListener("astro:page-load", () => {
+    const links = Array.from(document.querySelectorAll(".floating-toc-link"));
+    if (!links.length) return;
+    const bySlug = new Map(links.map((a) => [a.getAttribute("data-heading-slug"), a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          links.forEach((a) => a.classList.remove("active"));
+          bySlug.get(entry.target.id.replace(/^heading-\d+-?/, ""))?.classList.add("active");
+          // heading id 形如 heading-<index>，按序号匹配更可靠
+          const idx = entry.target.id.match(/^heading-(\d+)/)?.[1];
+          if (idx !== undefined) links[Number(idx)]?.classList.add("active");
+        });
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    document.querySelectorAll("h1[id], h2[id], h3[id], h4[id]").forEach((h) => io.observe(h));
+  });
+</script>

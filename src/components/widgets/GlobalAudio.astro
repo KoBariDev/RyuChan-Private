@@ -27,7 +27,8 @@ const musicDynamicConfig = JSON.stringify({
                     <p id="mini-artist" class="text-xs text-neu-text-muted truncate mt-1">{initialSong.artist || "Music"}</p>
                 </div>
             </div>
-            <div class="flex justify-between items-center mt-4 px-4">
+            <div id="mini-progress" class="mini-progress"><i id="mini-progress-bar"></i></div>
+            <div class="flex justify-between items-center mt-3 px-4">
                 <button id="mini-prev" class="text-neu-text-muted hover:text-neu-text transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>
                 </button>
@@ -74,4 +75,18 @@ const musicDynamicConfig = JSON.stringify({
         musicConfig = JSON.parse(document.getElementById("ryuchan-music-dynamic-config")?.textContent || "{}");
     } catch {}
     initGlobalAudio(JSON.stringify(musicList), musicConfig);
+    // 迷你播放器进度条
+    const miniAudio = document.getElementById("global-audio-player");
+    const miniBar = document.getElementById("mini-progress-bar");
+    const miniTrack = document.getElementById("mini-progress");
+    miniAudio?.addEventListener("timeupdate", () => {
+        if (miniBar && miniAudio.duration) {
+            miniBar.style.width = (miniAudio.currentTime / miniAudio.duration * 100) + "%";
+        }
+    });
+    miniTrack?.addEventListener("click", (e) => {
+        if (!miniAudio?.duration) return;
+        const rect = miniTrack.getBoundingClientRect();
+        miniAudio.currentTime = (e.clientX - rect.left) / rect.width * miniAudio.duration;
+    });
 </script>
