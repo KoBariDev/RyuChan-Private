@@ -15,7 +15,13 @@
 
 ## 📷 预览  
 
-![preview](https://picbed.131714.xyz/blog/ryuchan_preview.png)  
+|  |  |
+| :---: | :---: |
+| ![demo12](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo12.webp) | ![demo03](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo03.webp) |
+| ![demo04](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo04.webp) | ![demo05](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo05.webp) |
+| ![demo01](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo01.webp) | ![demo06](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo06.webp) |
+| ![demo08](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo08.webp) | ![demo09](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo09.webp) |
+| ![demo10](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo10.webp) | ![demo07](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo07.webp) |
 
 ## ✨ 核心亮点  
 
@@ -26,8 +32,8 @@
 - ✅ **🔐 GitHub集成** - 基于GitHub App的安全认证，所有变更直接提交到仓库，保持版本控制
 
 
-![preview](https://picbed.131714.xyz/blog/ryuchan_online_demo1.png)
-![preview](https://picbed.131714.xyz/blog/ryuchan_online_demo2.png)
+![在线写作](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo02.webp)
+![在线配置](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo11.webp)
 
 ### 🎨 优雅的设计与功能  
 
