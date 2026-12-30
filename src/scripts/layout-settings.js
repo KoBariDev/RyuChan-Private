@@ -39,11 +39,11 @@
         if (btn.dataset.bound) return;
         btn.dataset.bound = "1";
         const ownPanel = btn.closest(".layout-settings")?.querySelector("[data-layout-panel]");
-        if (ownPanel && !ownPanel.id) ownPanel.id = "layout-panel-" + i;
-        btn.dataset.panelId = ownPanel?.id || "";
+        if (ownPanel) ownPanel.id = "layout-panel-" + Math.random().toString(36).slice(2, 9);
+        btn.dataset.panelId = ownPanel?.id || ""; btn._panel = ownPanel;
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          const panel = document.getElementById(btn.dataset.panelId);
+          const panel = btn._panel || document.getElementById(btn.dataset.panelId);
           const willOpen = panel?.hasAttribute("hidden");
           document.querySelectorAll("[data-layout-panel], [data-rail-stats-pop]").forEach((p) => p.setAttribute("hidden", ""));
           document.querySelectorAll("[data-layout-toggle]").forEach((b) => b.classList.remove("layout-open"));
@@ -124,7 +124,7 @@
       document.querySelectorAll("[data-layout-panel]").forEach((p) => p.setAttribute("hidden", ""));
       document.querySelectorAll("[data-layout-toggle]").forEach((b) => b.classList.remove("layout-open"));
     };
-    document.addEventListener("astro:before-swap", closePanels);
+    document.addEventListener("astro:before-swap", () => { closePanels(); document.querySelectorAll("body > [data-layout-panel]").forEach((p) => { const owner=[...document.querySelectorAll("[data-layout-toggle]")].find(b=>b._panel===p); if(owner) owner.querySelector(".layout-settings")?.appendChild(p) || owner.closest(".layout-settings")?.appendChild(p); else p.remove(); }); });
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".layout-settings, [data-layout-panel]")) closePanels();
     });
