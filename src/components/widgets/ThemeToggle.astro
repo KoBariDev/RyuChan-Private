@@ -17,18 +17,20 @@ const { className = "" } = Astro.props as ThemeToggleProps;
   data-theme-toggle  
   title={t("label.themeToggle")}  
 >  
-  <!-- Moon icon (shown when light theme is active) -->
+  <!-- Moon to sun animated icon (shown when light theme is active); is:inline keeps SVG mask working -->
   <Icon
-    name="material-symbols:dark-mode-outline"
+    name="line-md:moon-alt-to-sunny-outline-loop-transition"
     class="theme-toggle-icon h-5 w-5 light-icon"
     size={20}
+    is:inline
   />
 
-  <!-- Sun icon (shown when dark theme is active) -->
+  <!-- Sun to moon animated icon (shown when dark theme is active) -->
   <Icon
-    name="material-symbols:light-mode-outline"
+    name="line-md:sunny-outline-to-moon-alt-loop-transition"
     class="theme-toggle-icon h-5 w-5 dark-icon hidden"
     size={20}
+    is:inline
   />  
 </button>  
   
