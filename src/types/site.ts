@@ -97,6 +97,8 @@ export interface SiteConfig {
     light: string;
     dark: string;
     code: string;
+    /** 首次访问默认模式：light / dark / system（跟随系统），缺省 light */
+    default?: 'light' | 'dark' | 'system';
   };
   date_format: string;
   blog: BlogConfig;
@@ -104,6 +106,8 @@ export interface SiteConfig {
   banner?: {
     images: string[];
     height: string;
+    /** 首次访问默认模式，缺省 normal */
+    defaultMode?: 'normal' | 'fullscreen' | 'background' | 'hidden';
     enableRandom?: boolean;
     randomUrl?: string;
     randomCount?: number;

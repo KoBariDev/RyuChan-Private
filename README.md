@@ -15,7 +15,13 @@
 
 ## 📷 预览  
 
-![preview](https://picbed.131714.xyz/blog/ryuchan_preview.png)  
+|  |  |
+| :---: | :---: |
+| ![demo12](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo12.webp) | ![demo03](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo03.webp) |
+| ![demo04](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo04.webp) | ![demo05](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo05.webp) |
+| ![demo01](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo01.webp) | ![demo06](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo06.webp) |
+| ![demo08](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo08.webp) | ![demo09](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo09.webp) |
+| ![demo10](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo10.webp) | ![demo07](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo07.webp) |
 
 ## ✨ 核心亮点  
 
@@ -26,8 +32,8 @@
 - ✅ **🔐 GitHub集成** - 基于GitHub App的安全认证，所有变更直接提交到仓库，保持版本控制
 
 
-![preview](https://picbed.131714.xyz/blog/ryuchan_online_demo1.png)
-![preview](https://picbed.131714.xyz/blog/ryuchan_online_demo2.png)
+![在线写作](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo02.webp)
+![在线配置](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo11.webp)
 
 ### 🎨 优雅的设计与功能  
 
@@ -268,10 +274,14 @@ theme:
   light: winter # 浅色模式的主题，基于daisyUI的主题  
   dark: dracula # 深色模式的主题，基于daisyUI的主题  
   code: github-dark # 代码块的主题样式
+  default: light # 首次访问默认模式：light / dark / system（跟随系统）
+banner:
+  defaultMode: normal # 首次访问默认 Banner 模式：normal / fullscreen / background / hidden
 ```
 
 - 主题基于 [daisyUI](https://daisyui.com/docs/themes/) 提供的主题选项
 - 代码块主题使用 [Shiki](https://shiki.style/themes) 提供的样式
+- `default` / `defaultMode` 仅对首次访问（未手动切换过）的访客生效，访客手动切换后以其选择为准；也可在 `/config` 可视化编辑
 
 ### TMDB 配置 (追番功能)
 

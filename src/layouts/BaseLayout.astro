@@ -5,6 +5,7 @@ import {
   SITE_FAVICON,
   SITE_LANGUAGE,
   SITE_THEME,
+  BANNER_DEFAULT_MODE,
   umamiConfig,
 } from "@config";
 import { ClientRouter } from "astro:transitions";
@@ -29,14 +30,19 @@ const {
   needsKatex = false,
 } = Astro.props;
 
+// 服务端先按配置的默认模式渲染（system 无法在服务端判断，先 light，head 脚本会纠正）
+const defaultIsDark = SITE_THEME.default === "dark";
+const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
+
 ---
 
 <!doctype html>
 <html
   lang={SITE_LANGUAGE}
   style="background-color: var(--custom-page-bg)"
-  data-theme={SITE_THEME.light}
-  data-theme-type="light"
+  data-theme={defaultThemeName}
+  data-theme-type={defaultIsDark ? "dark" : "light"}
+  data-banner-mode={BANNER_DEFAULT_MODE}
 >
   <head>
     <ClientRouter />
@@ -85,36 +91,42 @@ const {
     </script>
 
     <!-- 主题管理脚本 -->
-    <script define:vars={{ SITE_THEME }} is:inline>
+    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE }} is:inline>
       (function () {
         const storedTheme = localStorage.getItem("theme");
-        const storedBannerMode = localStorage.getItem("banner-mode") || "normal";
-        
+        const storedBannerMode = localStorage.getItem("banner-mode") || BANNER_DEFAULT_MODE;
+
+        // 访客手动切换过以其选择为准；否则用配置的默认模式（不写入 localStorage，
+        // 这样站长改默认后，未手动切换的访客能跟随新默认）
         let theme;
         if (storedTheme) {
           theme = storedTheme;
+        } else if (SITE_THEME.default === "dark") {
+          theme = SITE_THEME.dark;
+        } else if (SITE_THEME.default === "system") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? SITE_THEME.dark
+            : SITE_THEME.light;
         } else {
           theme = SITE_THEME.light;
-          localStorage.setItem("theme", theme);
         }
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.setAttribute("data-banner-mode", storedBannerMode);
-        
+
         const isDark = theme === SITE_THEME.dark || ['dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula', 'business', 'night', 'coffee'].includes(theme);
         const themeType = isDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme-type", themeType);
         window
           .matchMedia("(prefers-color-scheme: dark)")
           .addEventListener("change", (e) => {
-            if (!localStorage.getItem("theme")) {
+            // 仅 system 默认且访客未手动切换时跟随系统变化
+            if (SITE_THEME.default === "system" && !localStorage.getItem("theme")) {
               const newTheme = e.matches ? SITE_THEME.dark : SITE_THEME.light;
               document.documentElement.setAttribute("data-theme", newTheme);
-              const newThemeType = e.matches ? "dark" : "light";
               document.documentElement.setAttribute(
                 "data-theme-type",
-                newThemeType,
+                e.matches ? "dark" : "light",
               );
-              localStorage.setItem("theme", newTheme);
             }
           });
       })();
@@ -156,18 +168,28 @@ const {
     <GlobalAudio />
 
     <!-- 其余脚本保持不变 -->
-    <script define:vars={{ SITE_THEME }} is:inline>
+    <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE }} is:inline>
       document.addEventListener("astro:after-swap", () => {
         const storedTheme = localStorage.getItem("theme");
-        const storedBannerMode = localStorage.getItem("banner-mode") || "normal";
-        
-        if (storedTheme) {
-          document.documentElement.setAttribute("data-theme", storedTheme);
-          const isDark = storedTheme === SITE_THEME.dark || ['dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula', 'business', 'night', 'coffee'].includes(storedTheme);
-          const themeType = isDark ? "dark" : "light";
-          document.documentElement.setAttribute("data-theme-type", themeType);
+        const storedBannerMode = localStorage.getItem("banner-mode") || BANNER_DEFAULT_MODE;
+
+        let theme = storedTheme;
+        if (!theme) {
+          if (SITE_THEME.default === "dark") {
+            theme = SITE_THEME.dark;
+          } else if (SITE_THEME.default === "system") {
+            theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? SITE_THEME.dark
+              : SITE_THEME.light;
+          } else {
+            theme = SITE_THEME.light;
+          }
         }
-        
+        document.documentElement.setAttribute("data-theme", theme);
+        const isDark = theme === SITE_THEME.dark || ['dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula', 'business', 'night', 'coffee'].includes(theme);
+        const themeType = isDark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme-type", themeType);
+
         document.documentElement.setAttribute("data-banner-mode", storedBannerMode);
       });
     </script>
