@@ -54,7 +54,9 @@ export interface MenuItem {
 export interface PageConfig {
   title: string;
   subtitle: string;
-  typewriterTexts?: string[]; // 新增打字机文本配置  
+  typewriterTexts?: string[]; // 打字机本地句子（API 关闭/失败时用）
+  typewriterApi?: boolean; // 打字机走一言 API 短句，缺省 true
+  typewriterMaxLength?: number; // API 句子最长字数，缺省 16
 }
 
 export interface SocialIcon {
@@ -97,10 +99,21 @@ export interface SiteConfig {
     light: string;
     dark: string;
     code: string;
+    codeDark?: string;
     /** 首次访问默认模式：light / dark / system（跟随系统），缺省 light */
     default?: 'light' | 'dark' | 'system';
   };
   date_format: string;
+  layout?: {
+    /** 首次访问默认导航：rail 左侧栏 / top 顶部 / dock 底部，缺省 rail */
+    navbar?: 'rail' | 'top' | 'dock';
+    /** 首次访问默认文章卡片：magazine 杂志流 / grid 网格 / list 列表，缺省 magazine */
+    posts?: 'magazine' | 'magazine-list' | 'grid' | 'list';
+    /** 左侧栏自动隐藏，缺省 true */
+    autohide?: boolean;
+    /** 侧边栏位置：left 左 / right 右，缺省 left */
+    railSide?: 'left' | 'right';
+  };
   blog: BlogConfig;
   menu: MenuItem[];
   banner?: {

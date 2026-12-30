@@ -67,12 +67,19 @@ const needsKatex = blog.body?.includes("$$") ?? false;
   isPostPage={true}
   needsKatex={needsKatex}
 >
+  <div class="post-layout">
+  <div class="post-main">
   <MainCard
     title={blog.data.title}
     description={blog.data.description}
     image={blog.data.image}
     infoIcon="lucide:info"
   >
+  <div class="post-head">
+    <h1>{blog.data.title}</h1>
+    <span class="post-head-line"></span>
+    {blog.data.description && <p>“{blog.data.description}”</p>}
+  </div>
     <div class="flex justify-end">
       <a href={`/write?slug=${blog.slug}`} class="btn btn-primary btn-sm text-white" aria-label="Edit Article">
         <Icon name="lucide:edit" class="w-4 h-4" />
@@ -167,6 +174,45 @@ const needsKatex = blog.body?.includes("$$") ?? false;
         </>
       )
   }
+
+  </div>
+  <aside class="post-side">
+    {blog.data.image && (
+      <div class="post-cover-card">
+        <img src={blog.data.image} alt={blog.data.title} loading="eager" />
+      </div>
+    )}
+    {headings.length > 0 && (
+      <nav class="post-toc-card" aria-label="目录">
+        <div class="post-toc-title">目录</div>
+        <ul>
+          {headings.map((h) => (
+            <li class={`post-toc-d${h.depth}`}>
+              <a href={`#${h.slug}`} class="post-toc-link" data-toc-slug={h.slug}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </aside>
+  </div>
+  <script is:inline>
+    document.addEventListener("astro:page-load", () => {
+      const links = document.querySelectorAll(".post-toc-link");
+      if (!links.length) return;
+      const map = new Map();
+      links.forEach((l) => map.set(l.dataset.tocSlug, l));
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            links.forEach((l) => l.classList.remove("active"));
+            map.get(en.target.id)?.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px" });
+      map.forEach((_, slug) => { const el = document.getElementById(slug); if (el) obs.observe(el); });
+    });
+  </script>
 
   <!-- 在页面底部添加 Fancybox 初始化脚本 -->
   <script>

@@ -4,6 +4,8 @@ import {
   BANNER_HEIGHT,
   SITE_PAGES,
   TYPEWRITER_TEXTS,
+  TYPEWRITER_API,
+  TYPEWRITER_MAX_LENGTH,
 } from "@config";
 
 // Banner 只显示配置文件 site.pages 里的自定义文本，
@@ -130,7 +132,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 </div>
 
 <!-- 打字机效果脚本 -->
-<script define:vars={{ TYPEWRITER_TEXTS, useTypewriter }} is:inline>
+<script define:vars={{ TYPEWRITER_TEXTS, TYPEWRITER_API, TYPEWRITER_MAX_LENGTH, useTypewriter }} is:inline>
   document.addEventListener("astro:page-load", () => {
     if (!useTypewriter || !TYPEWRITER_TEXTS || TYPEWRITER_TEXTS.length === 0) {
       return;
@@ -140,6 +142,23 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     if (!typewriterElement) return;
 
     let currentTextIndex = 0;
+    let apiText = null;
+    let apiPending = null;
+    // 一言 API：诗词(i)/文学(d)短句，限长；失败回退本地句子
+    const fetchApiText = () => {
+      if (!TYPEWRITER_API || apiPending) return;
+      apiPending = fetch(
+        `https://v1.hitokoto.cn/?c=i&c=d&max_length=${TYPEWRITER_MAX_LENGTH}&_=${Date.now()}`,
+      )
+        .then((r) => r.json())
+        .then((d) => {
+          const t = (d.hitokoto || "").trim();
+          if (t && t.length <= TYPEWRITER_MAX_LENGTH) apiText = t;
+        })
+        .catch(() => {})
+        .finally(() => { apiPending = null; });
+    };
+    fetchApiText();
     let currentCharIndex = 0;
     let isDeleting = false;
     let typeSpeed = 150;
@@ -147,7 +166,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     let pauseTime = 2500;
 
     function typewriterTick() {
-      const currentText = TYPEWRITER_TEXTS[currentTextIndex];
+      const currentText = apiText || TYPEWRITER_TEXTS[currentTextIndex];
 
       if (isDeleting) {
         typewriterElement.textContent = currentText.substring(
@@ -159,6 +178,8 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
         if (currentCharIndex === 0) {
           isDeleting = false;
           currentTextIndex = (currentTextIndex + 1) % TYPEWRITER_TEXTS.length;
+          apiText = null;
+          fetchApiText();
           setTimeout(typewriterTick, 300);
           return;
         }
@@ -360,7 +381,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 <style define:vars={{ bannerHeight }}>
   .banner {
     @apply relative opacity-100;
-    height: 40vh;
+    height: 34vh;
     will-change: transform;
     transform: translateZ(0);
     backface-visibility: hidden;

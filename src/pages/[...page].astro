@@ -4,6 +4,7 @@ import PostCard from "@components/PostCard.astro";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Pagination from "@components/widgets/Pagination.astro";
 import CardGroup from "@components/templates/CardGroup.astro";
+import WeatherBar from "@components/sidebar/WeatherBar.astro";
 import { Icon } from "astro-icon/components";
 import {
   t,
@@ -67,8 +68,63 @@ const pageLinks = generatePageLinks(totalPages);
     </div>
   </div>
 
+  <!-- 侧边导航时：头像卡 + 天气/时钟，替代四个入口卡 -->
+  <div class="home-rail-widgets">
+    <div class="home-profile-card">
+      <a href="/about" class="home-profile-ava">
+        <img src={USER_AVATAR} alt="Avatar" loading="eager" />
+      </a>
+      <div class="home-profile-info">
+        <a href="/about" class="home-profile-name">{USER_NAME}</a>
+        <span class="home-profile-line"></span>
+        <p>{USER_DESCRIPTION}</p>
+        <ul>
+          {USER_SIDEBAR_SOCIAL_ICONS.map((icon) => (
+            <li>
+              <a href={icon.href} target="_blank" aria-label={icon.ariaLabel}>
+                <Icon name={icon.svg} class="w-5 h-5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="home-side-widgets">
+      <div class="home-clock-card">
+        <div class="home-clock-time" data-home-clock>--:--</div>
+        <div class="home-clock-date" data-home-date></div>
+        <div class="home-clock-greet" data-home-greet></div>
+        <div class="home-year-bar"><i data-home-year></i></div>
+      </div>
+      <WeatherBar />
+    </div>
+  </div>
+  <script is:inline>
+    document.addEventListener("astro:page-load", () => {
+      const timeEl = document.querySelector("[data-home-clock]");
+      const dateEl = document.querySelector("[data-home-date]");
+      if (!timeEl || timeEl.dataset.ready) return;
+      timeEl.dataset.ready = "1";
+      const tick = () => {
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+        dateEl.textContent = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+        const h = now.getHours();
+        document.querySelector("[data-home-greet]").textContent =
+          h < 6 ? "夜深了，早点休息" : h < 9 ? "早上好，新的一天" : h < 12 ? "上午好，状态不错" :
+          h < 14 ? "中午好，记得吃饭" : h < 18 ? "下午好，继续加油" : h < 22 ? "晚上好，放松一下" : "夜里好，别熬太晚";
+        const start = new Date(now.getFullYear(), 0, 1);
+        const pct = ((now - start) / (new Date(now.getFullYear() + 1, 0, 1) - start) * 100).toFixed(1);
+        document.querySelector("[data-home-year]").style.width = pct + "%";
+        document.querySelector("[data-home-year]").title = now.getFullYear() + " 年已过 " + pct + "%";
+      };
+      tick();
+      setInterval(tick, 30000);
+    });
+  </script>
+
   <!-- Blog Navigation Cards -->
-  <CardGroup cols="2" class="grid-cols-2">
+  <CardGroup cols="2" class="grid-cols-2 home-nav-cards">
     <!-- Archives Card -->
     <a href="/blog/archives" class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 w-full rounded-2xl">
       <div class="card-body p-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3">
@@ -123,7 +179,7 @@ const pageLinks = generatePageLinks(totalPages);
   </CardGroup>
 
   <!-- Blog Post List -->
-  <CardGroup cols="1">
+  <CardGroup cols="1" class={`posts-list ${page.currentPage === 1 ? "posts-first" : ""}`}>
     {
       page.data.map((blog: Post) => (
         <PostCard

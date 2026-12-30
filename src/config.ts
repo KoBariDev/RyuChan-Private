@@ -42,11 +42,26 @@ export type BannerMode = (typeof BANNER_MODES)[number];
 export const BANNER_DEFAULT_MODE = (BANNER_MODES.includes(config.site.banner?.defaultMode as BannerMode)
   ? config.site.banner?.defaultMode
   : 'normal') as BannerMode;
+// 布局配置校验，非法值回退 rail / magazine / true
+const NAVBAR_MODES = ['rail', 'top', 'dock'] as const;
+const POSTS_MODES = ['magazine', 'magazine-list', 'grid', 'list'] as const;
+export const SITE_LAYOUT = {
+  navbar: (NAVBAR_MODES.includes(config.site.layout?.navbar as any)
+    ? config.site.layout?.navbar
+    : 'rail') as (typeof NAVBAR_MODES)[number],
+  posts: (POSTS_MODES.includes(config.site.layout?.posts as any)
+    ? config.site.layout?.posts
+    : 'magazine-list') as (typeof POSTS_MODES)[number],
+  autohide: config.site.layout?.autohide ?? true,
+  railSide: (config.site.layout?.railSide === 'right' ? 'right' : 'left') as 'left' | 'right',
+};
 export const BANNER_IMAGES = config.site.banner?.images || [];
 export const BANNER_HEIGHT = config.site.banner?.height || "60vh";
 export const SITE_PAGES = config.site.pages || {};
 // 在现有导出后添加  
 export const TYPEWRITER_TEXTS = config.site.pages?.home?.typewriterTexts || [];
+export const TYPEWRITER_API = config.site.pages?.home?.typewriterApi ?? true;
+export const TYPEWRITER_MAX_LENGTH = config.site.pages?.home?.typewriterMaxLength ?? 16;
 
 // 博客配置
 export const BLOG_CONFIG = config.site.blog;
@@ -62,6 +77,7 @@ export const BILIBILI_CONFIG = config.anime?.bilibili;
 
 // 代码块的主题
 export const CODE_THEME = config.site.theme.code;
+export const CODE_THEME_DARK = config.site.theme.codeDark || "tokyo-night";
 
 // 用户个人信息
 export const USER_NAME = config.user.name;
