@@ -68,13 +68,27 @@ const musicDynamicConfig = JSON.stringify({
 
 <script type="application/json" id="ryuchan-music-dynamic-config" set:html={musicDynamicConfig}></script>
 <script>
-    import { musicList } from "@/data/music";
-    import { initGlobalAudio } from "@/features/music/global-audio.js";
-    let musicConfig = {};
-    try {
-        musicConfig = JSON.parse(document.getElementById("ryuchan-music-dynamic-config")?.textContent || "{}");
-    } catch {}
-    initGlobalAudio(JSON.stringify(musicList), musicConfig);
+    // 音乐逻辑懒加载：空闲时或用户交互/音乐页时再加载
+    let audioInited = false;
+    async function initAudio() {
+        if (audioInited) return;
+        audioInited = true;
+        const [{ musicList }, { initGlobalAudio }] = await Promise.all([
+            import("@/data/music"),
+            import("@/features/music/global-audio.js"),
+        ]);
+        let musicConfig = {};
+        try {
+            musicConfig = JSON.parse(document.getElementById("ryuchan-music-dynamic-config")?.textContent || "{}");
+        } catch {}
+        initGlobalAudio(JSON.stringify(musicList), musicConfig);
+    }
+    if (location.pathname.startsWith("/music")) initAudio();
+    else {
+        if ("requestIdleCallback" in window) requestIdleCallback(initAudio, { timeout: 3000 });
+        else setTimeout(initAudio, 2000);
+        document.addEventListener("pointerdown", initAudio, { once: true });
+    }
     // 迷你播放器进度条
     const miniAudio = document.getElementById("global-audio-player");
     const miniBar = document.getElementById("mini-progress-bar");

@@ -253,9 +253,9 @@ const averageRating = tmdbItems.length > 0
   <!-- 番剧列表 -->
   <div id="anime-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
     {
-      animeList.map((anime) => (
+      [...animeList].sort((a,b)=>(b.rating||0)-(a.rating||0)).map((anime, idx) => (
         <div 
-          class="anime-card group relative h-full"
+          class="anime-card group relative h-full" style={idx >= 20 ? "display:none" : undefined}
           data-title={anime.title.toLowerCase()}
           data-type={anime.type}
           data-rating={anime.rating}
@@ -270,7 +270,7 @@ const averageRating = tmdbItems.length > 0
                     src={anime.poster}
                     alt={anime.title}
                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
+                    loading="lazy" decoding="async" fetchpriority="low"
                     referrerpolicy="no-referrer"
                   />
                 ) : (
@@ -295,7 +295,7 @@ const averageRating = tmdbItems.length > 0
                 <!-- 悬停遮罩 -->
                 <div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-center items-center p-4 text-center">
                   <p class="text-white text-sm line-clamp-6 mb-4 leading-relaxed">
-                    {anime.overview || "暂无简介"}
+                    {(anime.overview || "暂无简介").slice(0, 140)}
                   </p>
                   <span class="btn btn-sm btn-primary btn-outline text-white border-white hover:bg-white hover:text-black hover:border-white gap-2">
                     <Icon name="lucide:external-link" class="w-4 h-4" />

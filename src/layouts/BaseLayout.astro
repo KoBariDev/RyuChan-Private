@@ -78,34 +78,55 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     {
       umamiConfig.enable && (
         <script is:inline defer src="/js/umami-share.js"></script>
+        <script define:vars={{ umamiConfig }} is:inline>
+          // 文章卡阅读量：全局一份，遍历页面所有卡片
+          window.postStatsCache = window.postStatsCache || {};
+          async function loadPostStats() {
+            const els = document.querySelectorAll('[id^="page-views-"]');
+            if (!els.length) return;
+            let tries = 0;
+            while (typeof window.fetchUmamiStats !== "function" && tries++ < 100) {
+              await new Promise((r) => setTimeout(r, 100));
+            }
+            if (typeof window.fetchUmamiStats !== "function") return;
+            for (const el of els) {
+              const slug = el.id.replace("page-views-", "").replace(/-(mobile|desktop)$/, "");
+              try {
+                let stats = window.postStatsCache[slug];
+                if (!stats) {
+                  const d = await window.fetchUmamiStats(umamiConfig.baseUrl, umamiConfig.shareId, {
+                    timezone: umamiConfig.timezone,
+                    path: "/blog/" + slug,
+                  });
+                  stats = {
+                    pageViews: (typeof d.pageviews === "object" ? d.pageviews.value : d.pageviews) || 0,
+                    visits: (typeof d.visitors === "object" ? d.visitors.value : d.visitors) || 0,
+                  };
+                  window.postStatsCache[slug] = stats;
+                }
+                el.textContent = stats.pageViews + " 次";
+                const vEl = document.getElementById("page-visitors-" + slug + "-mobile");
+                if (vEl) vEl.textContent = stats.visits + " 人";
+              } catch {}
+            }
+          }
+          document.addEventListener("astro:page-load", loadPostStats);
+        </script>
       )
     }
 
-    <!-- Microsoft Clarity -->
-    <script type="text/javascript" is:inline>
-      (function (c, l, a, r, i, t, y) {
-        c[a] =
-          c[a] ||
-          function () {
-            (c[a].q = c[a].q || []).push(arguments);
-          };
-        t = l.createElement(r);
-        t.async = 1;
-        t.src = "https://www.clarity.ms/tag/" + i;
-        y = l.getElementsByTagName(r)[0];
-        y.parentNode.insertBefore(t, y);
-      })(window, document, "clarity", "script", "skz108rus8");
-    </script>
 
     <!-- 主题管理脚本 -->
     <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
       (function () {
+        window.__SITE_LAYOUT = SITE_LAYOUT;
+        window.__SITE_THEME = SITE_THEME;
         // 布局：访客切换过以其选择为准，否则用配置默认（不写入 localStorage）
         try {
           const storedLayout = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}");
           const el = document.documentElement;
           if (["top", "rail", "dock"].includes(storedLayout.navbar)) el.setAttribute("data-navbar", storedLayout.navbar);
-          if (["list", "grid", "magazine"].includes(storedLayout.posts)) el.setAttribute("data-posts", storedLayout.posts);
+          if (["list", "grid", "magazine", "magazine-list"].includes(storedLayout.posts)) el.setAttribute("data-posts", storedLayout.posts);
           if (typeof storedLayout.autohide === "boolean") el.setAttribute("data-autohide", String(storedLayout.autohide));
           if (["left", "right"].includes(storedLayout.railSide)) el.setAttribute("data-rail-side", storedLayout.railSide);
         } catch {}
@@ -151,8 +172,8 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
 
   <!-- 移除上边距，让Banner从顶部开始 -->
   <body class="flex flex-col min-h-screen bg-[var(--banner-wave-bg)]">
-    {showBanner && <Banner />}
-    <Navbar />
+    {showBanner && <Banner transition:persist="banner" />}
+    <Navbar transition:persist="navbar" />
     <div class={`site-content max-w-blog mx-auto w-full flex-grow ${showBanner ? 'mt-8' : 'mt-24'}`}>
       <div
         class={`layout-grid ${isPostPage ? "is-post-page" : ""} grid grid-cols-1 ${showSidebar ? "md:grid-cols-5 lg:grid-cols-4" : ""} gap-4 px-4 pb-4 h-full`}
@@ -182,7 +203,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
 
     <MobileTOC headings={headings} showTOC={showTOC} />
     <FloatingTOC headings={headings} showTOC={showTOC} />
-    <GlobalAudio />
+    <GlobalAudio transition:persist="global-audio" />
 
     <!-- 其余脚本保持不变 -->
     <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
@@ -191,7 +212,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
           const storedLayout = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}");
           const el = document.documentElement;
           el.setAttribute("data-navbar", ["top", "rail", "dock"].includes(storedLayout.navbar) ? storedLayout.navbar : SITE_LAYOUT.navbar);
-          el.setAttribute("data-posts", ["list", "grid", "magazine"].includes(storedLayout.posts) ? storedLayout.posts : SITE_LAYOUT.posts);
+          el.setAttribute("data-posts", ["list", "grid", "magazine", "magazine-list"].includes(storedLayout.posts) ? storedLayout.posts : SITE_LAYOUT.posts);
           el.setAttribute("data-autohide", String(typeof storedLayout.autohide === "boolean" ? storedLayout.autohide : SITE_LAYOUT.autohide));
           el.setAttribute("data-rail-side", ["left", "right"].includes(storedLayout.railSide) ? storedLayout.railSide : SITE_LAYOUT.railSide);
         } catch {}
@@ -316,5 +337,8 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
         }
       }
     </style>
+      <script>import "@/scripts/layout-settings.js";
+      import "@/scripts/theme-toggle.js";</script>
+  <svg width="0" height="0" style="position:absolute"><filter id="dock-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
   </body>
 </html>

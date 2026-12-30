@@ -68,7 +68,7 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
   async function reverseGeocode(lat: number, lon: number): Promise<string> {
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=zh&zoom=10`,
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=zh-CN&zoom=10`,
       );
       if (!res.ok) return "你附近";
       const addr = (await res.json()).address || {};

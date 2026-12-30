@@ -37,7 +37,8 @@ const RANDOM_API_URL = BANNER_CONFIG?.randomUrl;
 const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 ---
 
-<div id="banner" class="banner" data-pagefind-ignore>
+<div class="banner-wrap relative">
+<div id="banner" class="banner" data-pagefind-ignore transition:persist="banner">
   <div class="banner-inner h-full w-full relative overflow-hidden">
     <!-- 背景层：当前显示的图片 -->
     <div 
@@ -55,35 +56,6 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     <!-- 遮罩层 -->
     <div class="absolute left-0 top-0 z-10 h-full w-full transition-colors duration-300 bg-black/40"></div>
 
-    <!-- 显示标题和副标题 -->
-    {
-      (hasTitle || hasSubtitle) && (
-        <div class="relative z-20 h-[95%] w-full pointer-events-none">
-          <div class="absolute left-1/2 top-1/2 w-4/5 -translate-x-1/2 -translate-y-1/2 lg:w-3/4">
-            <div class="flex flex-col pointer-events-auto">
-              {hasTitle && (
-                <div
-                  class={`title font-banner ${useLargeFont ? "text-4xl md:text-6xl lg:text-8xl" : "text-3xl md:text-4xl lg:text-6xl"}`}
-                >
-                  {displayTitle}
-                </div>
-              )}
-              {hasSubtitle && (
-                <div
-                  class={`subtitle font-banner ${useLargeFont ? "text-xl md:text-2xl lg:text-4xl" : "text-base md:text-lg lg:text-2xl"}`}
-                >
-                  {useTypewriter ? (
-                    <span id="typewriter-text">{displaySubtitle}</span>
-                  ) : (
-                    displaySubtitle
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )
-    }
   </div>
 
   <!-- 波浪动画效果 -->
@@ -130,10 +102,41 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     </svg>
   </div>
 </div>
+    <!-- 显示标题和副标题 -->
+    {
+      (hasTitle || hasSubtitle) && (
+        <div class="banner-title-layer absolute inset-0 z-20 pointer-events-none">
+          <div class="absolute left-1/2 top-1/2 w-4/5 -translate-x-1/2 -translate-y-1/2 lg:w-3/4">
+            <div class="flex flex-col pointer-events-auto">
+              {hasTitle && (
+                <div
+                  class={`title font-banner ${useLargeFont ? "text-4xl md:text-6xl lg:text-8xl" : "text-3xl md:text-4xl lg:text-6xl"}`}
+                >
+                  {displayTitle}
+                </div>
+              )}
+              {hasSubtitle && (
+                <div
+                  class={`subtitle font-banner ${useLargeFont ? "text-xl md:text-2xl lg:text-4xl" : "text-base md:text-lg lg:text-2xl"}`}
+                >
+                  {useTypewriter ? (
+                    <span id="typewriter-text">{displaySubtitle}</span>
+                  ) : (
+                    displaySubtitle
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )
+    }
+</div>
 
 <!-- 打字机效果脚本 -->
 <script define:vars={{ TYPEWRITER_TEXTS, TYPEWRITER_API, TYPEWRITER_MAX_LENGTH, useTypewriter }} is:inline>
   document.addEventListener("astro:page-load", () => {
+    const twToken = (window.__bannerTypewriterToken = (window.__bannerTypewriterToken || 0) + 1);
     if (!useTypewriter || !TYPEWRITER_TEXTS || TYPEWRITER_TEXTS.length === 0) {
       return;
     }
@@ -141,8 +144,10 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     const typewriterElement = document.getElementById("typewriter-text");
     if (!typewriterElement) return;
 
-    let currentTextIndex = 0;
-    let apiText = null;
+    const saved = window.__twState || {};
+    let currentTextIndex = saved.currentTextIndex || 0;
+    let apiText = saved.apiText || null;
+    let nextApiText = saved.nextApiText || null;
     let apiPending = null;
     // 一言 API：诗词(i)/文学(d)短句，限长；失败回退本地句子
     const fetchApiText = () => {
@@ -153,19 +158,23 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
         .then((r) => r.json())
         .then((d) => {
           const t = (d.hitokoto || "").trim();
-          if (t && t.length <= TYPEWRITER_MAX_LENGTH) apiText = t;
+          if (t && t.length <= TYPEWRITER_MAX_LENGTH) {
+            nextApiText = t;
+          }
         })
         .catch(() => {})
         .finally(() => { apiPending = null; });
     };
     fetchApiText();
-    let currentCharIndex = 0;
-    let isDeleting = false;
+    let currentCharIndex = saved.currentCharIndex || 0;
+    let isDeleting = saved.isDeleting || false;
     let typeSpeed = 150;
     let deleteSpeed = 50;
     let pauseTime = 2500;
 
     function typewriterTick() {
+      if (window.__bannerTypewriterToken !== twToken) return;
+      window.__twState = { currentTextIndex, apiText, nextApiText, currentCharIndex, isDeleting };
       const currentText = apiText || TYPEWRITER_TEXTS[currentTextIndex];
 
       if (isDeleting) {
@@ -178,7 +187,8 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
         if (currentCharIndex === 0) {
           isDeleting = false;
           currentTextIndex = (currentTextIndex + 1) % TYPEWRITER_TEXTS.length;
-          apiText = null;
+          apiText = nextApiText;
+          nextApiText = null;
           fetchApiText();
           setTimeout(typewriterTick, 300);
           return;
@@ -211,6 +221,8 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 <!-- 随机图轮播脚本 -->
 <script define:vars={{ RANDOM_API_URL }} is:inline>
   document.addEventListener("astro:page-load", () => {
+    if (window.__bannerRotateInit) return;
+    window.__bannerRotateInit = true;
     const bgCurrent = document.getElementById("banner-bg-current");
     const bgNext = document.getElementById("banner-bg-next");
     const banner = document.getElementById("banner");
@@ -368,13 +380,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
       attributeFilter: ["data-banner-mode"]
     });
 
-    // 页面卸载时清理
-    document.addEventListener("astro:before-swap", () => {
-      stopCarousel();
-      observer.disconnect();
-      modeObserver.disconnect();
-      if (preloadTimer) clearTimeout(preloadTimer);
-    }, { once: true });
+    // Banner persist：切页不清理，轮播不打断
   });
 </script>
 

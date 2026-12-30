@@ -99,7 +99,12 @@ const {
   }    
   
   // 立即执行，不等待 DOM 加载完成  
-  loadGiscus();
+  // 滚到评论区附近才加载
+  const giscusIO = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { giscusIO.disconnect(); loadGiscus(); }
+  }, { rootMargin: "600px" });
+  const giscusEl = document.getElementById('giscus-container');
+  if (giscusEl) giscusIO.observe(giscusEl); else loadGiscus();
   // document.addEventListener('DOMContentLoaded', loadGiscus);    
     
   const observer = new MutationObserver((mutations) => {    
