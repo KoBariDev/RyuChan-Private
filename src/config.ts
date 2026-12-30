@@ -23,11 +23,25 @@ export const SITE_TITLE_IMAGE = config.user?.title_image || config.user?.titleIm
 export const SITE_DESCRIPTION = config.site.description;
 export const SITE_LANGUAGE = config.site.language;
 export const SITE_FAVICON = config.site.favicon || '/favicon.ico';
-export const SITE_THEME = config.site.theme;
+// 默认主题模式校验：light / dark / system，非法值回退 light
+const DEFAULT_THEME_MODES = ['light', 'dark', 'system'] as const;
+export type DefaultThemeMode = (typeof DEFAULT_THEME_MODES)[number];
+export const SITE_THEME = {
+  ...config.site.theme,
+  default: (DEFAULT_THEME_MODES.includes(config.site.theme.default as DefaultThemeMode)
+    ? config.site.theme.default
+    : 'light') as DefaultThemeMode,
+};
 export const DATE_FORMAT = config.site.date_format;
 
-// Banner 配置 - 使用安全访问  
+// Banner 配置 - 使用安全访问
 export const BANNER_CONFIG = config.site.banner;
+// 默认 Banner 模式校验，非法值回退 normal
+const BANNER_MODES = ['normal', 'fullscreen', 'background', 'hidden'] as const;
+export type BannerMode = (typeof BANNER_MODES)[number];
+export const BANNER_DEFAULT_MODE = (BANNER_MODES.includes(config.site.banner?.defaultMode as BannerMode)
+  ? config.site.banner?.defaultMode
+  : 'normal') as BannerMode;
 export const BANNER_IMAGES = config.site.banner?.images || [];
 export const BANNER_HEIGHT = config.site.banner?.height || "60vh";
 export const SITE_PAGES = config.site.pages || {};

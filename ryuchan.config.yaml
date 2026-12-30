@@ -9,10 +9,14 @@ site:
     light: cmyk
     dark: night
     code: snazzy-light
+    # 首次访问默认模式：light / dark / system（跟随系统）；访客手动切换后以其选择为准
+    default: dark
   date_format: ddd MMM DD YYYY
   blog:
     pageSize: 8
   banner:
+    # 首次访问默认模式：normal / fullscreen / background / hidden；访客手动切换后以其选择为准
+    defaultMode: normal
     enableRandom: true
     randomUrl: https://t.alcy.cc/ycy
     randomCount: 5

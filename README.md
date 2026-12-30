@@ -268,10 +268,14 @@ theme:
   light: winter # 浅色模式的主题，基于daisyUI的主题  
   dark: dracula # 深色模式的主题，基于daisyUI的主题  
   code: github-dark # 代码块的主题样式
+  default: light # 首次访问默认模式：light / dark / system（跟随系统）
+banner:
+  defaultMode: normal # 首次访问默认 Banner 模式：normal / fullscreen / background / hidden
 ```
 
 - 主题基于 [daisyUI](https://daisyui.com/docs/themes/) 提供的主题选项
 - 代码块主题使用 [Shiki](https://shiki.style/themes) 提供的样式
+- `default` / `defaultMode` 仅对首次访问（未手动切换过）的访客生效，访客手动切换后以其选择为准；也可在 `/config` 可视化编辑
 
 ### TMDB 配置 (追番功能)
 

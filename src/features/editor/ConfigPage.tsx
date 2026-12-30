@@ -455,6 +455,37 @@ export function ConfigPage() {
                                         </div>
                                     </div>
 
+                                    {/* 默认主题与 Banner 模式 */}
+                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
+                                        <div className="form-control w-full">
+                                            <label className="label"><span className="label-text font-medium">默认主题模式</span></label>
+                                            <CustomSelect
+                                                value={parsedConfig?.site?.theme?.default || 'light'}
+                                                onChange={val => updateConfigValue('site.theme.default', val)}
+                                                options={[
+                                                    { value: 'light', label: '浅色 (light)' },
+                                                    { value: 'dark', label: '深色 (dark)' },
+                                                    { value: 'system', label: '跟随系统 (system)' },
+                                                ]}
+                                            />
+                                            <label className="label py-1"><span className="label-text-alt text-base-content/50">仅首次访问生效，访客手动切换后以其选择为准</span></label>
+                                        </div>
+                                        <div className="form-control w-full">
+                                            <label className="label"><span className="label-text font-medium">默认 Banner 模式</span></label>
+                                            <CustomSelect
+                                                value={parsedConfig?.site?.banner?.defaultMode || 'normal'}
+                                                onChange={val => updateConfigValue('site.banner.defaultMode', val)}
+                                                options={[
+                                                    { value: 'normal', label: 'Banner 模式 (normal)' },
+                                                    { value: 'fullscreen', label: '全屏模式 (fullscreen)' },
+                                                    { value: 'background', label: '背景模式 (background)' },
+                                                    { value: 'hidden', label: '隐藏壁纸 (hidden)' },
+                                                ]}
+                                            />
+                                            <label className="label py-1"><span className="label-text-alt text-base-content/50">仅首次访问生效，访客手动切换后以其选择为准</span></label>
+                                        </div>
+                                    </div>
+
                                     {/* ICP Info */}
                                     <div className="space-y-3">
                                         <div className="text-sm font-medium text-base-content/70">备案信息</div>
