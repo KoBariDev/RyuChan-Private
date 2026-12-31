@@ -131,6 +131,8 @@
   })();
 
 // 搜索页预热：聚焦搜索框时预取
+if (!window.__ryuchanSearchPrefetchBound) {
+window.__ryuchanSearchPrefetchBound = true;
 document.addEventListener("focusin", (e) => {
   if (!e.target.closest?.(".rail-search, form[action='/blog/search']")) return;
   if (document.querySelector('link[data-search-prefetch]')) return;
@@ -140,8 +142,11 @@ document.addEventListener("focusin", (e) => {
   link.dataset.searchPrefetch = "1";
   document.head.appendChild(link);
 });
+}
 
 // 空闲时逐个预取导航页，切页命中缓存
+if (!window.__ryuchanIdlePrefetchBound) {
+window.__ryuchanIdlePrefetchBound = true;
 (function idlePrefetchNav() {
   const run = () => {
     const hrefs = [...new Set(
@@ -163,4 +168,4 @@ document.addEventListener("focusin", (e) => {
   if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 5000 });
   else setTimeout(run, 3000);
 })();
-
+}

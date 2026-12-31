@@ -13,8 +13,11 @@ import { Icon } from "astro-icon/components";
 <script>
   document.addEventListener("astro:page-load", () => {
     const scrollButton = document.getElementById("scroll-to-top");
-
+    // 撤掉上一页的 scroll 监听，避免切页累积（闭包引用旧按钮）
+    window.__ryuchanScrollTopAbort?.abort();
     if (scrollButton) {
+      const abort = new AbortController();
+      window.__ryuchanScrollTopAbort = abort;
       // Show button when user scrolls down 300px
       const toggleVisibility = () => {
         if (window.scrollY > 300) {
@@ -30,7 +33,7 @@ import { Icon } from "astro-icon/components";
       toggleVisibility();
 
       // Add scroll event listener
-      window.addEventListener("scroll", toggleVisibility);
+      window.addEventListener("scroll", toggleVisibility, { passive: true, signal: abort.signal });
 
       // Scroll to top with smooth animation
       scrollButton.addEventListener("click", () => {

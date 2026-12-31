@@ -11,6 +11,8 @@ function syncThemeIcons() {
   const isDark = document.documentElement.getAttribute("data-theme") === theme.dark;
   document.querySelectorAll("[data-theme-toggle]").forEach((b) => updateThemeIcons(b, isDark));
 }
+if (!window.__ryuchanThemeToggleBound) {
+window.__ryuchanThemeToggleBound = true;
 document.addEventListener("astro:page-load", syncThemeIcons);
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-theme-toggle]");
@@ -25,3 +27,4 @@ document.addEventListener("click", (e) => {
   syncThemeIcons();
   setTimeout(() => btn.classList.remove("animate-spin-once"), 300);
 });
+}

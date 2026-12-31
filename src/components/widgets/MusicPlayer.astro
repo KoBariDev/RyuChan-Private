@@ -316,6 +316,8 @@ const playlistSongsData = JSON.stringify(playlistSongs);
 </div>
 
 <script is:inline>
+  if (!window.__ryuchanMusicPlayerClickBound) {
+  window.__ryuchanMusicPlayerClickBound = true;
   document.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target.closest('[data-open-fullscreen]') : null;
     if (target) {
@@ -332,4 +334,5 @@ const playlistSongsData = JSON.stringify(playlistSongs);
       window.dispatchEvent(new CustomEvent('ryuchan:music:open-fullscreen'));
     }
   });
+  }
 </script>

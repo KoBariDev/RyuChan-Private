@@ -58,7 +58,11 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
 <script>
   document.addEventListener("astro:page-load", () => {
     const tocButton = document.getElementById("mobile-toc-button");
+    // 撤掉上一页的 scroll 监听，避免切页累积
+    (window as any).__ryuchanMobileTocAbort?.abort();
     if (!tocButton) return;
+    const tocAbort = new AbortController();
+    (window as any).__ryuchanMobileTocAbort = tocAbort;
 
     // Cache DOM elements and reduce queries
     const tocLinks = document.querySelectorAll(".mobile-toc-link");
@@ -119,17 +123,9 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
     };
 
     // Add passive scroll listener for better performance
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true, signal: tocAbort.signal });
 
     // Initial check
     handleScroll();
-
-    // Clean up on page unload
-    document.addEventListener("astro:before-swap", () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (scrollTimeout) {
-        clearTimeout(scrollTimeout);
-      }
-    });
   });
 </script>

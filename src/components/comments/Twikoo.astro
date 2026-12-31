@@ -26,9 +26,8 @@ const { envId, lang = "zh-CN" } = Astro.props;
 </div>
 
 <script is:inline>
-  let twikooLoaded = false;
-  let observer = null;
-  let currentCDNIndex = 0;
+  // 状态放 window：inline 脚本切文章重跑时与已注册监听共用同一份
+  const twikooState = (window.__ryuchanTwikooState ||= { loaded: false, observer: null, cdnIndex: 0 });
 
   // CDN 列表，按优先级排序
   const cdnUrls = [
@@ -48,13 +47,13 @@ const { envId, lang = "zh-CN" } = Astro.props;
 
   function loadTwikooWithCDN() {
     const commentsContainer = document.getElementById("tcomment");
-    if (!commentsContainer || twikooLoaded) return;
+    if (!commentsContainer || twikooState.loaded) return;
 
     const envId = commentsContainer.dataset.envId;
     const lang = commentsContainer.dataset.lang;
 
     // 超出 CDN 列表范围，显示错误
-    if (currentCDNIndex >= cdnUrls.length) {
+    if (twikooState.cdnIndex >= cdnUrls.length) {
       hideLoading();
       commentsContainer.innerHTML =
         '<p class="text-center text-base-content/50">加载评论失败，请稍后重试。</p>';
@@ -62,7 +61,7 @@ const { envId, lang = "zh-CN" } = Astro.props;
     }
 
     const script = document.createElement("script");
-    script.src = cdnUrls[currentCDNIndex];
+    script.src = cdnUrls[twikooState.cdnIndex];
     script.async = true;
     script.crossOrigin = "anonymous";
 
@@ -73,13 +72,13 @@ const { envId, lang = "zh-CN" } = Astro.props;
         lang: lang,
         path: window.location.pathname,
       });
-      twikooLoaded = true;
+      twikooState.loaded = true;
       hideLoading();
     };
 
     script.onerror = () => {
       // 当前 CDN 加载失败，尝试下一个
-      currentCDNIndex++;
+      twikooState.cdnIndex++;
       loadTwikooWithCDN();
     };
 
@@ -94,12 +93,12 @@ const { envId, lang = "zh-CN" } = Astro.props;
     const container = document.getElementById("tcomment-container");
     if (!container) return;
 
-    observer = new IntersectionObserver(
+    twikooState.observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && !twikooLoaded) {
+          if (entry.isIntersecting && !twikooState.loaded) {
             loadTwikoo();
-            observer.disconnect();
+            twikooState.observer?.disconnect();
           }
         });
       },
@@ -109,33 +108,27 @@ const { envId, lang = "zh-CN" } = Astro.props;
       },
     );
 
-    observer.observe(container);
+    twikooState.observer.observe(container);
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    setupLazyLoad();
-  });
-
-  document.addEventListener("astro:after-swap", () => {
-    twikooLoaded = false;
-    currentCDNIndex = 0;
-    if (observer) observer.disconnect();
-    setTimeout(() => {
+  if (!window.__ryuchanTwikooBound) {
+    window.__ryuchanTwikooBound = true;
+    document.addEventListener("DOMContentLoaded", () => {
       setupLazyLoad();
-    }, 100);
-  });
-
-  document.addEventListener("astro:page-load", () => {
-    twikooLoaded = false;
-    currentCDNIndex = 0;
-    if (observer) observer.disconnect();
-    setTimeout(() => {
+    });
+    const resetTwikoo = () => {
+      twikooState.loaded = false;
+      twikooState.cdnIndex = 0;
+      twikooState.observer?.disconnect();
+      setTimeout(setupLazyLoad, 100);
+    };
+    document.addEventListener("astro:after-swap", resetTwikoo);
+    document.addEventListener("astro:page-load", resetTwikoo);
+    // 兜底：DOM 已就绪时直接初始化（避免 SPA 导航时事件已错过）
+    if (document.readyState !== "loading") {
       setupLazyLoad();
-    }, 100);
-  });
-
-  // 兜底：DOM 已就绪时直接初始化（避免 SPA 导航时事件已错过）
-  if (document.readyState !== "loading") {
+    }
+  } else if (document.readyState !== "loading") {
     setupLazyLoad();
   }
 </script>

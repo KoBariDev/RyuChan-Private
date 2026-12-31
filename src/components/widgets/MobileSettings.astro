@@ -99,6 +99,8 @@ const themes = THEMES;
 </div>
 
 <script is:inline define:vars={{ SITE_THEME }}>
+  if (!window.__ryuchanMobileSettingsBound) {
+  window.__ryuchanMobileSettingsBound = true;
   document.addEventListener("astro:page-load", () => {
     // Dark/Light Toggle Logic
     const mobileThemeToggle = document.getElementById("mobile-theme-toggle");
@@ -123,7 +125,8 @@ const themes = THEMES;
     const currentTheme = document.documentElement.getAttribute("data-theme");
     updateMobileThemeIcons(currentTheme === SITE_THEME.dark);
 
-    if (mobileThemeToggle) {
+    if (mobileThemeToggle && !mobileThemeToggle.dataset.bound) {
+      mobileThemeToggle.dataset.bound = "1";
       mobileThemeToggle.addEventListener("click", () => {
         const currentTheme = document.documentElement.getAttribute("data-theme");
         const newTheme = currentTheme === SITE_THEME.light ? SITE_THEME.dark : SITE_THEME.light;
@@ -155,6 +158,8 @@ const themes = THEMES;
     updateActiveBannerButton();
 
     bannerButtons.forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
       btn.addEventListener("click", () => {
         const mode = btn.getAttribute("data-set-banner-mobile");
         document.documentElement.setAttribute("data-banner-mode", mode);
@@ -180,6 +185,8 @@ const themes = THEMES;
     updateActiveThemeButton();
     
     themeButtons.forEach(btn => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
       btn.addEventListener('click', () => {
         const theme = btn.getAttribute('data-set-theme-mobile');
         document.documentElement.setAttribute('data-theme', theme);
@@ -193,7 +200,8 @@ const themes = THEMES;
       });
     });
 
-    // Observer for external changes
+    // Observer for external changes（只建一次，切页不重复 observe）
+    if (window.__ryuchanMobileSettingsObserver) return;
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.type === 'attributes') {
@@ -218,5 +226,7 @@ const themes = THEMES;
       attributes: true,
       attributeFilter: ['data-theme', 'data-banner-mode']
     });
+    window.__ryuchanMobileSettingsObserver = observer;
   });
+  }
 </script>

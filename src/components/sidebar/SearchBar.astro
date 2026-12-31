@@ -31,7 +31,9 @@ import { t } from "@config";
 </Card>
 
 <script>
-  // Focus search input when pressing '/' key
+  // Focus search input when pressing '/' key（全局只绑一次）
+  if (!(window as any).__ryuchanSearchKeyBound) {
+  (window as any).__ryuchanSearchKeyBound = true;
   document.addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement;
     if (e.key === "/" && target && target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") {
@@ -42,4 +44,5 @@ import { t } from "@config";
       }
     }
   });
+  }
 </script>

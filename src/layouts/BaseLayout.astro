@@ -110,7 +110,10 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
               } catch {}
             }
           }
-          document.addEventListener("astro:page-load", loadPostStats);
+          if (!window.__ryuchanPostStatsBound) {
+            window.__ryuchanPostStatsBound = true;
+            document.addEventListener("astro:page-load", loadPostStats);
+          }
         </script>
       )
     }
@@ -153,7 +156,9 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
         const isDark = theme === SITE_THEME.dark || ['dark', 'synthwave', 'halloween', 'forest', 'black', 'luxury', 'dracula', 'business', 'night', 'coffee'].includes(theme);
         const themeType = isDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme-type", themeType);
-        window
+        if (!window.__ryuchanSystemThemeBound) {
+          window.__ryuchanSystemThemeBound = true;
+          window
           .matchMedia("(prefers-color-scheme: dark)")
           .addEventListener("change", (e) => {
             // 仅 system 默认且访客未手动切换时跟随系统变化
@@ -166,6 +171,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
               );
             }
           });
+        }
       })();
     </script>
   </head>
@@ -207,6 +213,8 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
 
     <!-- 其余脚本保持不变 -->
     <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
+      if (!window.__ryuchanAfterSwapBound) {
+      window.__ryuchanAfterSwapBound = true;
       document.addEventListener("astro:after-swap", () => {
         try {
           const storedLayout = JSON.parse(localStorage.getItem("ryuchan-layout") || "{}");
@@ -238,6 +246,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
 
         document.documentElement.setAttribute("data-banner-mode", storedBannerMode);
       });
+      }
     </script>
 
     <script is:inline>
@@ -270,12 +279,19 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
         );
         els.forEach((el) => io.observe(el));
       }
-      document.addEventListener("astro:page-load", initReveal);
+      if (!window.__ryuchanRevealBound) {
+        window.__ryuchanRevealBound = true;
+        document.addEventListener("astro:page-load", initReveal);
+      }
     </script>
 
     <script is:inline>
+      if (!window.__ryuchanCopyBound) {
+      window.__ryuchanCopyBound = true;
       document.addEventListener("astro:page-load", () => {
         document.querySelectorAll(".btn-copy").forEach((button) => {
+          if (button.dataset.bound) return;
+          button.dataset.bound = "1";
           button.addEventListener("click", async () => {
             const codeBlock = button.closest(".ryuchan-code");
             const code = codeBlock.querySelector("code").textContent;
@@ -312,6 +328,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
           });
         });
       });
+      }
     </script>
 
     <style is:inline>

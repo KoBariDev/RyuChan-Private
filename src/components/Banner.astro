@@ -136,6 +136,8 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 
 <!-- 打字机效果脚本 -->
 <script define:vars={{ TYPEWRITER_TEXTS, TYPEWRITER_API, TYPEWRITER_MAX_LENGTH, TYPEWRITER_API_URL, useTypewriter }} is:inline>
+  if (!window.__ryuchanTypewriterBound) {
+  window.__ryuchanTypewriterBound = true;
   document.addEventListener("astro:page-load", () => {
     const twToken = (window.__bannerTypewriterToken = (window.__bannerTypewriterToken || 0) + 1);
     if (!useTypewriter || !TYPEWRITER_TEXTS || TYPEWRITER_TEXTS.length === 0) {
@@ -222,10 +224,13 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 
     setTimeout(typewriterTick, 500);
   });
+  }
 </script>
 
 <!-- 随机图轮播脚本 -->
 <script define:vars={{ RANDOM_API_URL }} is:inline>
+  if (!window.__ryuchanBannerRotateBound) {
+  window.__ryuchanBannerRotateBound = true;
   document.addEventListener("astro:page-load", () => {
     if (window.__bannerRotateInit) return;
     window.__bannerRotateInit = true;
@@ -388,6 +393,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 
     // Banner persist：切页不清理，轮播不打断
   });
+  }
 </script>
 
 <style define:vars={{ bannerHeight }}>

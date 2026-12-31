@@ -27,6 +27,8 @@ const domain = new URL(url).hostname;
 <script>
   document.addEventListener("astro:page-load", () => {
     document.querySelectorAll(".website-badge").forEach((badge) => {
+      if (badge.dataset.ready) return;
+      badge.dataset.ready = "1";
       const url = badge.getAttribute("href");
       if (!url) return;
 

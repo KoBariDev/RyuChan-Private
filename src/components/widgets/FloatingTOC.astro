@@ -29,8 +29,11 @@ const { headings = [], showTOC = false } = Astro.props;
 }
 
 <script is:inline>
+  if (!window.__ryuchanFloatingTocBound) {
+  window.__ryuchanFloatingTocBound = true;
   document.addEventListener("astro:page-load", () => {
     const links = Array.from(document.querySelectorAll(".floating-toc-link"));
+    window.__ryuchanFloatingTocObserver?.disconnect();
     if (!links.length) return;
     const bySlug = new Map(links.map((a) => [a.getAttribute("data-heading-slug"), a]));
     const io = new IntersectionObserver(
@@ -46,6 +49,8 @@ const { headings = [], showTOC = false } = Astro.props;
       },
       { rootMargin: "-20% 0px -70% 0px" },
     );
+    window.__ryuchanFloatingTocObserver = io;
     document.querySelectorAll("h1[id], h2[id], h3[id], h4[id]").forEach((h) => io.observe(h));
   });
+  }
 </script>

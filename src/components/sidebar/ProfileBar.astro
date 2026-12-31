@@ -241,8 +241,13 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
   let statsData = null;  
     
   // 获取全站访问量统计  
-  async function loadSiteStats() {  
-    if (!umamiConfig.enable) {  
+  async function loadSiteStats() {
+    if (window.__ryuchanSiteStatsLoading) return;
+    window.__ryuchanSiteStatsLoading = true;
+    try { await loadSiteStatsInner(); } finally { window.__ryuchanSiteStatsLoading = false; }
+  }
+  async function loadSiteStatsInner() {
+    if (!umamiConfig.enable) {
       return;  
     }
     
@@ -321,7 +326,8 @@ function initCategoriesToggle() {
   const expandBtn = document.getElementById('expand-categories');      
   const hiddenCategories = document.querySelector('.hidden-categories');      
           
-  if (expandBtn && hiddenCategories) {      
+  if (expandBtn && hiddenCategories && !expandBtn.dataset.bound) {
+    expandBtn.dataset.bound = "1";
     let isExpanded = false;      
     const moreDiv = expandBtn.querySelector('#categories-more');
     const collapseDiv = expandBtn.querySelector('#categories-collapse');
@@ -346,7 +352,8 @@ function initTagsToggle() {
   const expandBtn = document.getElementById('expand-tags');      
   const hiddenTags = document.querySelector('.hidden-tags');      
   
-  if (expandBtn && hiddenTags) {      
+  if (expandBtn && hiddenTags && !expandBtn.dataset.bound) {
+    expandBtn.dataset.bound = "1";
     let isExpanded = false;      
     const moreDiv = expandBtn.querySelector('#tags-more');
     const collapseDiv = expandBtn.querySelector('#tags-collapse');
@@ -379,7 +386,9 @@ function initTagsToggle() {
     initTagsToggle() 
   }  
     
-  // DOM 加载完成后初始化  
+  // DOM 加载完成后初始化（inline 脚本若被重跑只注册一次，init 本身有 bound 守卫）
+  if (!window.__ryuchanProfileBarBound) {
+  window.__ryuchanProfileBarBound = true;
   if (document.readyState === 'loading') {  
     document.addEventListener('DOMContentLoaded', init);  
   } else {  
@@ -387,10 +396,11 @@ function initTagsToggle() {
   }  
     
   // 监听 Astro 页面转换事件  
-  document.addEventListener('astro:page-load', () => {  
-    // 页面切换时重新初始化  
-    init();  
-  });  
+  document.addEventListener('astro:page-load', () => {
+    // 页面切换时重新初始化
+    init();
+  });
+  }
 </script> 
   
 <style>  
