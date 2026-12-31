@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { toast, Toaster } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
+import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
 import { readFileAsText } from '@/lib/file-utils'
 import { saveFriendsToGitHub } from './services/friends-service'
 import type { FriendItem } from '@/types/friend'
@@ -38,6 +39,27 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
     }
     setScrollToIndex(null)
   }, [scrollToIndex])
+
+  // === 长按拖拽排序（编辑模式隐藏式，无上下箭头） ===
+  const { drag, orderedVisibleItems, containerProps, itemProps } = useLongPressDragSort({
+    items: friends,
+    visibleItems: friends,
+    getId: (item) => String(friends.indexOf(item)),
+    enabled: globalEditMode,
+    isDraggable: (item) => !editingIndices.has(friends.indexOf(item)),
+    onReorder: (next) => {
+      const newIndexOf = new Map(next.map((item, i) => [friends.indexOf(item), i]))
+      setFriends(next)
+      setEditingIndices(prev => new Set([...prev].map(i => newIndexOf.get(i) ?? i)))
+      setPendingAvatars(prev => {
+        const remapped: typeof prev = {}
+        for (const [key, value] of Object.entries(prev)) {
+          remapped[newIndexOf.get(Number(key)) ?? Number(key)] = value
+        }
+        return remapped
+      })
+    },
+  })
 
   const hasChanges = () => {
     return JSON.stringify(friends) !== JSON.stringify(originalFriends) || Object.keys(pendingAvatars).length > 0
@@ -118,62 +140,6 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
           URL.revokeObjectURL(value.previewUrl)
         } else if (key > index) {
           next[key - 1] = value
-        } else {
-          next[key] = value
-        }
-      }
-      return next
-    })
-  }
-
-  const swapEditing = (a: number, b: number) => {
-    setEditingIndices(prev => {
-      const next = new Set(prev)
-      const hasA = prev.has(a)
-      const hasB = prev.has(b)
-      next.delete(a); next.delete(b)
-      if (hasA) next.add(b)
-      if (hasB) next.add(a)
-      return next
-    })
-  }
-
-  const handleMoveUp = (index: number) => {
-    if (index <= 0) return
-    const updated = [...friends]
-    ;[updated[index - 1], updated[index]] = [updated[index], updated[index - 1]]
-    setFriends(updated)
-    swapEditing(index, index - 1)
-    setPendingAvatars(prev => {
-      const next: Record<number, { file: File; previewUrl: string }> = {}
-      for (const [keyStr, value] of Object.entries(prev)) {
-        const key = parseInt(keyStr)
-        if (key === index) {
-          next[index - 1] = value
-        } else if (key === index - 1) {
-          next[index] = value
-        } else {
-          next[key] = value
-        }
-      }
-      return next
-    })
-  }
-
-  const handleMoveDown = (index: number) => {
-    if (index >= friends.length - 1) return
-    const updated = [...friends]
-    ;[updated[index], updated[index + 1]] = [updated[index + 1], updated[index]]
-    setFriends(updated)
-    swapEditing(index, index + 1)
-    setPendingAvatars(prev => {
-      const next: Record<number, { file: File; previewUrl: string }> = {}
-      for (const [keyStr, value] of Object.entries(prev)) {
-        const key = parseInt(keyStr)
-        if (key === index) {
-          next[index + 1] = value
-        } else if (key === index + 1) {
-          next[index] = value
         } else {
           next[key] = value
         }
@@ -435,60 +401,32 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
         </p>
       </div>
 
+      {drag && (
+        <div
+          className="fixed z-50 pointer-events-none shadow-2xl rounded-2xl overflow-hidden bg-base-100 scale-[1.02]"
+          style={{ left: drag.x, top: drag.y, width: drag.width, height: drag.height }}
+          dangerouslySetInnerHTML={{ __html: drag.html }}
+        />
+      )}
       {friends.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
-          {friends.map((friend, index) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start animate-fade-in-up" style={{ animationDelay: '0.1s' }} {...containerProps}>
+          {orderedVisibleItems.map((friend) => {
+            const index = friends.indexOf(friend)
+            const ip = itemProps(friend)
             const isEditing = editingIndices.has(index)
 
             return (
               <div
                 key={index}
                 ref={el => { cardRefs.current[index] = el }}
+                data-drag-id={ip['data-drag-id']}
+                onPointerDown={ip.onPointerDown}
+                style={ip.style}
                 className={`group relative block bg-base-100 rounded-2xl border border-base-200 hover:border-primary/40 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden ${
                   isEditing ? 'ring-2 ring-primary/30' : ''
-                }`}
+                } ${ip.className}`}
               >
                 <div className={`flex flex-col h-full ${isEditing ? '' : 'p-4'}`}>
-                  {/* Global edit mode toolbar for non-editing cards */}
-                  {globalEditMode && !isEditing && (
-                    <div className="px-4 pt-4 pb-2">
-                      <div className="flex justify-end gap-2">
-                        {index > 0 && (
-                          <button
-                            onClick={(e) => { e.preventDefault(); handleMoveUp(index) }}
-                            className="btn btn-sm btn-ghost text-primary/50 hover:text-primary hover:bg-primary/10 rounded-lg px-2"
-                            title="上移"
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-                          </button>
-                        )}
-                        {index < friends.length - 1 && (
-                          <button
-                            onClick={(e) => { e.preventDefault(); handleMoveDown(index) }}
-                            className="btn btn-sm btn-ghost text-primary/50 hover:text-primary hover:bg-primary/10 rounded-lg px-2"
-                            title="下移"
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                          </button>
-                        )}
-                        <button
-                          onClick={(e) => { e.preventDefault(); handleStartEdit(index) }}
-                          className="btn btn-sm btn-ghost text-primary hover:bg-primary/10 rounded-lg px-2"
-                          title="编辑"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                        </button>
-                        <button
-                          onClick={(e) => { e.preventDefault(); handleDelete(index) }}
-                          className="btn btn-sm btn-ghost text-error hover:bg-error/10 rounded-lg px-2"
-                          title="删除"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
                   {isEditing ? (
                     /* ====== Inline Edit Form — single card, vertical layout ====== */
                     <div className="p-4 space-y-3">
@@ -515,12 +453,6 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
                               <span className="text-xs text-white font-semibold">更换</span>
                             </div>
                           </div>
-                          <input
-                            className="input input-xs input-bordered w-full bg-base-100 focus:border-primary text-xs font-medium mt-1.5"
-                            value={friend.avatar || ''}
-                            onChange={e => updateFriend(index, 'avatar', e.target.value)}
-                            placeholder="图片URL"
-                          />
                         </div>
                         <div className="w-2/3 min-w-0 flex flex-col gap-2">
                           <input
@@ -577,21 +509,20 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
                       <div className={`flex items-start gap-4 flex-1 ${globalEditMode ? 'relative' : ''}`}>
                         {renderAvatar(friend, index)}
                         <div className="flex-1 min-w-0 flex flex-col justify-center">
-                          <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center justify-between gap-3 mb-1">
                             {renderViewName(friend)}
+                            {globalEditMode && (
+                            <span className="flex items-center gap-4 shrink-0">
+                              <button onClick={(e) => { e.preventDefault(); handleStartEdit(index) }} className="text-sm text-primary hover:opacity-70 transition-opacity">编辑</button>
+                              <button onClick={(e) => { e.preventDefault(); handleDelete(index) }} className="text-sm text-error hover:opacity-70 transition-opacity">删除</button>
+                            </span>
+                          )}
                           </div>
                           <div className="mb-1.5">
                             {renderDescription(friend)}
                           </div>
                         </div>
                       </div>
-
-                      {/* Badge: top-right inside content area in global edit mode */}
-                      {globalEditMode && friend.badge && (
-                        <div className="absolute top-0 right-0">
-                          {renderBadge(friend.badge)}
-                        </div>
-                      )}
 
                       {/* Footer: URL at bottom-right */}
                       <div className="px-4 pt-2 border-t border-base-200/50">

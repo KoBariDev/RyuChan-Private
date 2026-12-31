@@ -3,6 +3,7 @@
 import { useState, useRef, useMemo } from 'react'
 import { toast, Toaster } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
+import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
 import { readFileAsText } from '@/lib/file-utils'
 import { saveNavigationToGitHub } from './services/navigation-service'
 import type { NavCategory, NavItem } from '@/data/navData'
@@ -13,9 +14,32 @@ type PendingAvatar = { catIndex: number; itemIndex: number; file: File; previewU
 type FlatItem = NavItem & { _catIndex: number; _itemIndex: number; _itemCategory: string }
 
 const NEW_ITEM_DEFAULT: Partial<NavItem> = {
-  name: '', avatar: '', url: '', category: '', description: '',
-  badge: '', badgeIcon: 'lucide:award', badgeColor: 'primary',
+  name: '', avatar: '', url: '', category: '', description: '', rating: 0, tags: [],
 }
+
+// 标签：新数据用 tags，旧数据把分类当第一个标签，徽章直接丢弃
+const getTags = (item: Partial<NavItem>): string[] =>
+  item.tags?.length ? item.tags : [item.category].filter((t): t is string => !!t)
+
+const parseTags = (text: string): string[] =>
+  Array.from(new Set(text.split(/[,，]/).map(t => t.trim()).filter(Boolean)))
+
+const StarRow = ({ value, onChange }: { value: number; onChange?: (v: number) => void }) => (
+  <span className="inline-flex items-center gap-0.5 shrink-0">
+    {[1, 2, 3, 4, 5].map(i => (
+      <button
+        key={i} type="button" disabled={!onChange}
+        onClick={() => onChange?.(value === i ? 0 : i)}
+        className={`${onChange ? 'cursor-pointer hover:scale-110 transition-transform' : 'cursor-default'} leading-none`}
+        aria-label={`${i} 星`}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill={i <= value ? '#facc15' : 'currentColor'} className={i <= value ? '' : 'text-base-content/25'}>
+          <path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64 7.5 13.19l-5-4.36 6.6-.57z" />
+        </svg>
+      </button>
+    ))}
+  </span>
+)
 
 export default function NavEditPage({ initialNavData = [] }: Props) {
   const [navData, setNavData] = useState<NavCategory[]>(initialNavData)
@@ -34,8 +58,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const [addAvatarFile, setAddAvatarFile] = useState<File | null>(null)
   const [addAvatarPreview, setAddAvatarPreview] = useState('')
   const addAvatarRef = useRef<HTMLInputElement>(null)
-  const [addCategoryMode, setAddCategoryMode] = useState<'select' | 'custom'>('select')
-  const [addCategoryCustom, setAddCategoryCustom] = useState('')
+  const [addTagsText, setAddTagsText] = useState('')
 
   // === Edit page ===
   const [showEditPage, setShowEditPage] = useState(false)
@@ -45,19 +68,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const [editAvatarFile, setEditAvatarFile] = useState<File | null>(null)
   const [editAvatarPreview, setEditAvatarPreview] = useState('')
   const editAvatarRef = useRef<HTMLInputElement>(null)
-  const [editCategoryMode, setEditCategoryMode] = useState<'select' | 'custom'>('select')
-  const [editCategoryCustom, setEditCategoryCustom] = useState('')
-  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false)
+  const [editTagsText, setEditTagsText] = useState('')
 
-  // === Icon search ===
-  const [coverIconQuery, setCoverIconQuery] = useState('')
-  const [coverIconResults, setCoverIconResults] = useState<string[]>([])
-  const [coverIconSearching, setCoverIconSearching] = useState(false)
-  const [showCoverSearch, setShowCoverSearch] = useState(false)
-  const [badgeIconQuery, setBadgeIconQuery] = useState('')
-  const [badgeIconResults, setBadgeIconResults] = useState<string[]>([])
-  const [badgeIconSearching, setBadgeIconSearching] = useState(false)
-  const iconSearchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
 
   // === Derived data ===
@@ -69,7 +81,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
 
   const filterCategories = useMemo(() => {
     const cats = new Set<string>()
-    navData.forEach(cat => cat.items.forEach(item => { if (item.category) cats.add(item.category) }))
+    navData.forEach(cat => cat.items.forEach(item => getTags(item).forEach(t => cats.add(t))))
     return Array.from(cats)
   }, [navData])
 
@@ -77,10 +89,38 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     const q = searchQuery.toLowerCase()
     return flatItems.filter(item => {
       const ms = !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q)
-      const mf = activeFilter === 'all' || item._itemCategory === activeFilter
+      const mf = activeFilter === 'all' || getTags(item).includes(activeFilter)
       return ms && mf
     })
   }, [flatItems, searchQuery, activeFilter])
+
+  // === 长按拖拽排序（编辑模式隐藏式，无上下箭头） ===
+  const { drag, orderedVisibleItems, containerProps, itemProps } = useLongPressDragSort({
+    items: flatItems,
+    visibleItems: filteredFlatItems,
+    getId: (item: FlatItem) => `${item._catIndex}-${item._itemIndex}`,
+    enabled: globalEditMode,
+    isDraggable: (item: FlatItem) => !(showEditPage && item._catIndex === editCatIndex && item._itemIndex === editItemIndex),
+    onReorder: (next: FlatItem[]) => {
+      const byCat: NavItem[][] = navData.map(() => [])
+      const newPos = new Map<string, string>()
+      next.forEach(item => {
+        const { _catIndex, _itemIndex, _itemCategory, ...rest } = item
+        newPos.set(`${_catIndex}-${_itemIndex}`, `${_catIndex}-${byCat[_catIndex].length}`)
+        byCat[_catIndex].push(rest as NavItem)
+      })
+      setNavData(prev => prev.map((c, i) => ({ ...c, items: byCat[i] })))
+      setPendingAvatars(prev => {
+        const remapped: Record<string, PendingAvatar> = {}
+        for (const [key, value] of Object.entries(prev)) {
+          const nk = newPos.get(key) || key
+          const [ci, ii] = nk.split('-').map(Number)
+          remapped[nk] = { ...value, catIndex: ci, itemIndex: ii }
+        }
+        return remapped
+      })
+    },
+  })
 
   const hasChanges = () => JSON.stringify(navData) !== JSON.stringify(originalNavData) || Object.keys(pendingAvatars).length > 0
 
@@ -92,6 +132,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
     setPendingAvatars({})
     setNavData(JSON.parse(JSON.stringify(originalNavData)))
+    setShowAddPage(false); setShowEditPage(false)
     setGlobalEditMode(false)
   }
 
@@ -104,6 +145,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
       Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
       setPendingAvatars({})
       setOriginalNavData(JSON.parse(JSON.stringify(navData)))
+      setShowAddPage(false); setShowEditPage(false)
       setGlobalEditMode(false)
     } catch { } finally { setSaving(false) }
   }
@@ -133,36 +175,13 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     if (pendingAvatars[key]) { URL.revokeObjectURL(pendingAvatars[key].previewUrl); setPendingAvatars(prev => { const n = { ...prev }; delete n[key]; return n }) }
   }
 
-  const moveItemUp = (catIndex: number, itemIndex: number) => {
-    if (itemIndex <= 0) return
-    setNavData(prev => prev.map((c, i) => i === catIndex ? { ...c, items: c.items.map((it, ii) => {
-      if (ii === itemIndex - 1) return c.items[itemIndex]
-      if (ii === itemIndex) return c.items[itemIndex - 1]
-      return it
-    })} : c))
-  }
-
-  const moveItemDown = (catIndex: number, itemIndex: number) => {
-    setNavData(prev => {
-      const len = prev[catIndex]?.items.length || 0
-      if (itemIndex >= len - 1) return prev
-      return prev.map((c, i) => i === catIndex ? { ...c, items: c.items.map((it, ii) => {
-        if (ii === itemIndex) return c.items[itemIndex + 1]
-        if (ii === itemIndex + 1) return c.items[itemIndex]
-        return it
-      })} : c)
-    })
-  }
-
   // === Add Page ===
   const openAddPage = () => {
-    setAddItem({ ...NEW_ITEM_DEFAULT, category: activeFilter === 'all' ? '' : activeFilter })
+    setAddItem({ ...NEW_ITEM_DEFAULT })
+    setAddTagsText(activeFilter === 'all' ? '' : activeFilter)
     setAddAvatarFile(null); setAddAvatarPreview('')
-    setAddCategoryMode('select'); setAddCategoryCustom('')
-    setCoverIconQuery(''); setCoverIconResults([]); setShowCoverSearch(false)
-    setBadgeIconQuery(''); setBadgeIconResults([])
-    setCategoryDropdownOpen(false)
     setShowAddPage(true)
+    setTimeout(() => document.getElementById('nav-inline-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }
 
   const closeAddPage = () => {
@@ -179,13 +198,12 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     if (e.currentTarget) e.currentTarget.value = ''
   }
 
-  const getAddCategoryValue = () => addCategoryMode === 'custom' ? addCategoryCustom : (addItem.category || '')
-
   const submitAddPage = () => {
     if (!addItem.name?.trim()) { toast.error('名称不能为空'); return }
     if (!addItem.url?.trim()) { toast.error('请输入URL'); return }
-    const finalCategory = getAddCategoryValue()
-    const item = { ...addItem, name: addItem.name.trim(), url: addItem.url.trim(), category: finalCategory } as NavItem
+    const tags = parseTags(addTagsText)
+    const { badge, badgeIcon, badgeColor, ...restAdd } = addItem
+    const item = { ...restAdd, name: addItem.name.trim(), url: addItem.url.trim(), tags, category: tags[0] || '', avatar: addItem.avatar || `https://www.google.com/s2/favicons?domain=${getHostname(addItem.url.trim())}&sz=64` } as NavItem
     addItemToNav(item)
     if (addAvatarFile) {
       const ci = 0; const ii = navData.length > 0 ? navData[0].items.length : 0
@@ -201,12 +219,10 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     if (!item) return
     setEditCatIndex(catIndex); setEditItemIndex(itemIndex)
     setEditItem({ ...item })
+    setEditTagsText(getTags(item).join(', '))
     setEditAvatarFile(null); setEditAvatarPreview('')
-    setEditCategoryMode('select'); setEditCategoryCustom(item.category || '')
-    setCoverIconQuery(''); setCoverIconResults([]); setShowCoverSearch(false)
-    setBadgeIconQuery(''); setBadgeIconResults([])
-    setCategoryDropdownOpen(false)
     setShowEditPage(true)
+    setTimeout(() => document.getElementById('nav-inline-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }
 
   const closeEditPage = () => {
@@ -223,13 +239,12 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     if (e.currentTarget) e.currentTarget.value = ''
   }
 
-  const getEditCategoryValue = () => editCategoryMode === 'custom' ? editCategoryCustom : (editItem.category || '')
-
   const submitEditPage = () => {
     if (!editItem.name?.trim()) { toast.error('名称不能为空'); return }
     if (!editItem.url?.trim()) { toast.error('请输入URL'); return }
-    const finalCategory = getEditCategoryValue()
-    const item = { ...editItem, name: editItem.name.trim(), url: editItem.url.trim(), category: finalCategory } as NavItem
+    const tags = parseTags(editTagsText)
+    const { badge, badgeIcon, badgeColor, ...restEdit } = editItem
+    const item = { ...restEdit, name: editItem.name.trim(), url: editItem.url.trim(), tags, category: tags[0] || '', avatar: editItem.avatar || `https://www.google.com/s2/favicons?domain=${getHostname(editItem.url.trim())}&sz=64` } as NavItem
 
     // Update all fields at once
     setNavData(prev => prev.map((c, ci) => ci === editCatIndex ? { ...c, items: c.items.map((it, ii) => ii === editItemIndex ? item : it) } : c))
@@ -247,73 +262,6 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const getDisplayAvatar = (item: NavItem, catIndex: number, itemIndex: number) => pendingAvatars[`${catIndex}-${itemIndex}`]?.previewUrl || item.avatar
   const getHostname = (url: string) => { try { return new URL(url).hostname } catch { return url } }
 
-  const COLOR_MAP: Record<string, string> = {
-    rose: '#f43f5e', amber: '#f59e0b', sky: '#0ea5e9', primary: '#6366f1',
-    emerald: '#10b981', violet: '#8b5cf6', pink: '#ec4899', blue: '#3b82f6',
-    green: '#22c55e', red: '#ef4444', orange: '#f97316', yellow: '#eab308',
-    teal: '#14b8a6', cyan: '#06b6d4', indigo: '#6366f1', purple: '#a855f7',
-  }
-
-  const resolveBadgeHex = (color?: string) => {
-    if (!color) return '#6366f1'
-    if (/^#[0-9a-fA-F]{3,8}$/.test(color)) return color
-    return COLOR_MAP[color] || '#6366f1'
-  }
-
-  const getIconifySvgUrl = (iconName?: string, color?: string) => {
-    if (!iconName) return ''
-    const ci = iconName.indexOf(':')
-    if (ci === -1) return ''
-    const p = iconName.slice(0, ci)
-    const n = iconName.slice(ci + 1)
-    let url = `https://api.iconify.design/${p}/${n}.svg`
-    if (color) url += `?color=${encodeURIComponent(color)}`
-    return url
-  }
-
-  const searchIconify = async (query: string, target: 'badge' | 'cover') => {
-    if (!query.trim()) {
-      target === 'cover' ? setCoverIconResults([]) : setBadgeIconResults([])
-      return
-    }
-    target === 'cover' ? setCoverIconSearching(true) : setBadgeIconSearching(true)
-    try {
-      const res = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query)}&limit=20`)
-      if (!res.ok) throw new Error('search failed')
-      const data = await res.json()
-      const icons = (data.icons || []) as string[]
-      target === 'cover' ? setCoverIconResults(icons) : setBadgeIconResults(icons)
-    } catch {
-      target === 'cover' ? setCoverIconResults([]) : setBadgeIconResults([])
-    } finally {
-      target === 'cover' ? setCoverIconSearching(false) : setBadgeIconSearching(false)
-    }
-  }
-
-  const handleIconSearchInput = (val: string, target: 'badge' | 'cover') => {
-    if (target === 'cover') setCoverIconQuery(val)
-    else setBadgeIconQuery(val)
-    if (iconSearchTimer.current) clearTimeout(iconSearchTimer.current)
-    iconSearchTimer.current = setTimeout(() => searchIconify(val, target), 350)
-  }
-
-  const selectSearchIcon = (iconName: string, target: 'badge' | 'cover', setItem: (updater: (prev: Partial<NavItem>) => Partial<NavItem>) => void) => {
-    if (target === 'cover') {
-      const ci = iconName.indexOf(':')
-      const p = ci > -1 ? iconName.slice(0, ci) : 'lucide'
-      const n = ci > -1 ? iconName.slice(ci + 1) : iconName
-      setItem(prev => ({ ...prev, avatar: `https://api.iconify.design/${p}/${n}.svg` }))
-      setCoverIconResults([])
-      setCoverIconQuery('')
-    } else {
-      setItem(prev => ({ ...prev, badgeIcon: iconName }))
-      setBadgeIconResults([])
-      setBadgeIconQuery('')
-    }
-  }
-
-  const inputCls = 'input input-sm input-bordered w-full bg-base-100 focus:border-primary text-sm'
-
   const svg = {
     search: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-base-content/40"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
     edit: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>,
@@ -324,8 +272,6 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     externalLink: <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>,
     chevronDown: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0"><path d="m6 9 6 6 6-6"/></svg>,
     image: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
-    arrowUp: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>,
-    arrowDown: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
   }
 
   // === Card rendering (view-only; edit goes to full page) ===
@@ -336,15 +282,9 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     const cardContent = (
       <div className="p-6 flex flex-col h-full">
         {globalEditMode && (
-          <div className="flex justify-end gap-2 mb-3">
-            {ii > 0 && (
-              <button onClick={(e) => { e.stopPropagation(); moveItemUp(ci, ii); }} className="btn btn-sm btn-ghost text-primary/50 hover:text-primary hover:bg-primary/10 rounded-lg px-2" title="上移">{svg.arrowUp}</button>
-            )}
-            {ii < navData[ci].items.length - 1 && (
-              <button onClick={(e) => { e.stopPropagation(); moveItemDown(ci, ii); }} className="btn btn-sm btn-ghost text-primary/50 hover:text-primary hover:bg-primary/10 rounded-lg px-2" title="下移">{svg.arrowDown}</button>
-            )}
-            <button onClick={(e) => { e.stopPropagation(); openEditPage(ci, ii); }} className="btn btn-sm btn-ghost text-primary hover:bg-primary/10 rounded-lg px-2" title="编辑">{svg.edit}</button>
-            <button onClick={(e) => { e.stopPropagation(); removeItem(ci, ii); }} className="btn btn-sm btn-ghost text-error hover:bg-error/10 rounded-lg px-2" title="删除">{svg.trash}</button>
+          <div className="flex justify-end gap-4 mb-2 -mt-1">
+            <button onClick={(e) => { e.stopPropagation(); openEditPage(ci, ii); }} className="text-sm text-primary hover:opacity-70 transition-opacity">编辑</button>
+            <button onClick={(e) => { e.stopPropagation(); removeItem(ci, ii); }} className="text-sm text-error hover:opacity-70 transition-opacity">删除</button>
           </div>
         )}
 
@@ -358,39 +298,43 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
           </div>
         </div>
 
-        {item.badge && (() => {
-          const hex = resolveBadgeHex(item.badgeColor)
-          const iconUrl = getIconifySvgUrl(item.badgeIcon, hex)
-          return (
-            <div className="flex items-center gap-3 mb-3">
-              <span
-                className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-lg border"
-                style={{ backgroundColor: `${hex}18`, borderColor: `${hex}30`, color: hex }}
-              >
-                {iconUrl && (
-                  <object data={iconUrl} type="image/svg+xml" className="w-3.5 h-3.5 pointer-events-none" aria-label={item.badgeIcon}>
-                    <span className="w-3.5 h-3.5" />
-                  </object>
-                )}
-                {item.badge}
-              </span>
-            </div>
-          )
-        })()}
+        <div className="flex items-center gap-2.5 mb-3 min-w-0">
+          <StarRow value={item.rating || 0} />
+          <span className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+            {getTags(item).map(t => (
+              <span key={t} className="text-xs px-2 py-0.5 rounded-md bg-base-200 text-base-content/60 whitespace-nowrap">{t}</span>
+            ))}
+          </span>
+        </div>
 
         <p className="text-sm text-base-content/70 leading-relaxed line-clamp-3 flex-grow">{item.description}</p>
       </div>
     )
 
+    const ip = itemProps(item)
+    const isEditingThis = showEditPage && ci === editCatIndex && ii === editItemIndex
+    if (isEditingThis) {
+      return (
+        <div key={`${ci}-${ii}`} id="nav-inline-form" className="relative">
+          <div className="bg-base-100 rounded-[2rem] border border-primary/30 ring-2 ring-primary/20 shadow-lg p-5">
+            {renderFormFields(editItem, fn => setEditItem(fn), editAvatarPreview, editAvatarRef, editTagsText, setEditTagsText)}
+            <div className="flex gap-3 mt-5">
+              <button onClick={closeEditPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
+              <button onClick={submitEditPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">完成</button>
+            </div>
+          </div>
+        </div>
+      )
+    }
     return (
-      <div key={`${ci}-${ii}`} className="relative h-full">
+      <div key={`${ci}-${ii}`} data-drag-id={ip['data-drag-id']} onPointerDown={ip.onPointerDown} style={ip.style} className={`relative ${ip.className}`}>
         {globalEditMode ? (
-          <div className="h-full bg-base-100 rounded-[2rem] overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border border-base-200 hover:border-primary/20">
+          <div className="bg-base-100 rounded-[2rem] overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border border-base-200 hover:border-primary/20">
             {cardContent}
           </div>
         ) : (
-          <a href={item.url} target="_blank" rel="noopener noreferrer" className="group block h-full">
-            <div className="h-full bg-base-100 rounded-[2rem] overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border border-base-200 hover:border-primary/20">
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="group block">
+            <div className="bg-base-100 rounded-[2rem] overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 border border-base-200 hover:border-primary/20">
               {cardContent}
             </div>
           </a>
@@ -406,261 +350,51 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     setItem: (updater: (prev: Partial<NavItem>) => Partial<NavItem>) => void,
     avatarPreview: string,
     avatarRef: React.RefObject<HTMLInputElement | null>,
-    categoryMode: 'select' | 'custom',
-    setCategoryMode: (m: 'select' | 'custom') => void,
-    categoryCustom: string,
-    setCategoryCustom: (v: string) => void,
-    categories: string[],
-    categoryDropdownOpen: boolean,
-    setCategoryDropdownOpen: (v: boolean) => void,
-    coverQuery: string,
-    coverResults: string[],
-    coverSearching: boolean,
-    showCover: boolean,
-    setShowCover: (v: boolean) => void,
-    badgeQuery: string,
-    badgeResults: string[],
-    badgeSearching: boolean,
+    tagsText: string,
+    setTagsText: (v: string) => void,
   ) => (
-    <div className="space-y-5">
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">名称 <span className="text-error">*</span></label>
-        <input className="input input-bordered w-full bg-base-100 text-base" value={item.name || ''} onChange={e => setItem(prev => ({ ...prev, name: e.target.value }))} placeholder="项目名称" />
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">网址 URL <span className="text-error">*</span></label>
-        <input className="input input-bordered w-full bg-base-100 text-base" value={item.url || ''} onChange={e => setItem(prev => ({ ...prev, url: e.target.value }))} placeholder="https://..." type="url" />
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">封面图片</label>
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl overflow-hidden bg-base-200 ring-1 ring-base-300 shrink-0">
-            {avatarPreview ? <img src={avatarPreview} alt="" className="w-full h-full object-cover" />
-              : item.avatar ? <img src={item.avatar} alt="" className="w-full h-full object-cover" />
-              : <div className="flex items-center justify-center w-full h-full text-base-content/30">{svg.image}</div>}
-          </div>
-          <div className="flex-1 space-y-2">
-            <input className={`${inputCls} text-xs`} value={item.avatar || ''} onChange={e => setItem(prev => ({ ...prev, avatar: e.target.value }))} placeholder="封面 URL" />
-            <div className="flex gap-2">
-              <button type="button" onClick={() => avatarRef.current?.click()} className="btn btn-xs btn-ghost rounded-lg text-primary">上传图片</button>
-              <button type="button" onClick={() => { setShowCover(true); handleIconSearchInput('', 'cover') }} className="btn btn-xs btn-ghost rounded-lg text-primary">使用图标</button>
-            </div>
-          </div>
-        </div>
-        {/* Cover icon search */}
-        {showCover && (
-          <div className="mt-3">
-            <div className="relative mb-2">
-              <input
-                className="input input-bordered w-full bg-base-100 text-sm pr-8"
-                value={coverQuery}
-                onChange={e => handleIconSearchInput(e.target.value, 'cover')}
-                placeholder="搜索图标作为封面..."
-              />
-              {coverSearching && <span className="absolute right-3 top-1/2 -translate-y-1/2 loading loading-spinner loading-xs text-primary" />}
-            </div>
-            {coverResults.length > 0 && (
-              <div className="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1">
-                {coverResults.map((ic: string) => {
-                  const colonIdx = ic.indexOf(':')
-                  const prefix = ic.slice(0, colonIdx)
-                  const name = ic.slice(colonIdx + 1)
-                  const svgUrl = `https://api.iconify.design/${prefix}/${name}.svg?width=24&height=24`
-                  return (
-                    <button type="button" key={ic} onClick={() => selectSearchIcon(ic, 'cover', setItem)}
-                      className="flex flex-col items-center gap-1 p-2 rounded-xl border bg-base-100 border-base-200 hover:border-primary/30 hover:bg-primary/5 transition-colors">
-                      <object data={svgUrl} type="image/svg+xml" className="w-6 h-6 pointer-events-none" aria-label={ic}>
-                        <div className="w-6 h-6 bg-base-200 rounded flex items-center justify-center text-[8px] text-base-content/30">{name.slice(0, 3)}</div>
-                      </object>
-                      <span className="text-[10px] text-base-content/50 truncate w-full text-center leading-tight">{name}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">分类</label>
-        {categories.length > 0 ? (
-          <>
-            <div className="flex gap-2 mb-2">
-              <button onClick={() => { setCategoryMode('select'); setCategoryCustom('') }} className={`text-xs px-3 py-1 rounded-lg ${categoryMode === 'select' ? 'bg-primary/15 text-primary font-semibold' : 'bg-base-200 text-base-content/60'}`}>选择已有分类</button>
-              <button onClick={() => { setCategoryMode('custom'); setCategoryCustom(item.category || '') }} className={`text-xs px-3 py-1 rounded-lg ${categoryMode === 'custom' ? 'bg-primary/15 text-primary font-semibold' : 'bg-base-200 text-base-content/60'}`}>新建分类</button>
-            </div>
-            {categoryMode === 'select' ? (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
-                  className="input input-bordered w-full bg-base-100 text-base text-left flex items-center justify-between focus:border-primary hover:border-primary hover:bg-primary/5 cursor-pointer"
-                >
-                  <span className={item.category ? 'text-base-content' : 'text-base-content/40'}>
-                    {item.category || '-- 选择分类 --'}
-                  </span>
-                  <span className={`transition-transform duration-200 ${categoryDropdownOpen ? 'rotate-180' : ''}`}>{svg.chevronDown}</span>
-                </button>
-                {categoryDropdownOpen && (
-                  <>
-                    <div className="fixed inset-0 z-10" onClick={() => setCategoryDropdownOpen(false)} />
-                    <div className="absolute top-full left-0 right-0 mt-1 z-20 bg-base-100 border border-base-200 rounded-xl shadow-lg overflow-hidden max-h-56 overflow-y-auto">
-                      <button
-                        type="button"
-                        onClick={() => { setItem(prev => ({ ...prev, category: '' })); setCategoryDropdownOpen(false) }}
-                        className={`w-full text-left px-4 py-2.5 text-sm hover:bg-primary/10 hover:text-primary transition-colors ${!item.category ? 'bg-primary/5 text-primary font-semibold' : 'text-base-content/60'}`}
-                      >
-                        -- 选择分类 --
-                      </button>
-                      {categories.map(c => (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => { setItem(prev => ({ ...prev, category: c })); setCategoryDropdownOpen(false) }}
-                          className={`w-full text-left px-4 py-2.5 text-sm hover:bg-primary/10 hover:text-primary transition-colors ${item.category === c ? 'bg-primary/5 text-primary font-semibold' : 'text-base-content'}`}
-                        >
-                          {c}
-                        </button>
-                      ))}
-                      {item.category && !categories.includes(item.category) && (
-                        <button
-                          type="button"
-                          onClick={() => setCategoryDropdownOpen(false)}
-                          className="w-full text-left px-4 py-2.5 text-sm bg-primary/5 text-primary font-semibold hover:bg-primary/10 hover:text-primary transition-colors"
-                        >
-                          {item.category} (当前)
-                        </button>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <input className="input input-bordered w-full bg-base-100 text-base" value={categoryCustom} onChange={e => { setCategoryCustom(e.target.value); setItem(prev => ({ ...prev, category: e.target.value })) }} placeholder="输入新分类名称" />
-            )}
-          </>
-        ) : (
-          <input className="input input-bordered w-full bg-base-100 text-base" value={item.category || ''} onChange={e => setItem(prev => ({ ...prev, category: e.target.value }))} placeholder="输入分类名称" />
-        )}
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">描述</label>
-        <textarea className="textarea textarea-bordered w-full bg-base-100 text-base leading-relaxed" rows={2} value={item.description || ''} onChange={e => setItem(prev => ({ ...prev, description: e.target.value }))} placeholder="简短描述" />
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">徽章文字</label>
-        <input className="input input-bordered w-full bg-base-100 text-base" value={item.badge || ''} onChange={e => setItem(prev => ({ ...prev, badge: e.target.value }))} placeholder="可选徽章文字" />
-      </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">徽章图标</label>
-        {/* Online icon search */}
-        <div className="relative mb-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-4">
+        <button
+          type="button" onClick={() => avatarRef.current?.click()} title="上传图标"
+          className="shrink-0 w-16 h-16 rounded-2xl overflow-hidden bg-base-200 ring-1 ring-base-300 flex items-center justify-center text-base-content/40 hover:text-primary hover:ring-primary/40 transition-colors"
+        >
+          {avatarPreview || item.avatar
+            ? <img src={avatarPreview || item.avatar} alt="" className="w-full h-full object-cover" />
+            : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>}
+        </button>
+        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <input
-            className="input input-bordered w-full bg-base-100 text-base pr-8"
-            value={badgeQuery}
-            onChange={e => handleIconSearchInput(e.target.value, 'badge')}
-            placeholder="在线搜索图标 (如 home, star, heart)..."
+            className="w-full bg-base-200/60 rounded-lg px-3 py-1.5 text-lg font-bold text-base-content placeholder:text-base-content/35 outline-none focus:ring-2 focus:ring-primary/40"
+            value={item.name || ''} onChange={e => setItem(prev => ({ ...prev, name: e.target.value }))} placeholder="资源名称"
           />
-          {badgeSearching && <span className="absolute right-3 top-1/2 -translate-y-1/2 loading loading-spinner loading-xs text-primary" />}
-        </div>
-        {badgeResults.length > 0 && (
-          <div className="grid grid-cols-5 gap-2 mb-2 max-h-44 overflow-y-auto p-1">
-            {badgeResults.map(ic => {
-              const colonIdx = ic.indexOf(':')
-              const prefix = ic.slice(0, colonIdx)
-              const name = ic.slice(colonIdx + 1)
-              const svgUrl = `https://api.iconify.design/${prefix}/${name}.svg?width=24&height=24`
-              const isSelected = item.badgeIcon === ic
-              return (
-                <button key={ic} onClick={() => selectSearchIcon(ic, 'badge', setItem)}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border transition-colors ${isSelected ? 'bg-primary/10 border-primary/30 ring-1 ring-primary/30' : 'bg-base-100 border-base-200 hover:border-primary/30 hover:bg-primary/5'}`}>
-                  <object data={svgUrl} type="image/svg+xml" className="w-6 h-6 pointer-events-none" aria-label={ic}>
-                    <div className="w-6 h-6 bg-base-200 rounded flex items-center justify-center text-[8px] text-base-content/30">{name.slice(0, 3)}</div>
-                  </object>
-                  <span className="text-[10px] text-base-content/50 truncate w-full text-center leading-tight">{name}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-        {/* Icon preview + manual input */}
-        <div className="flex items-center gap-2 mb-2">
-          {item.badgeIcon && (() => {
-            const ci = item.badgeIcon.indexOf(':')
-            const p = ci > -1 ? item.badgeIcon.slice(0, ci) : 'lucide'
-            const n = ci > -1 ? item.badgeIcon.slice(ci + 1) : item.badgeIcon
-            return (
-              <div className="shrink-0 w-10 h-10 rounded-lg border border-base-200 bg-base-100 flex items-center justify-center p-1.5">
-                <object data={`https://api.iconify.design/${p}/${n}.svg`} type="image/svg+xml" className="w-full h-full pointer-events-none" aria-label={item.badgeIcon}>
-                  <div className="w-full h-full bg-base-200 rounded flex items-center justify-center text-[8px] text-base-content/30">icon</div>
-                </object>
-              </div>
-            )
-          })()}
-          <input className="input input-bordered flex-1 bg-base-100 text-base" value={item.badgeIcon || ''} onChange={e => setItem(prev => ({ ...prev, badgeIcon: e.target.value }))} placeholder="图标 (如 lucide:award)" />
+          <input
+            className="w-full bg-base-200/60 rounded-lg px-3 py-1.5 text-sm text-base-content/70 placeholder:text-base-content/35 outline-none focus:ring-2 focus:ring-primary/40"
+            value={item.url || ''} onChange={e => setItem(prev => ({ ...prev, url: e.target.value }))} placeholder="https://example.com" type="url"
+          />
         </div>
       </div>
-      <div>
-        <label className="text-sm font-semibold text-base-content mb-1 block">徽章颜色</label>
-        <div className="flex items-center gap-2">
-          <input type="color" value={/^#[0-9a-fA-F]{3,8}$/.test(item.badgeColor || '') ? item.badgeColor! : '#6366f1'} onChange={e => setItem(prev => ({ ...prev, badgeColor: e.target.value }))} className="w-10 h-10 rounded-lg cursor-pointer border p-0 bg-transparent" title="选择颜色" />
-          <input className="input input-bordered flex-1 bg-base-100 text-base" value={item.badgeColor || ''} onChange={e => setItem(prev => ({ ...prev, badgeColor: e.target.value }))} placeholder="颜色值 (如 #6366f1 或 primary)" />
-        </div>
+      <div className="flex items-center gap-3">
+        <StarRow value={item.rating || 0} onChange={v => setItem(prev => ({ ...prev, rating: v }))} />
+        <input
+          className="flex-1 min-w-0 input input-bordered h-9 min-h-9 bg-base-100 text-sm rounded-xl"
+          value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder="标签，用逗号分隔（如：图片, 工具）"
+        />
       </div>
+      <textarea
+        className="textarea textarea-bordered w-full bg-base-100 text-sm leading-relaxed rounded-xl h-24"
+        value={item.description || ''} onChange={e => setItem(prev => ({ ...prev, description: e.target.value }))} placeholder="资源介绍..."
+      />
     </div>
   )
-
-  // ============ ADD PAGE ============
-  if (showAddPage) {
-    return (
-      <>
-        <Toaster richColors position="top-center" toastOptions={{ className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm', style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px' }, duration: 5000 }} />
-        <input ref={addAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleAddAvatarFile} />
-        <div className="min-h-screen bg-base-200/30 -mt-8 pt-8 pb-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-xl mx-auto">
-            <button onClick={closeAddPage} className="btn btn-ghost btn-sm gap-2 rounded-xl mb-6">{svg.arrowLeft} 返回导航列表</button>
-            <div className="bg-base-100 rounded-3xl p-6 md:p-10 shadow-lg border border-base-200">
-              <h2 className="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">{svg.plus}<span>添加导航项目</span></h2>
-              {renderFormFields(addItem, fn => setAddItem(fn), addAvatarPreview, addAvatarRef, addCategoryMode, setAddCategoryMode, addCategoryCustom, setAddCategoryCustom, filterCategories, categoryDropdownOpen, setCategoryDropdownOpen, coverIconQuery, coverIconResults, coverIconSearching, showCoverSearch, setShowCoverSearch, badgeIconQuery, badgeIconResults, badgeIconSearching)}
-              <div className="flex gap-3 mt-8">
-                <button onClick={closeAddPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
-                <button onClick={submitAddPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold text-base">添加</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </>
-    )
-  }
-
-  // ============ EDIT PAGE ============
-  if (showEditPage) {
-    return (
-      <>
-        <Toaster richColors position="top-center" toastOptions={{ className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm', style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px' }, duration: 5000 }} />
-        <input ref={editAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleEditAvatarFile} />
-        <div className="min-h-screen bg-base-200/30 -mt-8 pt-8 pb-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-xl mx-auto">
-            <button onClick={closeEditPage} className="btn btn-ghost btn-sm gap-2 rounded-xl mb-6">{svg.arrowLeft} 返回导航列表</button>
-            <div className="bg-base-100 rounded-3xl p-6 md:p-10 shadow-lg border border-base-200">
-              <h2 className="text-2xl font-bold mb-8 flex items-center gap-2 text-primary">{svg.edit}<span>编辑导航项目</span></h2>
-              {renderFormFields(editItem, fn => setEditItem(fn), editAvatarPreview, editAvatarRef, editCategoryMode, setEditCategoryMode, editCategoryCustom, setEditCategoryCustom, filterCategories, categoryDropdownOpen, setCategoryDropdownOpen, coverIconQuery, coverIconResults, coverIconSearching, showCoverSearch, setShowCoverSearch, badgeIconQuery, badgeIconResults, badgeIconSearching)}
-              <div className="flex gap-3 mt-8">
-                <button onClick={closeEditPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
-                <button onClick={submitEditPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold text-base">保存修改</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </>
-    )
-  }
 
   // ============ MAIN GRID ============
   return (
     <>
       <Toaster richColors position="top-center" toastOptions={{ className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm', style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px' }, duration: 5000 }} />
       <input ref={keyInputRef} type="file" accept=".pem" className="hidden" onChange={async e => { const f = e.target.files?.[0]; if (f) await onChoosePrivateKey(f); if (e.currentTarget) e.currentTarget.value = '' }} />
+      <input ref={addAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleAddAvatarFile} />
+      <input ref={editAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleEditAvatarFile} />
 
       <div className="nav-container min-h-screen bg-base-200/30 -mt-8 pt-8 pb-20 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
         <div className="max-w-7xl mx-auto space-y-8">
@@ -704,9 +438,28 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
-            {filteredFlatItems.map(renderCard)}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start" {...containerProps}>
+            {showAddPage && (
+              <div id="nav-inline-form" className="relative">
+                <div className="bg-base-100 rounded-[2rem] border border-primary/30 ring-2 ring-primary/20 shadow-lg p-5">
+                  {renderFormFields(addItem, fn => setAddItem(fn), addAvatarPreview, addAvatarRef, addTagsText, setAddTagsText)}
+                  <div className="flex gap-3 mt-5">
+                    <button onClick={closeAddPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
+                    <button onClick={submitAddPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">添加</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {orderedVisibleItems.map(renderCard)}
           </div>
+
+          {drag && (
+            <div
+              className="fixed z-50 pointer-events-none shadow-2xl rounded-[2rem] overflow-hidden bg-base-100 scale-[1.02]"
+              style={{ left: drag.x, top: drag.y, width: drag.width, height: drag.height }}
+              dangerouslySetInnerHTML={{ __html: drag.html }}
+            />
+          )}
 
           {navData.length === 0 && !globalEditMode && (
             <div className="flex flex-col items-center justify-center py-24 text-center space-y-4">
