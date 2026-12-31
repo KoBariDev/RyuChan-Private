@@ -112,7 +112,7 @@ const Polaroid = ({
           <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent rounded-sm pointer-events-none" />
         </div>
         
-        <div className="absolute inset-0 border border-gray-200/50 rounded-sm pointer-events-none" />
+        <div className="absolute inset-0 border border-base-content/10 rounded-sm pointer-events-none" />
       </motion.div>
       
       <motion.div

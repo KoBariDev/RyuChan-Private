@@ -113,7 +113,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 
 			<input ref={fileInputRef} type='file' accept='image/*' className='hidden' onChange={handleFileChange} />
 			<div
-				className='bg-base-100 h-[150px] overflow-hidden rounded-xl border border-base-200 border-dashed hover:border-primary/50 transition-colors'
+				className='bg-base-100 aspect-video w-full overflow-hidden rounded-xl border border-base-200 border-dashed hover:border-primary/50 transition-colors'
 				onDragOver={e => {
 					e.preventDefault()
 				}}

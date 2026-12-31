@@ -146,13 +146,13 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
             })
         }
 
-        toast.loading('🌳 正在构建文件树...', { id: toastId })
+        toast.loading('正在创建文件树...', { id: toastId })
         const treeData = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, latestCommitSha)
 
-        toast.loading('💾 正在提交更改...', { id: toastId })
+        toast.loading('正在创建提交...', { id: toastId })
         const commitData = await createCommit(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, commitMessage, treeData.sha, [latestCommitSha])
 
-        toast.loading('🔄 正在同步远程分支...', { id: toastId })
+        toast.loading('正在更新分支...', { id: toastId })
         await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
 
         toast.success(`🎉 ${mode === 'edit' ? '更新' : '发布'}成功！更改已推送到仓库`, {
@@ -162,7 +162,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
         })
     } catch (error: any) {
         console.error(error)
-        toast.error('❌ 操作失败', {
+        toast.error('操作失败', {
             id: toastId,
             description: error.message || '发生了未知错误，请重试'
         })

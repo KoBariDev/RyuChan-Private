@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useRef, useMemo } from 'react'
+import { AppToaster } from './components/app-toaster'
 import { confirmDialog } from './components/confirm-dialog'
-import { toast, Toaster } from 'sonner'
+import { toast } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
 import { readFileAsText } from '@/lib/file-utils'
@@ -392,7 +393,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   // ============ MAIN GRID ============
   return (
     <>
-      <Toaster richColors position="top-center" toastOptions={{ className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm', style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px' }, duration: 5000 }} />
+      <AppToaster />
       <input ref={keyInputRef} type="file" accept=".pem" className="hidden" onChange={async e => { const f = e.target.files?.[0]; if (f) await onChoosePrivateKey(f); if (e.currentTarget) e.currentTarget.value = '' }} />
       <input ref={addAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleAddAvatarFile} />
       <input ref={editAvatarRef} type="file" accept="image/*" className="hidden" onChange={handleEditAvatarFile} />

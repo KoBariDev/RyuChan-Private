@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { AppToaster } from './components/app-toaster'
 import { confirmDialog } from './components/confirm-dialog'
-import { toast, Toaster } from 'sonner'
+import { toast } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
 import { readFileAsText } from '@/lib/file-utils'
@@ -339,15 +340,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
 
   return (
     <>
-      <Toaster
-        richColors
-        position="top-center"
-        toastOptions={{
-          className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm',
-          style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)' },
-          duration: 5000,
-        }}
-      />
+      <AppToaster />
 
       {/* PEM key file input */}
       <input

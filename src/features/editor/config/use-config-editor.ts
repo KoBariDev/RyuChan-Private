@@ -609,7 +609,7 @@ export function useConfigEditor() {
             const baseTreeSha = commit.tree.sha
 
             // Create new tree
-            toast.loading('🌳 正在构建文件树...', { id: toastId })
+            toast.loading('正在创建文件树...', { id: toastId })
             const { sha: newTreeSha } = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, baseTreeSha)
 
             // Create new commit
@@ -627,7 +627,7 @@ export function useConfigEditor() {
             )
 
             // Update ref
-            toast.loading('🔄 正在同步远程分支...', { id: toastId })
+            toast.loading('正在更新分支...', { id: toastId })
             await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName, newCommitSha)
 
             // Reset dirty states
@@ -635,13 +635,13 @@ export function useConfigEditor() {
             setMusicDataDirty(false)
             setLastFetchedContent(savedConfigContent)
 
-            toast.success('🎉 配置更新成功！', {
+            toast.success('配置更新成功！', {
                 id: toastId,
                 description: '更改已推送到仓库，GitHub Actions 将会自动重新部署。'
             })
         } catch (error: any) {
             console.error(error)
-            toast.error('❌ 保存配置失败', {
+            toast.error('保存配置失败', {
                 description: error.message
             })
         } finally {
