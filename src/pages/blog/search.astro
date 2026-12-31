@@ -32,10 +32,17 @@ import { Icon } from "astro-icon/components";
   document.addEventListener("astro:page-load", initSearch);
 
   function initSearch() {
-    const pageFindSearch = document.querySelector("#pagefind-search");
+    const pageFindSearch = document.querySelector("#pagefind-search") as HTMLElement;
     if (!pageFindSearch) return;
 
     const params = new URLSearchParams(window.location.search);
+    // 容器 transition:persist：已初始化过就只按新 q 触发搜索，不重复建 UI/绑监听
+    if (pageFindSearch.dataset.ready) {
+      const q = params.get("q");
+      if (q) (window as any).__ryuchanPagefindSearch?.triggerSearch(q);
+      return;
+    }
+    pageFindSearch.dataset.ready = "1";
 
     // Polyfill for requestIdleCallback
     const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
@@ -56,6 +63,7 @@ import { Icon } from "astro-icon/components";
           },
         });
 
+        (window as any).__ryuchanPagefindSearch = search;
         // If search param exists (e.g., search?q=astro), trigger search
         const query = params.get("q");
         if (query) {

@@ -44,7 +44,6 @@ const {
 />
 
 <script is:inline>
-  let walineInstance;
 
   async function mountWaline() {
     const container = document.getElementById("waline-container");
@@ -59,13 +58,13 @@ const {
     const reaction = container.dataset.reaction === "true";
     const pageview = container.dataset.pageview === "true";
 
-    if (walineInstance) {
-      await walineInstance.destroy();
+    if (window.__ryuchanWalineInstance) {
+      await window.__ryuchanWalineInstance.destroy();
     }
     const { init } = await import(
       "https://unpkg.com/@waline/client@v3/dist/waline.js"
     );
-    walineInstance = init({
+    window.__ryuchanWalineInstance = init({
       el: "#waline-container",
       serverURL,
       path: location.pathname,
@@ -79,16 +78,20 @@ const {
     });
   }
 
-  document.addEventListener("astro:after-swap", () => {
-    mountWaline();
-  });
-
-  document.addEventListener("DOMContentLoaded", () => {
-    mountWaline();
-  });
-
-  // 兜底：脚本执行时 DOM 已就绪，直接挂载
-  if (document.readyState !== "loading") {
+  if (!window.__ryuchanWalineBound) {
+    window.__ryuchanWalineBound = true;
+    document.addEventListener("astro:after-swap", () => {
+      mountWaline();
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      mountWaline();
+    });
+    // 兜底：脚本执行时 DOM 已就绪，直接挂载
+    if (document.readyState !== "loading") {
+      mountWaline();
+    }
+  } else if (document.readyState !== "loading") {
+    // 脚本重跑（切到另一篇文章）：监听已有一份，直接挂载新容器
     mountWaline();
   }
 </script>

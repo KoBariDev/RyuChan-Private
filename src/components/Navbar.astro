@@ -346,10 +346,13 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
   });
 </script>
 
-<script>      
+<script>
+  // 导航栏淡入淡出：window scroll 只绑一次（导航 persist，元素引用不变），
+  // 切页只重置滚动基准，避免每切一页多一个 scroll 监听
+  const navbarScrollState = (window.__ryuchanNavbarScroll ||= { lastScrollY: window.scrollY, ticking: false, handleScroll: null });
   document.addEventListener("astro:page-load", () => {
-    // 导航栏淡入淡出逻辑
-    let lastScrollY = window.scrollY;
+    navbarScrollState.lastScrollY = window.scrollY;
+    if (navbarScrollState.handleScroll) { navbarScrollState.handleScroll(); return; }
     let ticking = false;
     const SCROLL_THRESHOLD = 80; // 滚动阈值，需要滚动超过这个距离才触发隐藏/显示
     const BANNER_HEIGHT = 150; // Banner 高度，超过后开始判断滚动方向
@@ -358,7 +361,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 
     function handleScroll() {
       const currentScrollY = window.scrollY;
-      const scrollDelta = Math.abs(currentScrollY - lastScrollY);
+      const scrollDelta = Math.abs(currentScrollY - navbarScrollState.lastScrollY);
       
       // 只有滚动距离超过阈值才处理，防止微小滚动导致的抖动
       if (scrollDelta < 5) {
@@ -367,12 +370,12 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       }
 
       // 判断滚动方向：只有超过 Banner 高度后才开始隐藏导航栏
-      const isScrollingDown = currentScrollY > lastScrollY && currentScrollY > BANNER_HEIGHT;
-      const isScrollingUp = currentScrollY < lastScrollY;
+      const isScrollingDown = currentScrollY > navbarScrollState.lastScrollY && currentScrollY > BANNER_HEIGHT;
+      const isScrollingUp = currentScrollY < navbarScrollState.lastScrollY;
 
       // 桌面端处理
       if (navbarDesktop) {
-        if (isScrollingDown && currentScrollY - lastScrollY > SCROLL_THRESHOLD) {
+        if (isScrollingDown && currentScrollY - navbarScrollState.lastScrollY > SCROLL_THRESHOLD) {
           navbarDesktop.classList.add("opacity-0", "pointer-events-none");
           navbarDesktop.classList.remove("opacity-100", "pointer-events-auto");
         } else if (isScrollingUp) {
@@ -383,7 +386,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 
       // 移动端处理
       if (navbarMobile) {
-        if (isScrollingDown && currentScrollY - lastScrollY > SCROLL_THRESHOLD) {
+        if (isScrollingDown && currentScrollY - navbarScrollState.lastScrollY > SCROLL_THRESHOLD) {
           // 向下滑动隐藏：向上平移并透明
           navbarMobile.classList.add("-translate-y-32", "opacity-0", "pointer-events-none");
         } else if (isScrollingUp) {
@@ -392,7 +395,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
         }
       }
 
-      lastScrollY = currentScrollY;
+      navbarScrollState.lastScrollY = currentScrollY;
       ticking = false;
     }
 
@@ -403,6 +406,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       }
     }, { passive: true });
     
+    navbarScrollState.handleScroll = handleScroll;
     // 初始化执行一次以设置正确状态
     handleScroll();
   });

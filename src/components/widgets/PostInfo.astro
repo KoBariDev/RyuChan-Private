@@ -51,6 +51,13 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
   <script define:vars={{ slug, umamiConfig }} is:inline>
     // 获取文章浏览量统计，支持 websiteId 或 shareId
     async function fetchPostViews() {
+      if (window.__ryuchanPostInfoViewsLoading === slug) return;
+      window.__ryuchanPostInfoViewsLoading = slug;
+      try { await fetchPostViewsInner(); } finally {
+        if (window.__ryuchanPostInfoViewsLoading === slug) window.__ryuchanPostInfoViewsLoading = null;
+      }
+    }
+    async function fetchPostViewsInner() {
       if (!umamiConfig.enable) {
         return;
       }
@@ -92,7 +99,11 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
     }
     
     // 页面加载完成后获取统计数据
-    document.addEventListener('astro:page-load', fetchPostViews);
+    window.__ryuchanFetchPostViews = fetchPostViews;
+    if (!window.__ryuchanPostViewsBound) {
+      window.__ryuchanPostViewsBound = true;
+      document.addEventListener('astro:page-load', () => window.__ryuchanFetchPostViews?.());
+    }
     // Initial run for direct loads (though astro:page-load covers it usually)
     if (document.readyState === 'complete') fetchPostViews();
     else document.addEventListener('DOMContentLoaded', fetchPostViews);

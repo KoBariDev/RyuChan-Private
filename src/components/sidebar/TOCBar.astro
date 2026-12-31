@@ -75,6 +75,11 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
     const tocLinks = Array.from(document.querySelectorAll(".toc-nav a")) as HTMLAnchorElement[];
 
     if (!tocNav || !activeIndicator || tocLinks.length === 0) return;
+    // 上一篇文章的 window 监听/observer 先全部撤掉，避免切页累积
+    (window as any).__ryuchanTocAbort?.abort();
+    (window as any).__ryuchanTocObserver?.disconnect();
+    const tocAbort = new AbortController();
+    (window as any).__ryuchanTocAbort = tocAbort;
 
     // Prepare headings once
     const headings = document.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]");
@@ -211,7 +216,7 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
           }
         }, 100);
       },
-      { passive: true },
+      { passive: true, signal: tocAbort.signal },
     );
 
     // Optimized intersection observer
@@ -251,6 +256,7 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
     );
 
     // Observe headings
+    (window as any).__ryuchanTocObserver = observer;
     headings.forEach((heading) => observer.observe(heading));
 
     // Initial setup
@@ -291,6 +297,6 @@ const { headings = [], showTOC = true } = Astro.props as TOCBarProps;
       setTimeout(() => {
         disableObserverUpdates = false;
       }, 1000);
-    });
+    }, { signal: tocAbort.signal });
   });
 </script>

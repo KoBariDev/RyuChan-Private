@@ -127,6 +127,8 @@ const totalCategories = categoryMap.size;
     const categoryHeaders = document.querySelectorAll(".category-header");
 
     categoryHeaders.forEach((header) => {
+      if ((header as HTMLElement).dataset.bound) return;
+      (header as HTMLElement).dataset.bound = "1";
       const card = header.closest(".category-card");
       if (!card) return;
 

@@ -100,6 +100,8 @@ const pageLinks = generatePageLinks(totalPages);
     </div>
   </div>
   <script is:inline>
+    if (!window.__ryuchanHomeClockBound) {
+    window.__ryuchanHomeClockBound = true;
     document.addEventListener("astro:page-load", () => {
       const timeEl = document.querySelector("[data-home-clock]");
       const dateEl = document.querySelector("[data-home-date]");
@@ -119,8 +121,10 @@ const pageLinks = generatePageLinks(totalPages);
         document.querySelector("[data-home-year]").title = now.getFullYear() + " 年已过 " + pct + "%";
       };
       tick();
-      setInterval(tick, 30000);
+      clearInterval(window.__ryuchanHomeClockTimer);
+      window.__ryuchanHomeClockTimer = setInterval(tick, 30000);
     });
+    }
   </script>
 
   <!-- Blog Navigation Cards -->

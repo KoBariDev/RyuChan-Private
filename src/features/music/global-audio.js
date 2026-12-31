@@ -54,6 +54,8 @@ async function resolveSongUrl(song) {
 }
 
 export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
+    if (window.__ryuchanGlobalAudioInit) return;
+    window.__ryuchanGlobalAudioInit = true;
     class GlobalMusicPlayer {
         constructor() {
             // First time init: assume elements are present

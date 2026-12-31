@@ -384,7 +384,10 @@ const averageRating = tmdbItems.length > 0
       const btnPrev = document.getElementById('btn-prev') as HTMLButtonElement;
       const btnNext = document.getElementById('btn-next') as HTMLButtonElement;
 
+      (window as any).__ryuchanAnimeAbort?.abort();
       if (!grid || !searchInput || !typeFilterBtn || !sortFilterBtn) return;
+      const animeAbort = new AbortController();
+      (window as any).__ryuchanAnimeAbort = animeAbort;
 
       const cards = Array.from(grid.getElementsByClassName('anime-card')) as HTMLElement[];
       let filteredCards: HTMLElement[] = [...cards];
@@ -504,7 +507,7 @@ const averageRating = tmdbItems.length > 0
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(renderPage, 150);
-      });
+      }, { signal: animeAbort.signal });
 
       // Type filter
       typeFilterMenu?.querySelectorAll('a').forEach(item => {

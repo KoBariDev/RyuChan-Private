@@ -263,7 +263,14 @@ const socialLinks = [
 {slug && umamiConfig.enable && (  
   <script define:vars={{ slug, umamiConfig }} is:inline>  
     // 获取浏览量统计  
-    async function fetchLicensePageViews() {  
+    async function fetchLicensePageViews() {
+      if (window.__ryuchanLicenseViewsLoading === slug) return;
+      window.__ryuchanLicenseViewsLoading = slug;
+      try { await fetchLicensePageViewsInner(); } finally {
+        if (window.__ryuchanLicenseViewsLoading === slug) window.__ryuchanLicenseViewsLoading = null;
+      }
+    }
+    async function fetchLicensePageViewsInner() {  
       if (!umamiConfig.enable) {  
         return;  
       }  
@@ -303,7 +310,12 @@ const socialLinks = [
     }  
   
     // 页面加载完成后获取统计数据  
-    document.addEventListener('astro:page-load', fetchLicensePageViews);
+    // 只注册一份 page-load，始终调用最新文章的 fetch（slug 闭包随脚本重跑更新）
+    window.__ryuchanFetchLicenseViews = fetchLicensePageViews;
+    if (!window.__ryuchanLicenseViewsBound) {
+      window.__ryuchanLicenseViewsBound = true;
+      document.addEventListener('astro:page-load', () => window.__ryuchanFetchLicenseViews?.());
+    }
     if (document.readyState === 'complete') fetchLicensePageViews();
     else document.addEventListener('DOMContentLoaded', fetchLicensePageViews);
   </script>  

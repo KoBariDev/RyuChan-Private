@@ -153,6 +153,8 @@ const accessibleHelpText = `${helpText}: ${title}`;
 
     // Add click event listeners
     infoButtons.forEach((button, index) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = "1";
       button.addEventListener("click", () => {
         const content = dropdownContents[index];
         const currentState = content.getAttribute("data-state");

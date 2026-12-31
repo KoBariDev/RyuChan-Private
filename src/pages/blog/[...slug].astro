@@ -310,6 +310,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
         }
       });
 
+      Fancybox.unbind("[data-fancybox]");
       Fancybox.bind("[data-fancybox]", {
         Hash: false,
         // 可以在这里配置 Fancybox 选项
