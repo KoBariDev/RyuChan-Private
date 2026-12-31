@@ -291,6 +291,8 @@ export function useConfigEditor() {
         updateConfigValue('user.sidebar.social', social)
     }
 
+    const reorderSocial = (next: any[]) => updateConfigValue('user.sidebar.social', next)
+
     // --- Footer Social Button Handlers ---
     const handleFooterSocialChange = (index: number, field: string, value: any) => {
         const social = [...(parsedConfig?.user?.footer?.social || [])]
@@ -335,6 +337,8 @@ export function useConfigEditor() {
         }
         updateConfigValue('user.footer.social', social)
     }
+
+    const reorderFooterSocial = (next: any[]) => updateConfigValue('user.footer.social', next)
 
     // --- Playlist CRUD (歌单列表管理 - 管理歌单ID和名称) ---
     const addPlaylistEntry = () => {
@@ -433,6 +437,8 @@ export function useConfigEditor() {
         updateConfigValue('music.playlists', playlists)
     }
 
+    const reorderPlaylists = (next: any[]) => updateConfigValue('music.playlists', next)
+
         // --- End Playlist CRUD ---
 
     const handleSave = async () => {
@@ -480,7 +486,7 @@ export function useConfigEditor() {
             }
             setMusicData(musicDataForSave)
 
-            const toastId = toast.loading('🚀 正在初始化保存...')
+            const toastId = toast.loading('正在初始化保存...')
 
             let configToUpdate = parsedConfig ? JSON.parse(JSON.stringify(parsedConfig)) : null
             const treeItems: TreeItem[] = []
@@ -488,11 +494,11 @@ export function useConfigEditor() {
             // 1. Process Images
             if (Object.keys(pendingImages).length > 0) {
                 const totalImages = Object.keys(pendingImages).length
-                toast.loading(`📤 准备上传 ${totalImages} 张图片...`, { id: toastId })
+                toast.loading(`准备上传 ${totalImages} 张图片...`, { id: toastId })
 
                 let idx = 1
                 for (const [target, { file }] of Object.entries(pendingImages)) {
-                    toast.loading(`📸 正在处理图片 (${idx}/${totalImages}): ${file.name}...`, { id: toastId })
+                    toast.loading(`正在处理图片 (${idx}/${totalImages}): ${file.name}...`, { id: toastId })
                     const base64 = await fileToBase64NoPrefix(file)
                     let path, publicPath
 
@@ -601,7 +607,7 @@ export function useConfigEditor() {
             const { sha: newTreeSha } = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, baseTreeSha)
 
             // Create new commit
-            toast.loading('💾 正在创建提交...', { id: toastId })
+            toast.loading('正在创建提交...', { id: toastId })
             const commitMessage = musicDataDirty
                 ? 'chore(config): update site configuration and custom playlists'
                 : 'chore(config): update site configuration'
@@ -710,6 +716,9 @@ export function useConfigEditor() {
         removeFooterSocial,
         removePlaylistEntry,
         removeSocial,
+        reorderFooterSocial,
+        reorderPlaylists,
+        reorderSocial,
         saving,
         selectedPlaylistId,
         setConfigContent,

@@ -57,6 +57,7 @@ export interface PageConfig {
   typewriterTexts?: string[]; // 打字机本地句子（API 关闭/失败时用）
   typewriterApi?: boolean; // 打字机走一言 API 短句，缺省 true
   typewriterMaxLength?: number; // API 句子最长字数，缺省 16
+  typewriterApiUrl?: string; // 一言 API 完整地址，缺省 https://v1.hitokoto.cn/?c=i&c=d
 }
 
 export interface SocialIcon {

@@ -6,6 +6,7 @@ import {
   TYPEWRITER_TEXTS,
   TYPEWRITER_API,
   TYPEWRITER_MAX_LENGTH,
+  TYPEWRITER_API_URL,
 } from "@config";
 
 // Banner 只显示配置文件 site.pages 里的自定义文本，
@@ -134,7 +135,7 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
 </div>
 
 <!-- 打字机效果脚本 -->
-<script define:vars={{ TYPEWRITER_TEXTS, TYPEWRITER_API, TYPEWRITER_MAX_LENGTH, useTypewriter }} is:inline>
+<script define:vars={{ TYPEWRITER_TEXTS, TYPEWRITER_API, TYPEWRITER_MAX_LENGTH, TYPEWRITER_API_URL, useTypewriter }} is:inline>
   document.addEventListener("astro:page-load", () => {
     const twToken = (window.__bannerTypewriterToken = (window.__bannerTypewriterToken || 0) + 1);
     if (!useTypewriter || !TYPEWRITER_TEXTS || TYPEWRITER_TEXTS.length === 0) {
@@ -152,8 +153,13 @@ const initialRandomImage = `${RANDOM_API_URL}?t=${Date.now()}`;
     // 一言 API：诗词(i)/文学(d)短句，限长；失败回退本地句子
     const fetchApiText = () => {
       if (!TYPEWRITER_API || apiPending) return;
+      const sep = TYPEWRITER_API_URL.includes("?") ? "&" : "?";
+      const maxPart = TYPEWRITER_API_URL.includes("max_length=")
+        ? ""
+        : `${sep}max_length=${TYPEWRITER_MAX_LENGTH}`;
+      const bustSep = maxPart || TYPEWRITER_API_URL.includes("?") ? "&" : "?";
       apiPending = fetch(
-        `https://v1.hitokoto.cn/?c=i&c=d&max_length=${TYPEWRITER_MAX_LENGTH}&_=${Date.now()}`,
+        `${TYPEWRITER_API_URL}${maxPart}${bustSep}_=${Date.now()}`,
       )
         .then((r) => r.json())
         .then((d) => {
