@@ -35,6 +35,9 @@ site:
     home:
       title: KoBariDev's Blog
       subtitle: 欲买桂花同载酒，终不似，少年游！
+      typewriterApi: true   # 打字机句子走一言 API（诗词/文学短句）；false 用下面本地句子，API 失败也自动回退
+      typewriterMaxLength: 16  # API 句子最长字数
+      typewriterApiUrl: https://v1.hitokoto.cn/?c=i&c=d  # 一言 API 完整地址，可换成自己的接口（返回 JSON 含 hitokoto 字段）
       typewriterTexts:
         - 🌸 欲买桂花同载酒，终不似，少年游！
         - 🌸 花有重开日，人无再少年！

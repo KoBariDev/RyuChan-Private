@@ -62,6 +62,7 @@ export const SITE_PAGES = config.site.pages || {};
 export const TYPEWRITER_TEXTS = config.site.pages?.home?.typewriterTexts || [];
 export const TYPEWRITER_API = config.site.pages?.home?.typewriterApi ?? true;
 export const TYPEWRITER_MAX_LENGTH = config.site.pages?.home?.typewriterMaxLength ?? 16;
+export const TYPEWRITER_API_URL = config.site.pages?.home?.typewriterApiUrl || 'https://v1.hitokoto.cn/?c=i&c=d';
 
 // 博客配置
 export const BLOG_CONFIG = config.site.blog;
