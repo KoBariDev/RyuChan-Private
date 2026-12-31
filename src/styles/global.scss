@@ -4004,3 +4004,7 @@ details.collapse {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.45);
   }
 }
+
+/* 提示堆叠：同一位置居中、宽度随内容（防 Safari 下 sonner 样式失效撑满屏） */
+[data-sonner-toaster] { width: min(92vw, 340px) !important; }
+[data-sonner-toast] { display: flex; align-items: center; gap: 8px; margin-inline: auto; }
