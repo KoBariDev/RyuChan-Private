@@ -4,6 +4,8 @@ export interface NavItem {
     description: string;
     url: string;
     category: string;
+    rating?: number;
+    tags?: string[];
     id?: string;
     badge?: string;
     badgeIcon?: string;
@@ -21,15 +23,6 @@ export const NAV_DATA: NavCategory[] = [
         title: "开发工具",
         icon: "lucide:code",
         items: [
-            /* 
-             * 徽章 (Badge) 配置示例：
-             * badge: "徽章文本"
-             * badgeIcon: "图标名称" (如 "lucide:heart")
-             * badgeColor: 支持以下格式
-             *   - Tailwind 颜色名: "rose", "sky", "amber" (自动适配深浅色)
-             *   - Hex 颜色: "#FF5733"
-             *   - RGB 颜色: "rgb(34, 197, 94)"
-             */
             {
                 name: "Umami",
                 avatar: "https://img.131714.xyz/file/Logo/1753850918996_umami.png",
@@ -37,9 +30,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://umami.is/dashboard",
                 category: "统计分析",
                 id: "DEV001",
-                badge: "推荐使用",
-                badgeIcon: "lucide:thumbs-up",
-                badgeColor: "rose"
             },
             {
                 name: "Vercel",
@@ -48,9 +38,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://vercel.com/login?next=%2Fkobaridevs-projects",
                 category: "部署托管",
                 id: "DEV002",
-                badge: "Astro 官方推荐",
-                badgeIcon: "lucide:star",
-                badgeColor: "amber"
             },
             {
                 name: "Iconify",
@@ -59,9 +46,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://iconify.design/",
                 category: "图标设计",
                 id: "DEV003",
-                badge: "图标资源",
-                badgeIcon: "lucide:image",
-                badgeColor: "sky"
             },
             {
                 name: "Iconfont",
@@ -70,9 +54,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://www.iconfont.cn/",
                 category: "图标设计",
                 id: "DEV004",
-                badge: "国内访问更快",
-                badgeIcon: "lucide:globe",
-                badgeColor: "rose"
             },
             {
                 name: "Shields",
@@ -81,9 +62,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://shields.io/",
                 category: "徽章工具",
                 id: "DEV005",
-                badge: "GitHub 项目必备",
-                badgeIcon: "lucide:shield-check",
-                badgeColor: "amber"
             },
             {
                 name: "Clarity",
@@ -92,9 +70,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://clarity.microsoft.com/",
                 category: "用户分析",
                 id: "DEV006",
-                badge: "企业级分析",
-                badgeIcon: "lucide:bar-chart-3",
-                badgeColor: "sky"
             }
         ]
     },
@@ -109,9 +84,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://dash.domain.digitalplat.org/panel/main",
                 category: "域名管理",
                 id: "SRV001",
-                badge: "免费好用",
-                badgeIcon: "lucide:gift",
-                badgeColor: "amber"
             },
             {
                 name: "Cloudflare",
@@ -120,9 +92,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://dash.cloudflare.com/login",
                 category: "域名托管服务",
                 id: "SRV002",
-                badge: "性能和安全兼备",
-                badgeIcon: "lucide:shield",
-                badgeColor: "sky"
             },
             {
                 name: "EdgeOne",
@@ -131,9 +100,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://console.edgeone.cn/login",
                 category: "CDN服务",
                 id: "SRV003",
-                badge: "国内访问优化",
-                badgeIcon: "lucide:zap",
-                badgeColor: "amber"
             },
             {
                 name: "Spaceship",
@@ -142,9 +108,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://www.spaceship.com/",
                 category: "域名售卖",
                 id: "SRV004",
-                badge: "新兴域名注册商",
-                badgeIcon: "lucide:rocket",
-                badgeColor: "rose"
             },
             {
                 name: "Waline",
@@ -153,9 +116,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://waline.js.org/",
                 category: "评论服务",
                 id: "SRV005",
-                badge: "轻量级评论",
-                badgeIcon: "lucide:message-square",
-                badgeColor: "amber"
             },
             {
                 name: "Giscus",
@@ -164,9 +124,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://giscus.app/zh-CN",
                 category: "评论服务",
                 id: "SRV006",
-                badge: "基于 GitHub",
-                badgeIcon: "lucide:github",
-                badgeColor: "rose"
             },
             {
                 name: "Akismet",
@@ -175,9 +132,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://akismet.com/",
                 category: "评论服务",
                 id: "SRV007",
-                badge: "反垃圾评论",
-                badgeIcon: "lucide:trash",
-                badgeColor: "sky"
             },
             {
                 name: "GitHub",
@@ -186,9 +140,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://github.com",
                 category: "代码托管",
                 id: "SRV008",
-                badge: "开源项目首选",
-                badgeIcon: "lucide:code",
-                badgeColor: "sky"
             },
             {
                 name: "InfinityFree",
@@ -197,9 +148,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://www.infinityfree.com",
                 category: "免费主机",
                 id: "SRV009",
-                badge: "免费托管服务",
-                badgeIcon: "lucide:server",
-                badgeColor: "amber"
             }
         ]
     },
@@ -214,9 +162,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://wallhaven.cc/",
                 category: "壁纸资源",
                 id: "ENT001",
-                badge: "海量高清壁纸",
-                badgeIcon: "lucide:image",
-                badgeColor: "amber"
             },
             {
                 name: "夸克圈",
@@ -225,9 +170,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://www.kuakeq.com",
                 category: "网盘资源",
                 id: "ENT002",
-                badge: "丰富的影视资源",
-                badgeIcon: "lucide:film",
-                badgeColor: "rose"
             },
             {
                 name: "宝可梦节点",
@@ -236,9 +178,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://love.p6m6.com/",
                 category: "代理服务",
                 id: "ENT003",
-                badge: "好用的加速器",
-                badgeIcon: "lucide:zap",
-                badgeColor: "amber"
             }
         ]
     },
@@ -253,9 +192,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://docs.astro.build",
                 category: "文档",
                 id: "RES001",
-                badge: "前端框架",
-                badgeIcon: "lucide:layout",
-                badgeColor: "sky"
             },
             {
                 name: "Tailwind",
@@ -264,9 +200,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://tailwindcss.com/docs",
                 category: "文档",
                 id: "RES002",
-                badge: "CSS 框架",
-                badgeIcon: "lucide:file-code-2",
-                badgeColor: "sky"
             },
             {
                 name: "DaisyUI",
@@ -275,9 +208,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://daisyui.com/components/",
                 category: "UI 框架",
                 id: "RES003",
-                badge: "Tailwind 组件库",
-                badgeIcon: "lucide:box",
-                badgeColor: "rose"
             },
             {
                 name: "TypeScript",
@@ -286,9 +216,6 @@ export const NAV_DATA: NavCategory[] = [
                 url: "https://www.typescriptlang.org/docs/handbook/intro.html",
                 category: "文档",
                 id: "RES004",
-                badge: "JavaScript 超集",
-                badgeIcon: "lucide:file-code-2",
-                badgeColor: "sky"
             }
         ]
     }

@@ -2113,7 +2113,7 @@ details.collapse {
   }
   [data-posts="magazine"] .posts-first > .post-card:first-child .pc-mobile > div:last-child {
     position: relative; z-index: 2; color: #fff;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+    background: linear-gradient(transparent 25%, rgba(0, 0, 0, 0.42) 52%, rgba(0, 0, 0, 0.8));
     padding-top: 64px;
   }
   [data-posts="magazine"] .posts-first > .post-card:first-child .pc-mobile > div:last-child * {
@@ -3139,7 +3139,7 @@ details.collapse {
   [data-posts="magazine-list"] .posts-first > .post-card:first-child .pc-mobile > div:last-child {
     position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2;
     color: #fff; text-align: left;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+    background: linear-gradient(transparent 25%, rgba(0, 0, 0, 0.42) 52%, rgba(0, 0, 0, 0.8));
     border-radius: 0 0 18px 18px;
     padding: 72px 30px 26px;
   }
@@ -3984,3 +3984,10 @@ details.collapse {
 .home-side-widgets .weather-temp { font-size: 2.6rem; }
 .home-side-widgets .weather-cond-text { font-size: 1.2rem; }
 .home-side-widgets .weather-range { font-size: 1rem; }
+
+/* 杂志布局大图：浅色封面下文字可读性（阴影兜底，渐变已加深） */
+@media (min-width: 768px) {
+  [data-posts^="magazine"] .posts-first > .post-card:first-child .pc-mobile > div:last-child {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.45);
+  }
+}
