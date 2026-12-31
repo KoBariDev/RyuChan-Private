@@ -40,7 +40,7 @@ import UpNextPanel from "./UpNextPanel";
 import { cn } from "@/lib/utils";
 
 import {
-  FALLBACK_COVER, LYRIC_STYLE, formatTime, getEngine,
+  FALLBACK_COVER, LYRIC_STYLE, formatTime, getEngine, isSameSong,
   type AppleMusicPlayerProps, type MusicEngine, BackgroundBoundary, LYRIC_GLYPH_PATH, LYRIC_CLOSED_GLYPH_PATH,
 } from "./apple-music-shared";
 import AppleMusicControls from "./AppleMusicControls";
@@ -93,6 +93,7 @@ export default function AppleMusicPlayer({
 
   const [queueOpen, setQueueOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [locateNonce, setLocateNonce] = useState(0);
   const [showLyrics, setShowLyrics] = useState(true);
 
   const loadLyricsFor = useCallback(async (current: AppleMusicSong) => {
@@ -316,6 +317,22 @@ export default function AppleMusicPlayer({
 
   const browsingQueue = browseSongs === null || browseId === playlistId;
   const displaySongs = browsingQueue ? songs : browseSongs;
+  /* 当前歌曲在展示列表中的下标按身份找：随机队列顺序与歌单顺序不同、
+   * 浏览含当前歌曲的其他歌单时都对；看队列时优先队列下标（防同名重复歌错位） */
+  const currentDisplayIndex = browsingQueue && isSameSong(displaySongs[index], song)
+    ? index
+    : displaySongs.findIndex((s) => isSameSong(s, song));
+
+  /* 点定位按钮：在所看歌单里直接定位；不在则切回正在播放的歌单/队列再定位。
+   * 搜索过滤会把当前歌曲滤掉，一并清搜索。滚动由 UpNextPanel 监听 locateNonce 做 */
+  const locateCurrent = useCallback(() => {
+    if (currentDisplayIndex < 0) {
+      setBrowseId(playlistId);
+      setBrowseSongs(null);
+    }
+    setSearch("");
+    setLocateNonce((n) => n + 1);
+  }, [currentDisplayIndex, playlistId]);
 
   const browsePlaylist = useCallback((id: string) => {
     setBrowseId(id);
@@ -547,7 +564,9 @@ export default function AppleMusicPlayer({
           <section className="am-queue-col">
             <UpNextPanel
               songs={displaySongs}
-              currentIndex={browsingQueue ? index : -1}
+              currentIndex={currentDisplayIndex}
+              onLocateCurrent={locateCurrent}
+              locateNonce={locateNonce}
               playlists={playlists.filter((pl) => pl.id === "all" || (playlistSongs[pl.id]?.length ?? 0) > 0)}
               browsePlaylistId={browseId}
               onBrowsePlaylist={browsePlaylist}

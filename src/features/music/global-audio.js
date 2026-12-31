@@ -129,6 +129,7 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
                 this.volumeBar = document.getElementById('volume-bar');
                 this.btnPlaylist = document.getElementById('btn-show-playlist');
                 this.btnLyrics = document.getElementById('btn-show-lyrics');
+                this.btnLocateCurrent = document.getElementById('btn-locate-current');
                 this.playlistContainer = document.getElementById('playlist-container');
                 this.playlistSearchInput = document.getElementById('playlist-search-input');
                 this.playlistEmptyState = document.getElementById('playlist-empty-state');
@@ -291,6 +292,10 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
             if (this.btnLyrics && !this.btnLyrics.dataset.bound) {
                 this.btnLyrics.addEventListener('click', () => this.switchView('lyrics'));
                 this.btnLyrics.dataset.bound = "true";
+            }
+            if (this.btnLocateCurrent && !this.btnLocateCurrent.dataset.bound) {
+                this.btnLocateCurrent.addEventListener('click', () => this.locateCurrentSong());
+                this.btnLocateCurrent.dataset.bound = "true";
             }
             
             // Progress Bar Dragging (mouse + touch)
@@ -484,14 +489,78 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
             }
         }
 
-        scrollActivePlaylistItemIntoView(behavior = 'smooth') {
-            if (this.browseList !== this.playlist) return;
-            const activeItem = this.playlistContainer?.querySelector('.playlist-item.active:not(.hidden)');
-            if (!activeItem) return;
+        /** 同一首歌判定：对象本身、播放地址（内含歌曲 id）或歌名|歌手任一相同。
+         *  随机播放后队列顺序与歌单展示顺序不同、同一首歌在不同歌单里是
+         *  不同对象，都不能按队列下标找当前歌曲，必须按身份找。 */
+        isSameSong(a, b) {
+            if (!a || !b) return false;
+            if (a === b) return true;
+            if (a.url && b.url && a.url === b.url) return true;
+            return this.songKey(a) === this.songKey(b);
+        }
 
+        /** 当前歌曲在某个展示列表中的下标（按身份找，找不到返回 -1） */
+        findCurrentInList(list) {
+            const current = this.playlist[this.currentIndex];
+            if (!current || !Array.isArray(list)) return -1;
+            if (list === this.playlist) return this.currentIndex;
+            return list.findIndex(song => this.isSameSong(song, current));
+        }
+
+        scrollPlaylistItemIntoView(item, behavior = 'smooth') {
+            const scrollEl = this.playlistContainer?.querySelector('.music-playlist-scroll');
+            if (!scrollEl || !item) return;
             requestAnimationFrame(() => {
-                activeItem.scrollIntoView({ behavior, block: 'center', inline: 'nearest' });
+                const listRect = scrollEl.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                const top = scrollEl.scrollTop + itemRect.top - listRect.top
+                    - scrollEl.clientHeight / 2 + itemRect.height / 2;
+                scrollEl.scrollTo({ top: Math.max(0, top), behavior });
             });
+        }
+
+        /** 自动定位（切 tab / 清空搜索时）：只在看播放队列或其所属歌单时滚动，
+         *  浏览其他歌单不打扰；随机播放时展示的是歌单原顺序，按身份找当前歌曲 */
+        scrollActivePlaylistItemIntoView(behavior = 'smooth') {
+            if (this.suppressPlaylistAutoScroll) return;
+            if (this.browseList !== this.playlist
+                && this.browsePlaylistId !== this.activePlaylistId) return;
+            const index = this.findCurrentInList(this.browseList);
+            if (index < 0) return;
+            const activeItem = this.playlistContainer
+                ?.querySelector(`.playlist-item[data-index="${index}"]:not(.hidden)`);
+            this.scrollPlaylistItemIntoView(activeItem, behavior);
+        }
+
+        /** 点定位按钮：当前歌曲在所看歌单里就直接定位（随机播放按身份找）；
+         *  不在所看歌单里则切回正在播放的歌单/队列视图再定位，不要无反应 */
+        locateCurrentSong() {
+            if (!this.playlist[this.currentIndex]) return;
+            let index = this.findCurrentInList(this.browseList);
+            // 切视图/清搜索会触发自动定位（instant），先抑制，最终统一 smooth 滚动
+            this.suppressPlaylistAutoScroll = true;
+            try {
+                if (index < 0) {
+                    this.browseList = this.playlist;
+                    this.browsePlaylistId = this.activePlaylistId;
+                    this.highlightPlaylistEntry(this.activePlaylistId);
+                    this.renderPlaylistList();
+                    index = this.currentIndex;
+                }
+                // 当前歌曲被搜索过滤隐藏时先清搜索，否则定位不到
+                const item = this.playlistContainer
+                    ?.querySelector(`.playlist-item[data-index="${index}"]`);
+                if (item?.classList.contains('hidden')) {
+                    if (this.playlistSearchInput) this.playlistSearchInput.value = '';
+                    this.playlistSearchQuery = '';
+                    this.applyPlaylistSearch();
+                }
+            } finally {
+                this.suppressPlaylistAutoScroll = false;
+            }
+            const activeItem = this.playlistContainer
+                ?.querySelector(`.playlist-item[data-index="${index}"]:not(.hidden)`);
+            this.scrollPlaylistItemIntoView(activeItem, 'smooth');
         }
 
         highlightPlaylistEntry(playlistId) {
@@ -542,9 +611,11 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
         renderPlaylistList() {
             const playlistListEl = document.getElementById('playlist-list');
             if (!playlistListEl) return;
-            const browsingQueue = this.browseList === this.playlist;
+            // 当前歌曲按身份在展示列表中找：随机队列顺序与歌单顺序不同、
+            // 浏览含当前歌曲的其他歌单时，都能正确高亮（不能用队列下标）
+            const currentBrowseIndex = this.findCurrentInList(this.browseList);
             playlistListEl.innerHTML = this.browseList.map((song, index) => `
-                <li class="playlist-item group relative flex items-center gap-3 p-3 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 border border-transparent cursor-pointer ${browsingQueue && index === this.currentIndex ? 'active border-neu-accent bg-black/5 dark:bg-white/5' : ''}" data-index="${index}" data-drag-row data-search="${(song.title || '').replace(/"/g, '&quot;')} ${(song.artist || '').replace(/"/g, '&quot;')}">
+                <li class="playlist-item group relative flex items-center gap-3 p-3 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 border border-transparent cursor-pointer ${index === currentBrowseIndex ? 'active border-neu-accent bg-black/5 dark:bg-white/5' : ''}" data-index="${index}" data-drag-row data-search="${(song.title || '').replace(/"/g, '&quot;')} ${(song.artist || '').replace(/"/g, '&quot;')}">
                     <span class="font-mono text-neu-text-muted text-sm font-bold w-6 text-center group-hover:text-neu-accent">${String(index + 1).padStart(2, '0')}</span>
                     <div class="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-neu-border/50">
                         <img src="${song.cover || ''}" width="48" height="48" class="w-full h-full object-cover" alt="cover" loading="lazy" decoding="async" draggable="false"/>
@@ -934,7 +1005,6 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
             }
             
             this.updateUI();
-            this.scrollActivePlaylistItemIntoView();
             window.dispatchEvent(new CustomEvent('ryuchan:music:songchange'));
             
              if('mediaSession' in navigator) {
@@ -1097,7 +1167,7 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
                 this.btnLyrics?.classList.add('text-neu-text-muted');
                 this.btnLyrics?.classList.remove('bg-neu-btn-bg', 'text-neu-btn-text', 'shadow-sm');
                 this.applyPlaylistSearch();
-                this.scrollActivePlaylistItemIntoView();
+                this.scrollActivePlaylistItemIntoView('auto');
             } else {
                 this.lyricsContainer?.classList.remove('hidden');
                 this.playlistContainer?.classList.add('hidden');
@@ -1184,14 +1254,15 @@ export function initGlobalAudio(initialPlaylist, musicConfig = {}) {
                     if (this.statusText) this.statusText.textContent = '暂停';
                 }
                 
-                // Update Active Playlist Item（浏览其他歌单时不高亮）
+                // Update Active Playlist Item（按身份找：随机顺序/浏览含当前歌曲的歌单都高亮对的那首）
+                const currentBrowseIndex = this.findCurrentInList(this.browseList);
                 const items = document.querySelectorAll('.playlist-item');
-                items.forEach((item, idx) => {
-                    if (this.browseList !== this.playlist) idx = -1;
-                    const iconDiv = item.querySelector('.absolute.inset-0.bg-black\\/10'); 
+                items.forEach((item) => {
+                    const idx = parseInt(item.dataset.index);
+                    const iconDiv = item.querySelector('.absolute.inset-0.bg-black\\/10');
                     const title = item.querySelector('h3');
-                    
-                    if(idx === this.currentIndex) {
+
+                    if(idx === currentBrowseIndex) {
                         item.classList.add('active', 'border-neu-accent', 'bg-black/5', 'dark:bg-white/5');
                         item.classList.remove('border-transparent');
                         if(iconDiv) iconDiv.classList.remove('opacity-0');

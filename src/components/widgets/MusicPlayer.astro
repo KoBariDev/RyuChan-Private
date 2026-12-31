@@ -228,6 +228,17 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                 ))}
               </ul>
               </div>
+              <!-- 定位当前歌曲（参考 2025-blog：右下角准星按钮，点击平滑滚动居中） -->
+              <button
+                type="button"
+                id="btn-locate-current"
+                aria-label="定位当前歌曲"
+                title="定位当前歌曲"
+                class="absolute right-4 bottom-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-neu-border shadow-md backdrop-blur transition active:scale-95"
+                style="background-color: oklch(var(--b1) / 0.85); color: oklch(var(--p));"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+              </button>
             </div>
           </div>
         </div>

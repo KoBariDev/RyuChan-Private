@@ -17,6 +17,9 @@ interface UpNextPanelProps {
   playlists?: AppleMusicPlaylist[];
   browsePlaylistId?: string;
   onBrowsePlaylist?: (id: string) => void;
+  /** 点定位按钮：父组件处理切回播放队列/清搜索，并递增 locateNonce 触发滚动 */
+  onLocateCurrent?: () => void;
+  locateNonce?: number;
   className?: string;
 }
 
@@ -32,6 +35,8 @@ export default function UpNextPanel({
   playlists,
   browsePlaylistId,
   onBrowsePlaylist,
+  onLocateCurrent,
+  locateNonce = 0,
   className,
 }: UpNextPanelProps) {
   const filtered = useMemo(() => {
@@ -66,6 +71,30 @@ export default function UpNextPanel({
     list.scrollTop += itemRect.top + itemRect.height / 2 - (listRect.top + listRect.height / 2);
   }, []);
 
+  // 定位当前歌曲（参考 2025-blog 右下角准星按钮）：点击平滑滚动居中。
+  // 当前歌曲按身份标记 data-current（随机顺序/浏览含当前歌曲的歌单都能找到）；
+  // 不在所看歌单里时父组件先切回播放队列再递增 locateNonce，这里等渲染后滚动
+  const scrollToCurrent = useCallback(() => {
+    const list = listRef.current;
+    const current = list?.querySelector<HTMLElement>('[data-current="true"]');
+    if (!list || !current) return;
+    const listRect = list.getBoundingClientRect();
+    const itemRect = current.getBoundingClientRect();
+    const top = list.scrollTop + itemRect.top - listRect.top - list.clientHeight / 2 + itemRect.height / 2;
+    list.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }, []);
+
+  const locateCurrent = () => {
+    if (onLocateCurrent) onLocateCurrent();
+    else scrollToCurrent();
+  };
+
+  useEffect(() => {
+    if (!locateNonce) return;
+    const raf = requestAnimationFrame(scrollToCurrent);
+    return () => cancelAnimationFrame(raf);
+  }, [locateNonce, scrollToCurrent]);
+
   // 长列表拖拽：pointer 直改 transform，松手提交一次（见 use-pointer-reorder）
   const startDrag = usePointerReorder({ listRef, onReorder });
   const selectSongRef = useRef(onSelectSong);
@@ -75,7 +104,7 @@ export default function UpNextPanel({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-black/60 text-white shadow-2xl backdrop-blur-2xl",
+        "relative flex flex-col overflow-hidden rounded-3xl border border-white/15 bg-black/60 text-white shadow-2xl backdrop-blur-2xl",
         className,
       )}
     >
@@ -151,6 +180,15 @@ export default function UpNextPanel({
           </ul>
         )}
       </div>
+      <button
+        type="button"
+        onClick={locateCurrent}
+        aria-label="定位当前歌曲"
+        title="定位当前歌曲"
+        className="absolute right-4 bottom-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white shadow-md backdrop-blur transition active:scale-95 hover:bg-black/70"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+      </button>
     </div>
   );
 }
