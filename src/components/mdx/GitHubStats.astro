@@ -308,7 +308,6 @@ try {
       const cachedData = this.getCachedData(cacheKey);
 
       if (cachedData) {
-        console.log("Using cached repository data");
         this.updateRepoUI(cachedData);
         this.renderCommitGraph();
         return;
@@ -336,7 +335,6 @@ try {
         this.renderCommitGraph();
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
-          console.log("Fetch aborted");
         } else {
           console.error("Error fetching repository data:", error);
 
@@ -365,7 +363,6 @@ try {
       const cachedData = this.getCachedData(cacheKey);
 
       if (cachedData) {
-        console.log("Using cached user data");
         this.updateUserUI(cachedData.userData, cachedData.totalStars);
         return;
       }
@@ -413,7 +410,6 @@ try {
         this.updateUserUI(userData, totalStars);
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
-          console.log("Fetch aborted");
         } else {
           console.error("Error fetching user data:", error);
 

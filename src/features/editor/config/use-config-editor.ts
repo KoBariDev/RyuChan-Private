@@ -92,10 +92,8 @@ export function useConfigEditor() {
                 const localRes = await fetch('/data/music.json')
                 if (localRes.ok) {
                     content = await localRes.text()
-                    console.log('Loaded music.json from local file')
                 }
             } catch (e) {
-                console.log('Local music.json not available')
             }
 
             // 2. GitHub 作为后备
@@ -104,7 +102,6 @@ export function useConfigEditor() {
                 try {
                     token = await getAuthToken()
                 } catch (e) {
-                    console.log('Public access mode for music data')
                 }
 
                 try {
@@ -116,10 +113,8 @@ export function useConfigEditor() {
                         GITHUB_CONFIG.BRANCH
                     )
                     if (content) {
-                        console.log('Loaded music.json from GitHub repo')
                     }
                 } catch (e) {
-                    console.log('GitHub music.json fetch failed, trying local...')
                 }
             }
 
@@ -140,7 +135,6 @@ export function useConfigEditor() {
             // 1. 优先从服务器注入获取（config.astro 在构建时读取本地文件注入，无需网络）
             if ((window as any).__SERVER_CONFIG__) {
                 content = (window as any).__SERVER_CONFIG__
-                console.log('Loaded config from server injection')
             }
 
             // 2. 尝试本地 fetch（dev 模式可能不可用，但值得一试）
@@ -149,10 +143,8 @@ export function useConfigEditor() {
                     const localRes = await fetch('/ryuchan.config.yaml')
                     if (localRes.ok) {
                         content = await localRes.text()
-                        console.log('Loaded config from local file')
                     }
                 } catch (e) {
-                    console.log('Local config not available')
                 }
             }
 
@@ -162,7 +154,6 @@ export function useConfigEditor() {
                 try {
                     token = await getAuthToken()
                 } catch (e) {
-                    console.log('Public access mode')
                 }
 
                 try {
@@ -174,10 +165,8 @@ export function useConfigEditor() {
                         GITHUB_CONFIG.BRANCH
                     )
                     if (content) {
-                        console.log('Loaded config from GitHub repo')
                     }
                 } catch (e) {
-                    console.log('GitHub config fetch failed, using local config...')
                 }
             }
 
@@ -217,7 +206,6 @@ export function useConfigEditor() {
 
     const updateConfigValue = (path: string, value: any) => {
         const baseConfig = parsedConfig || {}
-        console.log('[ConfigPage] updateConfigValue', path, value)
         const newConfig = JSON.parse(JSON.stringify(baseConfig))
         const parts = path.split('.')
         let current = newConfig
