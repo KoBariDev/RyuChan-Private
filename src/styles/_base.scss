@@ -44,14 +44,14 @@
   --neu-text-muted: oklch(var(--bc) / 0.6);
   
   /* FORCE Neutral Shadows */
-  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.05), -8px -8px 16px 0 rgba(255,255,255,0.6) !important; 
-  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.05), inset -8px -8px 16px 0 rgba(255,255,255,0.6) !important;
+  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.05), -8px -8px 16px 0 rgba(255,255,255,0.6); 
+  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.05), inset -8px -8px 16px 0 rgba(255,255,255,0.6);
 }
 
 [data-theme-type="light"] {
   color-scheme: light;
-  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.05), -8px -8px 16px 0 rgba(255,255,255,0.6) !important;
-  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.05), inset -8px -8px 16px 0 rgba(255,255,255,0.6) !important;
+  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.05), -8px -8px 16px 0 rgba(255,255,255,0.6);
+  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.05), inset -8px -8px 16px 0 rgba(255,255,255,0.6);
 }
 
 [data-theme-type="dark"] {
@@ -65,64 +65,65 @@
   --neu-accent: oklch(var(--p));
   
   /* Dark Shadows */
-  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.4), -8px -8px 16px 0 rgba(255,255,255,0.02) !important;
-  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.4), inset -8px -8px 16px 0 rgba(255,255,255,0.02) !important;
+  --shadow-neu-out: 8px 8px 16px 0 rgba(0,0,0,0.4), -8px -8px 16px 0 rgba(255,255,255,0.02);
+  --shadow-neu-in: inset 8px 8px 16px 0 rgba(0,0,0,0.4), inset -8px -8px 16px 0 rgba(255,255,255,0.02);
 }
 
 /* Banner Modes */
-[data-banner-mode="fullscreen"] {
+html[data-banner-mode="fullscreen"] {
   .banner {
-    height: 100vh !important;
+    height: 100vh;
   }
 }
 
-[data-banner-mode="hidden"] {
+html[data-banner-mode="hidden"] {
   .banner {
-    display: none !important;
+    display: none;
   }
   
   .site-content {
-    margin-top: 6rem !important;
+    margin-top: 6rem;
     min-height: calc(100vh - 6rem - 100px); /* Ensure footer is pushed down */
   }
 
   /* Remove navbar shadow in hidden mode */
   #navbar-bg,
   #navbar-mobile > div {
-    box-shadow: none !important;
+    box-shadow: none;
   }
 }
 
-[data-banner-mode="background"] {
+html[data-banner-mode="background"] {
+  /* html 有内联 style background-color，只能靠重要声明压过 */
   background-color: transparent !important;
 
   body {
-    background-color: transparent !important;
+    background-color: transparent;
   }
 
   /* 移除之前的伪元素实现 */
   body::before,
   body::after {
-    display: none !important;
+    display: none;
   }
 
   /* 复用 Banner 组件作为背景，实现无缝切换效果 */
   .banner {
-    display: block !important;
-    position: fixed !important;
+    display: block;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
-    height: 100vh !important;
+    height: 100vh;
     z-index: -2; /* 位于最底层 */
-    opacity: 1 !important;
+    opacity: 1;
     pointer-events: none; /* 确保不阻挡点击 */
   }
 
   /* 隐藏 Banner 中的文字内容和波浪（标题层已移出 .banner 到 .banner-wrap 下） */
   .banner-title-layer,
   .banner .waves {
-    display: none !important;
+    display: none;
   }
 
   /* 适配暗色模式遮罩 - 加深 Banner 内部的遮罩层 */
@@ -131,60 +132,69 @@
   }
 
   .site-content {
-    margin-top: 6rem !important;
+    margin-top: 6rem;
     min-height: calc(100vh - 6rem - 100px);
   }
 
   /* Make components semi-transparent in background mode */
   /* General rule for card-like elements */
   .bg-base-100, .card-base, .card {
-    background-color: oklch(var(--b1) / 0.7) !important;
-    backdrop-filter: blur(10px);
-    border: 1px solid oklch(var(--bc) / 0.1); /* 增加边框以增强轮廓 */
+    background-color: oklch(var(--b1) / 0.7);
   }
 
   /* Just make inner neumorphic elements transparent, NO border/blur/shadow to avoid visual noise */
   .bg-neu-base {
-    background-color: oklch(var(--b1) / 0.7) !important;
+    background-color: oklch(var(--b1) / 0.7);
   }
   
   /* 
    * 在透明背景模式下，强烈的拟态阴影会让界面看起来"脏"或者不协调。
    * 因此我们移除拟态阴影，改为更适合玻璃拟态的简单阴影。
    */
-  --shadow-neu-out: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
-  --shadow-neu-in: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05) !important;
+  --shadow-neu-out: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-neu-in: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
 
   /* Increase visibility of muted text in background mode - maximize contrast */
-  --neu-text-muted: oklch(var(--bc)) !important;
+  --neu-text-muted: oklch(var(--bc));
 
   .bg-base-200 {
-    background-color: oklch(var(--b2) / 0.7) !important;
+    background-color: oklch(var(--b2) / 0.7);
     backdrop-filter: blur(10px);
   }
 
   .bg-base-300 {
-    background-color: oklch(var(--b3) / 0.7) !important;
+    background-color: oklch(var(--b3) / 0.7);
     backdrop-filter: blur(10px);
   }
   
   /* Navbar specific */
   #navbar-bg {
-    background-color: oklch(var(--b1) / 0.6) !important;
+    background-color: oklch(var(--b1) / 0.6);
     backdrop-filter: blur(12px);
   }
 
   /* Navigation page container specific */
   .nav-container {
-    background-color: transparent !important;
-    backdrop-filter: none !important;
+    background-color: transparent;
+    backdrop-filter: none;
   }
 }
 
+/* 背景模式卡片毛玻璃+边框：保持原特异性，与组件 scoped .card-base 的边框同级靠顺序 */
+[data-banner-mode="background"] .bg-base-100,
+[data-banner-mode="background"] .card-base,
+[data-banner-mode="background"] .card {
+  backdrop-filter: blur(10px);
+  border: 1px solid oklch(var(--bc) / 0.1);
+}
+
 /* Global styles with nesting support */
+/* 强制使用自定义字体，防止 daisyUI 主题（如 cyberpunk）覆盖 */
+html[data-theme] {
+  font-family: theme('fontFamily.sans');
+}
 html {
   @apply scroll-smooth font-sans;
-  font-family: theme('fontFamily.sans') !important; /* 强制使用自定义字体，防止主题覆盖 */
   font-size: 16px;
   /* 桌面端默认字号 */
   line-height: 1.75;
@@ -823,7 +833,7 @@ code {
   // Tags responsive
   .tags-item {
     // Fixed height for small screens
-    font-size: 0.9rem !important;
+    font-size: 0.9rem;
   }
 
   .tags-icon {
@@ -925,9 +935,9 @@ code {
 /* 强制统一所有主题的圆角设置，防止某些主题（如 retro, cyberpunk）修改圆角 */
 :root,
 [data-theme] {
-  --rounded-box: 1rem !important;
-  --rounded-btn: 0.5rem !important;
-  --rounded-badge: 1.9rem !important;
+  --rounded-box: 1rem;
+  --rounded-btn: 0.5rem;
+  --rounded-badge: 1.9rem;
 }
 @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .animate-spin-slow { animation: spin-slow 8s linear infinite; }
@@ -965,9 +975,9 @@ body.am-fullscreen-open #navbar-desktop,
 body.am-fullscreen-open #navbar-mobile,
 body.am-fullscreen-open #mini-player-container,
 body.am-fullscreen-open footer {
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .am-player-root {
@@ -1155,11 +1165,11 @@ body.am-fullscreen-open footer {
   min-height: 0;
   max-height: 100%;
   min-width: 0;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .am-queue-list {
@@ -1739,10 +1749,10 @@ details.collapse {
 /* ===== 非全屏歌词 tab / 拖拽（与 2025-blog-public 音乐实现对齐） ===== */
 
 /* 拖拽区域禁选词：iPad Safari 拖动排序不触发文本选择/长按菜单 */
-.am-noselect, .am-noselect * {
-  -webkit-user-select: none !important;
-  user-select: none !important;
-  -webkit-touch-callout: none !important;
+.am-noselect.am-noselect, .am-noselect.am-noselect * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 .am-noselect img { -webkit-user-drag: none; pointer-events: none; }
