@@ -2,11 +2,10 @@
 
 import { useState, useRef, useMemo } from 'react'
 import { AppToaster } from './components/app-toaster'
-import { confirmDialog } from './components/confirm-dialog'
 import { toast } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
-import { readFileAsText } from '@/lib/file-utils'
+import { confirmDiscard, confirmDeleteItem, importPrivateKeyFile } from './hooks/editor-shared'
 import { saveNavigationToGitHub } from './services/navigation-service'
 import type { NavCategory, NavItem } from '@/data/navData'
 
@@ -130,7 +129,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const handleEnterEditMode = () => { setGlobalEditMode(true) }
 
   const handleCancelGlobal = async () => {
-    if (hasChanges() && !(await confirmDialog({ title: '放弃未保存的更改？', description: '所有修改将丢失。', confirmText: '放弃', danger: true }))) return
+    if (!(await confirmDiscard(hasChanges()))) return
     Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
     setPendingAvatars({})
     setNavData(JSON.parse(JSON.stringify(originalNavData)))
@@ -154,11 +153,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
 
   const handleImportKey = () => keyInputRef.current?.click()
 
-  const onChoosePrivateKey = async (file: File) => {
-    const pem = await readFileAsText(file)
-    setPrivateKey(pem)
-    toast.success('密钥导入成功')
-  }
+  const onChoosePrivateKey = (file: File) => importPrivateKeyFile(file, setPrivateKey)
 
   // === Item Operations ===
   const addItemToNav = (item: NavItem) => {
@@ -171,7 +166,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
 
   const removeItem = async (catIndex: number, itemIndex: number) => {
     const name = navData[catIndex].items[itemIndex].name || '(未命名)'
-    if (!(await confirmDialog({ title: `删除「${name}」？`, description: '保存后生效，未保存前点取消可恢复。', confirmText: '删除', danger: true }))) return
+    if (!(await confirmDeleteItem(`删除「${name}」？`))) return
     setNavData(prev => prev.map((c, i) => i === catIndex ? { ...c, items: c.items.filter((_, ii) => ii !== itemIndex) } : c))
     const key = `${catIndex}-${itemIndex}`
     if (pendingAvatars[key]) { URL.revokeObjectURL(pendingAvatars[key].previewUrl); setPendingAvatars(prev => { const n = { ...prev }; delete n[key]; return n }) }

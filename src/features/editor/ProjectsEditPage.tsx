@@ -2,11 +2,10 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { AppToaster } from './components/app-toaster'
-import { confirmDialog } from './components/confirm-dialog'
 import { toast } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
-import { readFileAsText } from '@/lib/file-utils'
+import { confirmDiscard, confirmDeleteItem, importPrivateKeyFile } from './hooks/editor-shared'
 import { saveProjectsToGitHub } from './services/projects-service'
 import type { ProjectItem } from '@/types/project'
 
@@ -72,9 +71,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
   }
 
   const handleCancelGlobal = async () => {
-    if (hasChanges()) {
-      if (!(await confirmDialog({ title: '放弃未保存的更改？', description: '所有修改将丢失。', confirmText: '放弃', danger: true }))) return
-    }
+    if (!(await confirmDiscard(hasChanges()))) return
     setProjects(JSON.parse(JSON.stringify(originalProjects)))
     // Clean up pending avatar previews
     Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
@@ -123,7 +120,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
   }
 
   const handleDelete = async (index: number) => {
-    if (!(await confirmDialog({ title: `删除项目「${projects[index].name || '(未命名)'}」？`, description: '保存后生效，未保存前点取消可恢复。', confirmText: '删除', danger: true }))) return
+    if (!(await confirmDeleteItem(`删除项目「${projects[index].name || '(未命名)'}」？`))) return
     const updated = [...projects]
     updated.splice(index, 1)
     setProjects(updated)
@@ -229,11 +226,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
     keyInputRef.current?.click()
   }
 
-  const onChoosePrivateKey = async (file: File) => {
-    const pem = await readFileAsText(file)
-    setPrivateKey(pem)
-    toast.success('密钥导入成功')
-  }
+  const onChoosePrivateKey = (file: File) => importPrivateKeyFile(file, setPrivateKey)
 
   // Avatar upload handlers
   const handleAvatarClick = (index: number) => {

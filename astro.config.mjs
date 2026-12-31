@@ -28,7 +28,19 @@ export default defineConfig({
     define: {
       'import.meta.env.YAML_GITHUB_CONFIG': JSON.stringify(GITHUB_CONFIG || null)
     },
-    build: { cssCodeSplit: false },
+    build: {
+      cssCodeSplit: false,
+      // syntax-highlighter 618K 为编辑器预览专属、按需加载，阈值放宽消警告
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('react-syntax-highlighter') || id.includes('refractor') || id.includes('prism')) return 'syntax-highlighter';
+            if (id.includes('react-markdown') || id.includes('remark') || id.includes('rehype') || id.includes('micromark') || id.includes('mdast') || id.includes('hast') || id.includes('katex')) return 'markdown';
+          },
+        },
+      },
+    },
     css: {
       preprocessorOptions: {
         scss: {
