@@ -48,7 +48,10 @@ export async function loadBlog(slug: string): Promise<{ form: PublishForm, cover
         throw new Error('Blog not found')
     }
 
-    const { data, content: md } = parseFrontmatter(content)
+    const { data, content: md } = parseFrontmatter<{
+        title?: string; tags?: string[]; pubDate?: string; description?: string
+        draft?: boolean; categories?: string[]; badge?: string; image?: string
+    }>(content)
 
     // 根据文件路径确定文件格式
     const fileFormat = path.endsWith('.mdx') ? 'mdx' : 'md';

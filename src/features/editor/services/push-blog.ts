@@ -160,11 +160,11 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
             duration: 5000,
             description: '平台将自动构建部署您的站点，请稍候。'
         })
-    } catch (error: any) {
+    } catch (error) {
         console.error(error)
         toast.error('操作失败', {
             id: toastId,
-            description: error.message || '发生了未知错误，请重试'
+            description: (error instanceof Error ? error.message : undefined) || '发生了未知错误，请重试'
         })
         throw error
     }

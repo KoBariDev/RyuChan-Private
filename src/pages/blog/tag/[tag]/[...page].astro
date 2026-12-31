@@ -37,7 +37,7 @@ const pageLinks = generatePageLinks(totalPages);
     <div class="divider my-2"></div>
     <p class="text-sm opacity-75">{t("label.tagDescription")}</p>
   </BaseCard>
-  <CardGroup cols="1" gap="6">
+  <CardGroup cols="1" class={`posts-list ${page.currentPage === 1 ? "posts-first" : ""}`}>
     {
       page.data.map((blog: Post) => (
         <PostCard

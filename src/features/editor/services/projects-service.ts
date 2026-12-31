@@ -140,11 +140,11 @@ export async function saveProjectsToGitHub(
       id: toastId,
       description: '更改已推送到仓库，GitHub Actions 将会自动重新部署。'
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error(error)
     toast.error('保存失败', {
       id: toastId,
-      description: error.message || '发生了未知错误，请重试'
+      description: (error instanceof Error ? error.message : undefined) || '发生了未知错误，请重试'
     })
     throw error
   }

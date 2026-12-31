@@ -32,7 +32,7 @@ export async function batchDeleteBlogs(slugs: string[]): Promise<void> {
             
             // 1. 处理图片
             // 在 public/images 下寻找名字匹配 slug 的目录 (忽略大小写)
-            const targetDirItem = imagesRootDir.find((item: any) => item.name.toLowerCase() === slug.toLowerCase() && item.type === 'dir')
+            const targetDirItem = imagesRootDir.find((item: { name: string; type: string }) => item.name.toLowerCase() === slug.toLowerCase() && item.type === 'dir')
             
             if (targetDirItem) {
                 // 如果找到了目录，递归列出该目录下的所有文件
@@ -93,9 +93,9 @@ export async function batchDeleteBlogs(slugs: string[]): Promise<void> {
         await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, newCommitData.sha)
 
         toast.success('批量删除成功！请等待页面部署后刷新', { id: toastId })
-    } catch (error: any) {
+    } catch (error) {
         console.error(error)
-        toast.error(error.message || '删除失败', { id: toastId })
+        toast.error((error instanceof Error ? error.message : undefined) || '删除失败', { id: toastId })
         throw error
     }
 }
