@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { confirmDialog } from './confirm-dialog'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useWriteStore } from '../stores/write-store'
@@ -13,7 +14,7 @@ export function WriteActions() {
 	const keyInputRef = useRef<HTMLInputElement>(null)
 	const mdInputRef = useRef<HTMLInputElement>(null)
 
-	const handleImportOrPublish = () => {
+	const handleImportOrPublish = async () => {
 		if (!isAuth) {
 			keyInputRef.current?.click()
 		} else {
@@ -21,14 +22,14 @@ export function WriteActions() {
 				? `确定更新《${form.title}》吗？这将直接推送到 GitHub 仓库。`
 				: `确定发布《${form.title}》吗？这将直接推送到 GitHub 仓库。`
 
-			if (window.confirm(confirmMsg)) {
+			if (await confirmDialog({ title: confirmMsg, confirmText: '确定' })) {
 				onPublish()
 			}
 		}
 	}
 
-	const handleCancel = () => {
-		if (!window.confirm('确定放弃本次修改吗？未保存的内容将丢失。')) {
+	const handleCancel = async () => {
+		if (!(await confirmDialog({ title: '放弃本次修改？', description: '未保存的内容将丢失。', confirmText: '放弃', danger: true }))) {
 			return
 		}
 		if (mode === 'edit' && originalSlug) {
@@ -40,13 +41,13 @@ export function WriteActions() {
 
 	const buttonText = isAuth ? (mode === 'edit' ? '更新' : '发布') : '导入密钥'
 
-	const handleDelete = () => {
+	const handleDelete = async () => {
 		if (!isAuth) {
 			toast.info('🔑 请先导入私钥以进行操作')
 			return
 		}
-		const confirmMsg = form?.title ? `⚠️ 确定删除《${form.title}》吗？该操作不可恢复。` : '⚠️ 确定删除当前文章吗？该操作不可恢复。'
-		if (window.confirm(confirmMsg)) {
+		const confirmMsg = form?.title ? `删除《${form.title}》？` : '删除当前文章？'
+		if (await confirmDialog({ title: confirmMsg, description: '该操作不可恢复。', confirmText: '删除', danger: true })) {
 			onDelete()
 		}
 	}
@@ -59,7 +60,7 @@ export function WriteActions() {
 		const file = e.target.files?.[0]
 		if (!file) return
 
-		if (form.md && !window.confirm('⚠️ 确定导入 Markdown 文件吗？这将覆盖当前编辑的内容。')) {
+		if (form.md && !(await confirmDialog({ title: '导入 Markdown 文件？', description: '这将覆盖当前编辑的内容。', confirmText: '导入', danger: true }))) {
 			if (e.currentTarget) e.currentTarget.value = ''
 			return
 		}

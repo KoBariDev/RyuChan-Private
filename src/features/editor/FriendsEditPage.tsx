@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { confirmDialog } from './components/confirm-dialog'
 import { toast, Toaster } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
@@ -69,9 +70,9 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
     setGlobalEditMode(true)
   }
 
-  const handleCancelGlobal = () => {
+  const handleCancelGlobal = async () => {
     if (hasChanges()) {
-      if (!window.confirm('你有未保存的更改，确定要取消吗？所有修改将丢失。')) return
+      if (!(await confirmDialog({ title: '放弃未保存的更改？', description: '所有修改将丢失。', confirmText: '放弃', danger: true }))) return
     }
     setFriends(JSON.parse(JSON.stringify(originalFriends)))
     Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
@@ -118,8 +119,8 @@ export default function FriendsEditPage({ initialFriends = [] }: Props) {
     setScrollToIndex(newIndex)
   }
 
-  const handleDelete = (index: number) => {
-    if (!window.confirm(`确定要删除好友 "${friends[index].name || '(未命名)'}" 吗？`)) return
+  const handleDelete = async (index: number) => {
+    if (!(await confirmDialog({ title: `删除好友「${friends[index].name || '(未命名)'}」？`, description: '保存后生效，未保存前点取消可恢复。', confirmText: '删除', danger: true }))) return
     const updated = [...friends]
     updated.splice(index, 1)
     setFriends(updated)

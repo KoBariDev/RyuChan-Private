@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { confirmDialog } from '../components/confirm-dialog'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   Save, Loader2, ImageIcon, Trash2, ChevronUp, ChevronDown,
@@ -246,18 +247,18 @@ export default function AlbumAdmin() {
   }
 
   // Delete photo
-  const handleDeletePhoto = (idx: number) => {
+  const handleDeletePhoto = async (idx: number) => {
     if (!album || !canEdit) return
-    if (confirm('确定要删除这张照片吗？')) {
+    if (await confirmDialog({ title: '删除这张照片？', confirmText: '删除', danger: true })) {
       deletePhoto(album.id, idx)
     }
   }
 
   // Delete entire album
-  const handleDeleteAlbum = () => {
+  const handleDeleteAlbum = async () => {
     if (!album || !canEdit) return
     if (!deleteConfirm) { setDeleteConfirm(true); return }
-    if (confirm(`确定要永久删除相册「${album.event || album.title || '未命名'}」及其所有照片吗？此操作不可撤销。`)) {
+    if (await confirmDialog({ title: `永久删除相册「${album.event || album.title || '未命名'}」？`, description: '相册及其所有照片将被删除，此操作不可撤销。', confirmText: '永久删除', danger: true })) {
       deleteAlbum(album.id)
       handleClose()
     }

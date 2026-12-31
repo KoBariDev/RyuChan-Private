@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { confirmDialog } from '@/features/editor/components/confirm-dialog'
 import { Archive, BookOpen, Calendar, Trash2, X } from 'lucide-react';
 import dayjs from 'dayjs';
 import { toast, Toaster } from 'sonner';
@@ -93,7 +94,7 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
     const handleBatchDelete = async () => {
         if (selectedSlugs.size === 0) return;
 
-        if (!confirm(`确定要删除选中的 ${selectedSlugs.size} 篇文章吗？此操作不可恢复。`)) {
+        if (!(await confirmDialog({ title: `删除选中的 ${selectedSlugs.size} 篇文章？`, description: '此操作不可恢复。', confirmText: '删除', danger: true }))) {
             return;
         }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAlbumStore } from "@/stores/album-store";
+import { confirmDialog } from '../components/confirm-dialog'
 import { formattedDate } from "@/data/albums";
 import PolaroidGallery from "@/components/PolaroidGallery";
 import type { AlbumItem } from "@/data/albums";
@@ -12,11 +13,9 @@ export default function AlbumGrid() {
 
   const displayAlbums = albums;
 
-  const handleDeleteAlbum = (album: AlbumItem) => {
+  const handleDeleteAlbum = async (album: AlbumItem) => {
     if (
-      confirm(
-        `确定要删除「${album.event || album.title || "未命名"}」及其所有照片吗？此操作不可撤销。`,
-      )
+      await confirmDialog({ title: `删除「${album.event || album.title || '未命名'}」？`, description: '相册及其所有照片将被删除，此操作不可撤销。', confirmText: '删除', danger: true })
     ) {
       deleteAlbum(album.id);
     }

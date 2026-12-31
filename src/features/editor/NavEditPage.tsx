@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useMemo } from 'react'
+import { confirmDialog } from './components/confirm-dialog'
 import { toast, Toaster } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
@@ -127,8 +128,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   // === Global Edit ===
   const handleEnterEditMode = () => { setGlobalEditMode(true) }
 
-  const handleCancelGlobal = () => {
-    if (hasChanges() && !window.confirm('你有未保存的更改，确定要取消吗？所有修改将丢失。')) return
+  const handleCancelGlobal = async () => {
+    if (hasChanges() && !(await confirmDialog({ title: '放弃未保存的更改？', description: '所有修改将丢失。', confirmText: '放弃', danger: true }))) return
     Object.values(pendingAvatars).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
     setPendingAvatars({})
     setNavData(JSON.parse(JSON.stringify(originalNavData)))
@@ -167,9 +168,9 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     }
   }
 
-  const removeItem = (catIndex: number, itemIndex: number) => {
+  const removeItem = async (catIndex: number, itemIndex: number) => {
     const name = navData[catIndex].items[itemIndex].name || '(未命名)'
-    if (!window.confirm(`确定要删除 "${name}" 吗？`)) return
+    if (!(await confirmDialog({ title: `删除「${name}」？`, description: '保存后生效，未保存前点取消可恢复。', confirmText: '删除', danger: true }))) return
     setNavData(prev => prev.map((c, i) => i === catIndex ? { ...c, items: c.items.filter((_, ii) => ii !== itemIndex) } : c))
     const key = `${catIndex}-${itemIndex}`
     if (pendingAvatars[key]) { URL.revokeObjectURL(pendingAvatars[key].previewUrl); setPendingAvatars(prev => { const n = { ...prev }; delete n[key]; return n }) }
