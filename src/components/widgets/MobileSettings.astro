@@ -1,44 +1,9 @@
 ---
+import { THEMES } from "@/lib/themes";
 import { Icon } from "astro-icon/components";
 import { SITE_THEME } from "@config";
 
-const themes = [
-  { name: "light" },
-  { name: "dark" },
-  { name: "cupcake" },
-  { name: "bumblebee" },
-  { name: "emerald" },
-  { name: "corporate" },
-  { name: "synthwave" },
-  { name: "retro" },
-  { name: "cyberpunk" },
-  { name: "valentine" },
-  { name: "halloween" },
-  { name: "garden" },
-  { name: "forest" },
-  { name: "aqua" },
-  { name: "lofi" },
-  { name: "pastel" },
-  { name: "fantasy" },
-  { name: "wireframe" },
-  { name: "black" },
-  { name: "luxury" },
-  { name: "dracula" },
-  { name: "cmyk" },
-  { name: "autumn" },
-  { name: "business" },
-  { name: "acid" },
-  { name: "lemonade" },
-  { name: "night" },
-  { name: "coffee" },
-  { name: "winter" },
-  { name: "dim" },
-  { name: "nord" },
-  { name: "sunset" },
-  { name: "caramellatte" },
-  { name: "abyss" },
-  { name: "silk" },
-];
+const themes = THEMES;
 ---
 
 <div class="dropdown dropdown-end">
