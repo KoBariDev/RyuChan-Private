@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
+import { confirmDialog } from '../components/confirm-dialog'
 import { toast } from 'sonner'
 import { getAuthToken } from '@/lib/auth'
 import { GITHUB_CONFIG } from '@/consts'
@@ -447,7 +448,7 @@ export function useConfigEditor() {
         // --- End Playlist CRUD ---
 
     const handleSave = async () => {
-        if (!window.confirm('确定保存配置吗？这将直接推送到 GitHub 仓库。')) {
+        if (!(await confirmDialog({ title: '保存配置？', description: '这将直接推送到 GitHub 仓库。', confirmText: '保存' }))) {
             return
         }
         try {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { confirmDialog } from './components/confirm-dialog'
 import { toast, Toaster } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { useLongPressDragSort } from './hooks/use-long-press-drag-sort'
@@ -69,9 +70,9 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
     setGlobalEditMode(true)
   }
 
-  const handleCancelGlobal = () => {
+  const handleCancelGlobal = async () => {
     if (hasChanges()) {
-      if (!window.confirm('你有未保存的更改，确定要取消吗？所有修改将丢失。')) return
+      if (!(await confirmDialog({ title: '放弃未保存的更改？', description: '所有修改将丢失。', confirmText: '放弃', danger: true }))) return
     }
     setProjects(JSON.parse(JSON.stringify(originalProjects)))
     // Clean up pending avatar previews
@@ -120,8 +121,8 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
     setScrollToIndex(newIndex)
   }
 
-  const handleDelete = (index: number) => {
-    if (!window.confirm(`确定要删除项目 "${projects[index].name || '(未命名)'}" 吗？`)) return
+  const handleDelete = async (index: number) => {
+    if (!(await confirmDialog({ title: `删除项目「${projects[index].name || '(未命名)'}」？`, description: '保存后生效，未保存前点取消可恢复。', confirmText: '删除', danger: true }))) return
     const updated = [...projects]
     updated.splice(index, 1)
     setProjects(updated)
