@@ -28,7 +28,7 @@ export async function deleteBlog(slug: string): Promise<void> {
         const treeItems: TreeItem[] = []
 
         if (Array.isArray(imagesRootDir) && imagesRootDir.length > 0) {
-            const targetDirItem = imagesRootDir.find((item: any) => item.name.toLowerCase() === slug.toLowerCase() && item.type === 'dir')
+            const targetDirItem = imagesRootDir.find((item: { name: string; type: string }) => item.name.toLowerCase() === slug.toLowerCase() && item.type === 'dir')
             if (targetDirItem) {
                 const slugImages = await listRepoFilesRecursive(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, targetDirItem.path, GITHUB_CONFIG.BRANCH)
                 for (const path of slugImages) {
@@ -64,9 +64,9 @@ export async function deleteBlog(slug: string): Promise<void> {
         await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, newCommitData.sha)
 
         toast.success('删除成功！请等待部署完成后刷新页面', { id: toastId })
-    } catch (error: any) {
+    } catch (error) {
         console.error(error)
-        toast.error(error.message || '删除失败', { id: toastId })
+        toast.error((error instanceof Error ? error.message : undefined) || '删除失败', { id: toastId })
         throw error
     }
 }

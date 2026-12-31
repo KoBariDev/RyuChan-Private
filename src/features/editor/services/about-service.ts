@@ -27,11 +27,11 @@ export async function saveAboutCodeToGitHub(code: string): Promise<void> {
       id: toastId,
       description: '更改已推送到仓库，GitHub Actions 将更新页面。',
     })
-  } catch (error: any) {
+  } catch (error) {
     console.error(error)
     toast.error('保存失败', {
       id: toastId,
-      description: error.message || '发生未知错误',
+      description: (error instanceof Error ? error.message : undefined) || '发生未知错误',
     })
     throw error
   }

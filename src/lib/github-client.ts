@@ -4,7 +4,14 @@ import { useAuthStore } from '@/features/editor/hooks/use-auth'
 import { KJUR, KEYUTIL } from 'jsrsasign'
 import { toast } from 'sonner'
 
-export const GH_API = 'https://api.github.com'
+export interface GitHubContentItem {
+	type: 'file' | 'dir' | string
+	path: string
+	name?: string
+	content?: string
+}
+
+const GH_API = 'https://api.github.com'
 
 function handle401Error(): void {
 	if (typeof sessionStorage === 'undefined') return
@@ -212,7 +219,7 @@ export async function readTextFileFromRepo(token: string | null | undefined, own
 	if (res.status === 422) handle422Error()
 	if (res.status === 404) return null
 	if (!res.ok) throw new Error(`read file failed: ${res.status}`)
-	const data: any = await res.json()
+	const data = (await res.json()) as GitHubContentItem | GitHubContentItem[]
 	if (Array.isArray(data) || !data.content) return null
 	try {
 		return fromBase64Utf8(data.content)
@@ -239,7 +246,7 @@ export async function listRepoFilesRecursive(token: string | null | undefined, o
 		if (res.status === 422) handle422Error()
 		if (res.status === 404) return []
 		if (!res.ok) throw new Error(`read directory failed: ${res.status}`)
-		const data: any = await res.json()
+		const data = (await res.json()) as GitHubContentItem | GitHubContentItem[]
 		if (Array.isArray(data)) {
 			const files: string[] = []
 			for (const item of data) {

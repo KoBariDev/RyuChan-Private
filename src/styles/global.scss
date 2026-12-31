@@ -1654,25 +1654,6 @@ body.am-fullscreen-open footer {
   scrollbar-width: none;
 }
 
-/* 页面切换：统一 View Transition 动画（替代与 ClientRouter 打架的 page-content-animate） */
-/* 纯交叉淡化：旧页不淡出（避免双重透明闪动），新页快速淡入 */
-::view-transition-old(root) {
-  animation: none;
-  opacity: 1;
-}
-::view-transition-new(root) {
-  animation: vt-fade-in 0.22s ease-out both;
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
-}
 
 /* 中文排版优化：思源黑体 + 适度字距与断行 */
 body {
@@ -3635,17 +3616,7 @@ details.collapse {
   [data-navbar="rail"] .rail-stats { order: 98; }
 }
 
-/* 性能：屏外卡片不渲染 */
-.post-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 220px;
-}
 
-/* 切页即时化：去掉 View Transition 快照动画（大页面快照贵） */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none !important;
-}
 
 /* === 单 DOM 卡片：列表/杂志列表/默认桌面映射 === */
 @media (min-width: 1024px) {
@@ -3709,19 +3680,10 @@ details.collapse {
 
 .anime-card { content-visibility: auto; contain-intrinsic-size: auto 340px; }
 
-/* 切页动画：淡入上浮（persist 的 Banner/导航/播放器不动） */
-@keyframes ryu-page-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes ryu-page-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-::view-transition-old(root) { animation: ryu-page-out 140ms ease-out both; }
-::view-transition-new(root) { animation: ryu-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* 切页即时化：无快照动画（Safari 上旧页快照残留与新页重叠，分类/标签页布局错乱） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
 }
 
 .animate-fade-in-up { animation-fill-mode: both; }
