@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import { WEATHER_CONFIG } from "@config";
 
 const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG;
@@ -10,14 +9,6 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
     <div class="weather-place font-bold transition text-lg text-base-content relative ml-4 before:w-1 before:h-4 before:rounded-md before:bg-primary before:absolute before:left-[-16px] before:top-[5.5px]">
       天气
     </div>
-    <button
-      type="button"
-      class="btn btn-ghost btn-xs gap-1 weather-loc-btn opacity-70 hover:opacity-100"
-      aria-label="用我的位置"
-    >
-      <Icon name="lucide:map-pin" class="w-3.5 h-3.5" />
-      用我的位置
-    </button>
   </div>
   <div
     class="weather-body px-2"
@@ -55,33 +46,15 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
     const title = el.closest(".card-base")?.querySelector(".weather-place");
     if (title) title.textContent = d.place;
     el.innerHTML = `
-      <div class="flex items-center gap-3">
-        <span class="text-4xl font-bold text-base-content leading-none">${Math.round(d.temp)}°C</span>
-        <div class="flex flex-col gap-0.5 border-l border-base-300 pl-3">
-          <span class="font-semibold leading-tight">${WEATHER_TEXT[d.code] || ""}</span>
-          <span class="text-sm opacity-60 leading-tight">${Math.round(d.min)}°~${Math.round(d.max)}°</span>
+      <div class="weather-main flex items-center gap-3">
+        <span class="weather-temp font-bold text-base-content leading-none">${Math.round(d.temp)}°C</span>
+        <div class="weather-cond flex flex-col gap-0.5">
+          <span class="weather-cond-text font-semibold leading-tight">${WEATHER_TEXT[d.code] || ""}</span>
+          <span class="weather-range text-sm opacity-60 leading-tight">${Math.round(d.min)}°~${Math.round(d.max)}°</span>
         </div>
       </div>`;
   }
 
-  // 逆地理编码：经纬度 → 城市/区名（OpenStreetMap Nominatim，免 key）
-  async function reverseGeocode(lat: number, lon: number): Promise<string> {
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=zh-CN&zoom=10`,
-      );
-      if (!res.ok) return "你附近";
-      const addr = (await res.json()).address || {};
-      const city = addr.city || addr.town || addr.county || addr.state || "";
-      const district = addr.district || addr.suburb || addr.city_district || "";
-      const place = [city, district && district !== city ? district : ""]
-        .filter(Boolean)
-        .join(" · ");
-      return place || "你附近";
-    } catch {
-      return "你附近";
-    }
-  }
 
   async function loadWeather(el: HTMLElement, lat: number, lon: number, place: string) {
     // 30 分钟缓存，避免每次切页都请求
@@ -119,7 +92,7 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
   async function autoLocate(): Promise<{ lat: number; lon: number; place: string } | null> {
     try {
       const cached = JSON.parse(localStorage.getItem("ryuchan-weather-loc") || "null");
-      if (cached && Date.now() - cached.at < 24 * 60 * 60 * 1000) return cached.loc;
+      if (cached && Date.now() - cached.at < 30 * 60 * 1000) return cached.loc;
     } catch {}
     try {
       const res = await fetch("https://ipwho.is/?lang=zh-CN");
@@ -149,16 +122,6 @@ const { city = "上海", latitude = 31.23, longitude = 121.47 } = WEATHER_CONFIG
     const auto = await autoLocate();
     if (auto) loadAll(auto.lat, auto.lon, auto.place);
     else loadAll(lat, lon, city);
-    document.querySelectorAll(".weather-loc-btn").forEach((btn) => btn.addEventListener("click", () => {
-      navigator.geolocation?.getCurrentPosition(
-        async (pos) => {
-          const { latitude, longitude } = pos.coords;
-          const place = await reverseGeocode(latitude, longitude);
-          loadAll(latitude, longitude, place);
-        },
-        () => loadAll(lat, lon, city),
-      );
-    }));
   }
 
   document.addEventListener("astro:page-load", initWeather);

@@ -67,6 +67,8 @@ const needsKatex = blog.body?.includes("$$") ?? false;
   isPostPage={true}
   needsKatex={needsKatex}
 >
+  <!-- 顶部阅读进度条 -->
+  <div class="post-progress" aria-hidden="true"><i></i></div>
   <div class="post-layout">
   <div class="post-main">
   <MainCard
@@ -80,29 +82,29 @@ const needsKatex = blog.body?.includes("$$") ?? false;
     <span class="post-head-line"></span>
     {blog.data.description && <p>“{blog.data.description}”</p>}
   </div>
-    <div class="flex justify-end">
-      <a href={`/write?slug=${blog.slug}`} class="btn btn-primary btn-sm text-white" aria-label="Edit Article">
-        <Icon name="lucide:edit" class="w-4 h-4" />
-        <span class="hidden sm:inline">Edit</span>
-      </a>
-    </div>
-    <!-- Article info using PostInfo component -->
-    <PostInfo
-      pubDate={displayDate}
-      badge={blog.data.badge}
-      word={remarkPluginFrontmatter.totalCharCount}
-      time={remarkPluginFrontmatter.readingTime}
-      url={`/blog/${blog.slug}`}
-      hideViews={true}
-    />
-
-    <!-- Categories and tags using PostFilter component -->
-    <div class="mb-6" data-pagefind-sort={`date:${new Date(blog.data.pubDate).toISOString()}`}>
-      <PostFilter categories={blog.data.categories} tags={blog.data.tags} />
+    <!-- 文章元信息：两行居中（日期/徽章/字数/Edit 一行，分类/标签一行） -->
+    <div class="post-meta">
+      <div class="post-meta-row">
+        <PostInfo
+          pubDate={displayDate}
+          badge={blog.data.badge}
+          word={remarkPluginFrontmatter.totalCharCount}
+          time={remarkPluginFrontmatter.readingTime}
+          url={`/blog/${blog.slug}`}
+          hideViews={true}
+        />
+        <a href={`/write?slug=${blog.slug}`} class="post-edit-btn" aria-label="Edit Article">
+          <Icon name="lucide:edit" class="w-3.5 h-3.5" />
+          <span>Edit</span>
+        </a>
+      </div>
+      <div data-pagefind-sort={`date:${new Date(blog.data.pubDate).toISOString()}`}>
+        <PostFilter categories={blog.data.categories} tags={blog.data.tags} />
+      </div>
     </div>
 
     <!-- Article Content -->
-    <div class="mt-8">
+    <div class="mt-6">
       <div
         id="content"
         class="prose prose-sm md:prose-base prose-code:text-base max-w-none text-justify prose-headings:scroll-mt-20 prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-img:rounded-2xl prose-img:mx-auto prose-img:cursor-pointer"
@@ -194,24 +196,96 @@ const needsKatex = blog.body?.includes("$$") ?? false;
         </ul>
       </nav>
     )}
+    <!-- 回到顶部：桌面在目录卡下方左对齐的圆角方钮（纯图标），小屏右下 -->
+    <button type="button" class="post-top-btn" aria-label="回到顶部" title="回到顶部">
+      <Icon name="lucide:arrow-big-up" class="post-top-icon" />
+    </button>
   </aside>
   </div>
-  <script is:inline>
-    document.addEventListener("astro:page-load", () => {
-      const links = document.querySelectorAll(".post-toc-link");
-      if (!links.length) return;
-      const map = new Map();
-      links.forEach((l) => map.set(l.dataset.tocSlug, l));
-      const obs = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            links.forEach((l) => l.classList.remove("active"));
-            map.get(en.target.id)?.classList.add("active");
+  <script is:inline data-astro-rerun>
+    (() => {
+      const init = () => {
+      const topBtn = document.querySelector(".post-top-btn");
+      const progressBar = document.querySelector(".post-progress i");
+      const tocCard = document.querySelector(".post-toc-card");
+      // TOCBar 会把标题 id 改成 heading-N 并同步链接 href，两种 id 都认
+      const tocItems = Array.from(document.querySelectorAll(".post-toc-link"))
+        .map((link) => ({
+          link,
+          el: document.getElementById(link.dataset.tocSlug)
+            || document.getElementById(decodeURIComponent(link.hash.slice(1))),
+        }))
+        .filter((item) => item.el);
+      if (!topBtn && !progressBar && !tocItems.length) return;
+      if (topBtn && topBtn.dataset.bound) return;
+      if (topBtn) topBtn.dataset.bound = "1";
+
+      let activeLink = null;
+      const sync = () => {
+        // 阅读进度条
+        if (progressBar) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          progressBar.style.transform = `scaleX(${ratio})`;
+        }
+        // 回到顶部：滚动超过 400px 才出现
+        if (topBtn) topBtn.classList.toggle("show", window.scrollY > 400);
+        // 目录高亮：当前读到的章节 = 最后一个越过视口上方 140px 线的标题
+        if (tocItems.length) {
+          let current = tocItems[0];
+          for (const item of tocItems) {
+            if (item.el.getBoundingClientRect().top <= 140) current = item;
+            else break;
           }
+          if (current.link !== activeLink) {
+            activeLink = current.link;
+            tocItems.forEach((item) => item.link.classList.toggle("active", item.link === activeLink));
+            // 目录卡内滚动时把当前项带进可见区
+            if (tocCard && tocCard.scrollHeight > tocCard.clientHeight) {
+              const cardRect = tocCard.getBoundingClientRect();
+              const linkRect = activeLink.getBoundingClientRect();
+              if (linkRect.top < cardRect.top + 8 || linkRect.bottom > cardRect.bottom - 8) {
+                tocCard.scrollTop += linkRect.top - cardRect.top - tocCard.clientHeight / 2;
+              }
+            }
+          }
+        }
+      };
+
+      let ticking = false;
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(() => { ticking = false; sync(); });
+        }
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      document.addEventListener("astro:before-swap", () => {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      }, { once: true });
+      sync();
+
+      if (topBtn) {
+        topBtn.addEventListener("click", () => {
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
         });
-      }, { rootMargin: "-80px 0px -70% 0px" });
-      map.forEach((_, slug) => { const el = document.getElementById(slug); if (el) obs.observe(el); });
-    });
+      }
+      // 图片/字体加载完高度会变，load 后再同步一次进度与高亮
+      if (document.readyState !== "complete") {
+        window.addEventListener("load", sync, { once: true });
+      }
+      };
+      // 不只等 astro:page-load：脚本执行到就先初始化一次（bound 守卫防重复），
+      // SPA 切页时 data-astro-rerun 让脚本重跑，page-load 再兜底一次
+      if (!window.__ryuchanPostBound) {
+        window.__ryuchanPostBound = true;
+        document.addEventListener("astro:page-load", init);
+      }
+      init();
+    })();
   </script>
 
   <!-- 在页面底部添加 Fancybox 初始化脚本 -->
