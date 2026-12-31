@@ -10,34 +10,31 @@ site:
     dark: night
     code: snazzy-light
     codeDark: aurora-x
-    # 首次访问默认模式：light / dark / system（跟随系统）；访客手动切换后以其选择为准
     default: dark
   date_format: ddd MMM DD YYYY
   blog:
     pageSize: 8
   banner:
-    # 首次访问默认模式：normal / fullscreen / background / hidden；访客手动切换后以其选择为准
     defaultMode: normal
     enableRandom: true
     randomUrl: https://t.alcy.cc/ycy
     randomCount: 5
-    height: 70vh
-    images:
-      - https://tc.alcy.cc/q/20250908/b2d656670551cb9ea6eda7b46b6c8ec0.webp
+    height: 52vh
+    images: []
   layout:
     navbar: rail
     posts: magazine-list
     autohide: false
-    railSide: left
+    railSide: right
   icp: 萌ICP备20265525号
   icp_link: https://icp.gov.moe/?keyword=20265525
   pages:
     home:
       title: KoBariDev's Blog
       subtitle: 欲买桂花同载酒，终不似，少年游！
-      typewriterApi: true   # 打字机句子走一言 API（诗词/文学短句）；false 用下面本地句子，API 失败也自动回退
-      typewriterMaxLength: 16  # API 句子最长字数
-      typewriterApiUrl: https://v1.hitokoto.cn/?c=i&c=d  # 一言 API 完整地址，可换成自己的接口（返回 JSON 含 hitokoto 字段）
+      typewriterApi: true
+      typewriterMaxLength: 16
+      typewriterApiUrl: https://v1.hitokoto.cn/?c=i&c=d
       typewriterTexts:
         - 🌸 欲买桂花同载酒，终不似，少年游！
         - 🌸 花有重开日，人无再少年！
