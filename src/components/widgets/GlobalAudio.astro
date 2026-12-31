@@ -19,9 +19,9 @@ const musicDynamicConfig = JSON.stringify({
         <!-- 展开的卡片 -->
         <div id="mini-player-card" class="bg-neu-base/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md p-4 rounded-3xl shadow-neu-out border border-white/20 dark:border-white/10 w-64 translate-y-4 opacity-0 scale-95 transition-all duration-300 origin-bottom-left pointer-events-auto">
             <div class="flex gap-4">
-                <div class="w-16 h-16 rounded-xl overflow-hidden shadow-md shrink-0">
-                    <img id="mini-cover" src={initialSong.cover || "/favicon.svg"} class="w-full h-full object-cover" alt="cover"/>
-                </div>
+                <a href="/music" id="mini-cover-link" class="w-16 h-16 rounded-xl overflow-hidden shadow-md shrink-0 block cursor-pointer" aria-label="打开音乐页面" title="打开音乐页面">
+                    <img id="mini-cover" src={initialSong.cover || "/favicon.svg"} class="w-full h-full object-cover transition-transform duration-300 hover:scale-105" alt="cover"/>
+                </a>
                 <div class="flex flex-col justify-center min-w-0 flex-1">
                     <h3 id="mini-title" class="font-bold text-neu-text text-sm truncate">{initialSong.title || "RyuChan"}</h3>
                     <p id="mini-artist" class="text-xs text-neu-text-muted truncate mt-1">{initialSong.artist || "Music"}</p>
