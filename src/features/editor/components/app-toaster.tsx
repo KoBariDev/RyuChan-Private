@@ -21,6 +21,10 @@ export function AppToaster() {
   return (
     <Toaster
       position="top-center"
+      duration={3000}
+      visibleToasts={3}
+      expand
+      gap={8}
       icons={{
         success: icon(<><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></>, 'text-success shrink-0'),
         info: icon(<><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></>, 'text-primary shrink-0'),
@@ -30,7 +34,7 @@ export function AppToaster() {
       }}
       toastOptions={{
         className: '!bg-base-100/90 !text-base-content backdrop-blur-md border !border-primary/25 shadow-xl shadow-primary/10',
-        style: { borderRadius: '14px', fontSize: '0.9rem', padding: '12px 16px' },
+        style: { borderRadius: '14px', fontSize: '0.9rem', padding: '12px 16px', width: '100%' },
       }}
       style={{ '--border-radius': '14px' } as CSSProperties}
     />
