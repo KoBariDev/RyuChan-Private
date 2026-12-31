@@ -17,7 +17,7 @@ const domain = new URL(url).hostname;
   class="website-badge btn btn-sm btn-outline gap-2"
   title={`Website: ${name} (${domain})`}
 >
-  <div class="status-dot flex h-3 w-3 items-center justify-center rounded-full bg-gray-200" title="Checking status...">
+  <div class="status-dot flex h-3 w-3 items-center justify-center rounded-full bg-base-300" title="Checking status...">
     <div class="h-2 w-2 rounded-full"></div>
   </div>
 
@@ -40,13 +40,13 @@ const domain = new URL(url).hostname;
 
       fetch(url, { method: "HEAD", mode: "no-cors", signal: controller.signal })
         .then(() => {
-          dot.classList.remove("bg-gray-400");
-          dot.classList.add("bg-green-500");
+          dot.classList.remove("bg-base-content/30");
+          dot.classList.add("bg-success");
           dotContainer.setAttribute("title", "Online");
         })
         .catch(() => {
-          dot.classList.remove("bg-gray-400");
-          dot.classList.add("bg-red-500");
+          dot.classList.remove("bg-base-content/30");
+          dot.classList.add("bg-error");
           dotContainer.setAttribute("title", "Offline or unreachable");
         })
         .finally(() => {

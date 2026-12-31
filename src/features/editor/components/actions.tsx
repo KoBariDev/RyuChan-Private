@@ -43,7 +43,7 @@ export function WriteActions() {
 
 	const handleDelete = async () => {
 		if (!isAuth) {
-			toast.info('🔑 请先导入私钥以进行操作')
+			toast.info('请先导入私钥以进行操作')
 			return
 		}
 		const confirmMsg = form?.title ? `删除《${form.title}》？` : '删除当前文章？'
@@ -68,9 +68,9 @@ export function WriteActions() {
 		try {
 			const text = await file.text()
 			updateForm({ md: text })
-			toast.success('📄 Markdown 文件导入成功')
+			toast.success('Markdown 文件导入成功')
 		} catch (error) {
-			toast.error('❌ 导入失败，请重试')
+			toast.error('导入失败，请重试')
 		} finally {
 			if (e.currentTarget) e.currentTarget.value = ''
 		}
@@ -104,7 +104,7 @@ export function WriteActions() {
 				{mode === 'edit' && (
 					<>
 						<motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className='flex items-center gap-2'>
-							<div className='rounded-lg border bg-blue-50 px-4 py-2 text-sm text-blue-700'>编辑模式</div>
+							<div className='rounded-lg border border-primary/25 bg-primary/10 px-4 py-2 text-sm text-primary'>编辑模式</div>
 						</motion.div>
 
 						<motion.button

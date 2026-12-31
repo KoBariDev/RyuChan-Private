@@ -88,7 +88,7 @@ export const useAlbumStore = create<AlbumStore>()(
         } catch (error: any) {
           set({ isSaving: false })
           console.error('GitHub sync failed:', error)
-          toast.error('❌ 保存失败', {
+          toast.error('保存失败', {
             description: error.message || '发生了未知错误，请重试'
           })
         }

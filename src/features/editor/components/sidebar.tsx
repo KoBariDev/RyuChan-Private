@@ -23,7 +23,7 @@ function Panel({ title, children, defaultOpen = false }: { title: string; childr
 
 export function WriteSidebar({ categories = [] }: WriteSidebarProps) {
 	return (
-		<div className='w-full max-w-[320px] space-y-4'>
+		<div className='w-full shrink-0 space-y-4 md:w-[320px]'>
 			<Panel title='封面' defaultOpen>
 				<CoverSection delay={INIT_DELAY + ANIMATION_DELAY * 0} />
 			</Panel>

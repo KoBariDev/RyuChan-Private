@@ -57,7 +57,7 @@ const { envId, lang = "zh-CN" } = Astro.props;
     if (currentCDNIndex >= cdnUrls.length) {
       hideLoading();
       commentsContainer.innerHTML =
-        '<p class="text-center text-gray-500">加载评论失败，请稍后重试。</p>';
+        '<p class="text-center text-base-content/50">加载评论失败，请稍后重试。</p>';
       return;
     }
 

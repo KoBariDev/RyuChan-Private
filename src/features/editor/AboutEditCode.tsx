@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
-import { Toaster, toast } from 'sonner'
+import { AppToaster } from './components/app-toaster'
+import { toast } from 'sonner'
 import { useAuthStore } from './hooks/use-auth'
 import { saveAboutCodeToGitHub } from './services/about-service'
 import { readFileAsText } from '@/lib/file-utils'
@@ -66,7 +67,7 @@ export default function AboutEditCode({ initialCode }: Props) {
 
   return (
     <>
-      <Toaster position="top-center" richColors />
+      <AppToaster />
       <input
         ref={keyInputRef}
         type="file"

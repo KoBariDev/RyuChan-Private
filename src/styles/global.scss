@@ -2286,6 +2286,19 @@ details.collapse {
   border: 1px solid oklch(var(--bc) / 0.2);
 }
 .layout-themes button.on { outline: 2px solid oklch(var(--p)); outline-offset: 1px; }
+/* 主题色板图标：照 daisyUI 官网，data-theme 自带配色，底色+四色点 */
+.theme-swatch {
+  width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; padding: 4px;
+  background: oklch(var(--b1));
+  border: 1px solid oklch(var(--bc) / 0.15);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.theme-swatch i { border-radius: 50%; display: block; }
+.layout-themes button span.theme-swatch { width: 26px; height: 26px; border-radius: 8px; display: grid; }
+.layout-themes-wrap { overflow-y: auto; max-height: 122px; scrollbar-width: none; }
+.layout-themes-wrap::-webkit-scrollbar { display: none; }
+
 .layout-config-link {
   display: flex; align-items: center; gap: 8px;
   margin-top: 12px; padding: 8px 10px; border-radius: 10px;

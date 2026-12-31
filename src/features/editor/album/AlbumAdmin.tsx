@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { AppToaster } from '../components/app-toaster'
 import { confirmDialog } from '../components/confirm-dialog'
 import { motion, AnimatePresence } from 'motion/react'
 import {
@@ -11,7 +12,7 @@ import { useAlbumStore } from '@/stores/album-store'
 import { useAuthStore } from '@/features/editor/hooks/use-auth'
 import { detectVariant, detectVariantFromUrl } from '@/lib/photo-utils'
 import { readFileAsText } from '@/lib/file-utils'
-import { toast, Toaster } from 'sonner'
+import { toast } from 'sonner'
 import type { AlbumItem, Photo } from '@/data/albums'
 
 const VARIANT_LABELS: Record<string, string> = { '1x1': '1:1', '4x3': '4:3', '4x5': '4:5', '9x16': '9:16' }
@@ -268,15 +269,7 @@ export default function AlbumAdmin() {
 
   return (
     <>
-      <Toaster
-        richColors
-        position="top-center"
-        toastOptions={{
-          className: 'shadow-xl rounded-2xl border-2 border-primary/20 backdrop-blur-sm',
-          style: { fontSize: '1rem', padding: '14px 20px', borderRadius: '12px', boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15)' },
-          duration: 5000,
-        }}
-      />
+      <AppToaster />
       <input
         ref={keyInputRef}
         type="file"

@@ -209,7 +209,7 @@ export function WriteEditor() {
 			initial={{ opacity: 0, scale: 0.8 }}
 			animate={{ opacity: 1, scale: 1 }}
 			transition={{ delay: INIT_DELAY }}
-			className='bg-base-100 flex h-[calc(100vh-190px)] min-h-[560px] w-full max-w-[800px] flex-col rounded-[40px] border border-base-200 p-8 pb-4 shadow-xl'>
+			className='bg-base-100 flex h-[calc(100vh-190px)] min-h-[560px] w-full min-w-0 flex-1 flex-col rounded-[40px] border border-base-200 p-8 pb-4 shadow-xl'>
 			<div className='mb-4 flex shrink-0 flex-col md:flex-row gap-4'>
 				<input
 					type='text'

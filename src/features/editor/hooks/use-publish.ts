@@ -49,7 +49,7 @@ export function usePublish() {
 	const onDelete = useCallback(async () => {
 		const targetSlug = originalSlug || form.slug
 		if (!targetSlug) {
-			toast.error('❌ 缺少 Slug，无法删除')
+			toast.error('缺少 Slug，无法删除')
 			return
 		}
 		try {
@@ -60,7 +60,7 @@ export function usePublish() {
 			})
 		} catch (err: any) {
 			console.error(err)
-			toast.error('❌ 删除失败', {
+			toast.error('删除失败', {
 				description: err?.message
 			})
 		} finally {
