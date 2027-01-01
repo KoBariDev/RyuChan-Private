@@ -22,21 +22,33 @@ try {
     const res = await fetch(`https://api.github.com/repos/${username}/${repositoryName}`, opts);
     if (res.ok) fallbackData = JSON.stringify(await res.json());
   } else {
-    const userRes = await fetch(`https://api.github.com/users/${username}`, opts);
+    // 用户信息与仓库第一页并行；满 100 个才并行补抓其余页（不增加请求数）
+    const fetchReposPage = async (page: number) => {
+      const res = await fetch(
+        `https://api.github.com/users/${username}/repos?per_page=100&page=${page}`,
+        opts,
+      );
+      if (!res.ok) return null;
+      const repos = await res.json();
+      return Array.isArray(repos) ? repos : null;
+    };
+    const [userRes, firstRepos] = await Promise.all([
+      fetch(`https://api.github.com/users/${username}`, opts),
+      fetchReposPage(1),
+    ]);
     if (userRes.ok) {
       const userData = await userRes.json();
       let totalStars = 0;
-      for (let page = 1; page <= 5; page++) {
-        const reposRes = await fetch(
-          `https://api.github.com/users/${username}/repos?per_page=100&page=${page}`,
-          opts,
-        );
-        if (!reposRes.ok) break;
-        const repos = await reposRes.json();
-        if (!Array.isArray(repos) || repos.length === 0) break;
-        repos.forEach((repo: any) => { totalStars += repo.stargazers_count || 0; });
-        if (repos.length < 100) break;
+      const pages = firstRepos ? [firstRepos] : [];
+      if (firstRepos && firstRepos.length >= 100) {
+        const rest = await Promise.all([2, 3, 4, 5].map(fetchReposPage));
+        for (const repos of rest) {
+          if (!repos || repos.length === 0) break;
+          pages.push(repos);
+          if (repos.length < 100) break;
+        }
       }
+      pages.flat().forEach((repo: any) => { totalStars += repo.stargazers_count || 0; });
       fallbackData = JSON.stringify({ userData, totalStars });
     }
   }

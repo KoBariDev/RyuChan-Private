@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { usePointerReorder } from "./use-pointer-reorder";
-import { GripVertical } from "lucide-react";
+import GripVertical from 'lucide-react/dist/esm/icons/grip-vertical';
 import { matchesSongQuery, type AppleMusicPlaylist, type AppleMusicSong } from "./lrc";
 import { CloseIcon, SearchIcon } from "./icons";
 import { cn } from "@/lib/utils";

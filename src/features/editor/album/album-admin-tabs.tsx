@@ -1,6 +1,10 @@
-import {
-  Trash2, ChevronUp, ChevronDown, Upload, Link, Camera, ImageIcon,
-} from 'lucide-react'
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import ChevronUp from 'lucide-react/dist/esm/icons/chevron-up';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
+import Upload from 'lucide-react/dist/esm/icons/upload';
+import Link from 'lucide-react/dist/esm/icons/link';
+import Camera from 'lucide-react/dist/esm/icons/camera';
+import ImageIcon from 'lucide-react/dist/esm/icons/image';
 import { AdminThumbnail, VARIANT_LABELS, VARIANT_OPTIONS } from './album-admin-shared'
 import { detectVariant } from '@/lib/photo-utils'
 import type { Photo } from '@/data/albums'

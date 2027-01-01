@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { ImageIcon } from 'lucide-react'
+import ImageIcon from 'lucide-react/dist/esm/icons/image';
 import type { Photo } from '@/data/albums'
 
 export const VARIANT_LABELS: Record<string, string> = { '1x1': '1:1', '4x3': '4:3', '4x5': '4:5', '9x16': '9:16' }

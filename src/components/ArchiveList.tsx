@@ -1,7 +1,11 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { AppToaster } from '@/features/editor/components/app-toaster'
 import { confirmDialog } from '@/features/editor/components/confirm-dialog'
-import { Archive, BookOpen, Calendar, Trash2, X } from 'lucide-react';
+import Archive from 'lucide-react/dist/esm/icons/archive';
+import BookOpen from 'lucide-react/dist/esm/icons/book-open';
+import Calendar from 'lucide-react/dist/esm/icons/calendar';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import X from 'lucide-react/dist/esm/icons/x';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/features/editor/hooks/use-auth';

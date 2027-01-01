@@ -4,10 +4,18 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { AppToaster } from '../components/app-toaster'
 import { confirmDialog } from '../components/confirm-dialog'
 import { motion, AnimatePresence } from 'motion/react'
-import {
-  Save, Loader2, ImageIcon, Trash2, ChevronUp, ChevronDown,
-  Upload, Link, Camera, Settings, Images, ArrowLeft
-} from 'lucide-react'
+import Save from 'lucide-react/dist/esm/icons/save';
+import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
+import ImageIcon from 'lucide-react/dist/esm/icons/image';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import ChevronUp from 'lucide-react/dist/esm/icons/chevron-up';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
+import Upload from 'lucide-react/dist/esm/icons/upload';
+import Link from 'lucide-react/dist/esm/icons/link';
+import Camera from 'lucide-react/dist/esm/icons/camera';
+import Settings from 'lucide-react/dist/esm/icons/settings';
+import Images from 'lucide-react/dist/esm/icons/images';
+import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import { useAlbumStore } from '@/stores/album-store'
 import { useAuthStore } from '@/features/editor/hooks/use-auth'
 import { detectVariant, detectVariantFromUrl } from '@/lib/photo-utils'

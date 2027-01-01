@@ -5,7 +5,11 @@ import { confirmDialog } from '../components/confirm-dialog'
 import { formattedDate } from "@/data/albums";
 import PolaroidGallery from "@/components/PolaroidGallery";
 import type { AlbumItem } from "@/data/albums";
-import { Edit3, Trash2, ChevronUp, ChevronDown, Camera } from "lucide-react";
+import Edit3 from 'lucide-react/dist/esm/icons/edit-3';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import ChevronUp from 'lucide-react/dist/esm/icons/chevron-up';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
+import Camera from 'lucide-react/dist/esm/icons/camera';
 
 export default function AlbumGrid() {
   const { albums, isEditMode, openAdmin, deleteAlbum, moveAlbum } =

@@ -3,7 +3,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Fancybox } from '@fancyapps/ui'
 import '@fancyapps/ui/dist/fancybox/fancybox.css'
-import { Camera, ImageOff, ChevronLeft, ChevronRight } from 'lucide-react'
+import Camera from 'lucide-react/dist/esm/icons/camera';
+import ImageOff from 'lucide-react/dist/esm/icons/image-off';
+import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left';
+import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
 import { useAlbumStore } from '@/stores/album-store'
 import type { AlbumItem, Photo } from '@/data/albums'
 

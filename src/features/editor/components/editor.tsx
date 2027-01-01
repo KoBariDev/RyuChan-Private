@@ -2,11 +2,25 @@ import { motion } from 'motion/react'
 import { useWriteStore } from '../stores/write-store'
 import { INIT_DELAY } from '@/consts'
 import { useRef, useState } from 'react'
-import {
-	Undo2, Redo2, Heading1, Heading2, Heading3, Heading4,
-	Bold, Italic, Strikethrough, Code, Link,
-	List, ListOrdered, Quote, SquareCode, Minus, Table, Blocks, ChevronDown
-} from 'lucide-react'
+import Undo2 from 'lucide-react/dist/esm/icons/undo-2';
+import Redo2 from 'lucide-react/dist/esm/icons/redo-2';
+import Heading1 from 'lucide-react/dist/esm/icons/heading-1';
+import Heading2 from 'lucide-react/dist/esm/icons/heading-2';
+import Heading3 from 'lucide-react/dist/esm/icons/heading-3';
+import Heading4 from 'lucide-react/dist/esm/icons/heading-4';
+import Bold from 'lucide-react/dist/esm/icons/bold';
+import Italic from 'lucide-react/dist/esm/icons/italic';
+import Strikethrough from 'lucide-react/dist/esm/icons/strikethrough';
+import Code from 'lucide-react/dist/esm/icons/code';
+import Link from 'lucide-react/dist/esm/icons/link';
+import List from 'lucide-react/dist/esm/icons/list';
+import ListOrdered from 'lucide-react/dist/esm/icons/list-ordered';
+import Quote from 'lucide-react/dist/esm/icons/quote';
+import SquareCode from 'lucide-react/dist/esm/icons/square-code';
+import Minus from 'lucide-react/dist/esm/icons/minus';
+import Table from 'lucide-react/dist/esm/icons/table';
+import Blocks from 'lucide-react/dist/esm/icons/blocks';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 
 const defaultText = 'text'
 
