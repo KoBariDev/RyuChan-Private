@@ -407,14 +407,12 @@ export function ScatterView({ items, isEditMode = false, locate, onOpenIndex, on
     }
   }
 
-  // 当前批次（轮换窗口）：同时挂载的卡片数有上限，原图再多也不全量解码
+  // 当前批次：同时挂载的卡片数有上限，原图再多也不全量解码。
+  // 按批切片（最后一批不足 pageSize 就只显示余数），换一批越过末尾回到第一批，
+  // 底部计数随批次走：15/104 → … → 104/104 → 15/104
   const pageItems = useMemo(() => {
     if (items.length <= pageSize) return items.map((item, index) => ({ item, index }))
-    const start = pageOffset % items.length
-    return Array.from({ length: pageSize }, (_, i) => {
-      const index = (start + i) % items.length
-      return { item: items[index], index }
-    })
+    return items.slice(pageOffset, pageOffset + pageSize).map((item, i) => ({ item, index: pageOffset + i }))
   }, [items, pageOffset, pageSize])
 
   useEffect(() => {
@@ -578,7 +576,7 @@ export function ScatterView({ items, isEditMode = false, locate, onOpenIndex, on
         {items.length > pageSize && (
           <button
             type="button"
-            onClick={() => setPageOffset((prev) => prev + pageSize)}
+            onClick={() => setPageOffset((prev) => (prev + pageSize >= items.length ? 0 : prev + pageSize))}
             className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium text-base-content transition-colors hover:bg-primary/15 sm:px-2.5 sm:text-xs"
           >
             <Layers className="h-3.5 w-3.5 shrink-0" />
