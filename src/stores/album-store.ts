@@ -15,7 +15,11 @@ interface AlbumStore {
   albums: AlbumItem[]
   isEditMode: boolean
   isSaving: boolean
-  adminAlbumId: string | null
+  /** 进入编辑模式时的相册快照：取消编辑按 2025-blog 逻辑整体恢复 */
+  editSnapshot: AlbumItem[] | null
+  uploadOpen: boolean
+  setUploadOpen: (open: boolean) => void
+  cancelEdit: () => void
 
   // Track uploaded files that need to be pushed to GitHub on save
   // Key: "albumId::photoIndex"
@@ -24,8 +28,6 @@ interface AlbumStore {
   toggleEditMode: () => void
   enterEditMode: () => void
   exitEditMode: () => void
-  openAdmin: (id: string) => void
-  closeAdmin: () => void
   saveAlbums: () => Promise<void>
   resetToDefaults: () => void
 
@@ -33,18 +35,33 @@ interface AlbumStore {
   addAlbum: (album: AlbumItem) => void
   updateAlbum: (id: string, album: AlbumItem) => void
   deleteAlbum: (id: string) => void
-  moveAlbum: (fromIndex: number, toIndex: number) => void
 
   // Photo CRUD
-  addPhoto: (id: string, photo: Photo, file?: File) => void
   addPhotos: (id: string, photos: Photo[], files?: File[]) => void
   updatePhoto: (id: string, photoIndex: number, photo: Photo, file?: File) => void
   deletePhoto: (id: string, photoIndex: number) => void
-  reorderPhotos: (id: string, fromIndex: number, toIndex: number) => void
 
   // Pending photo tracking
   addPendingPhoto: (key: string, entry: PendingPhotoEntry) => void
   clearPendingPhotos: () => void
+}
+
+type PendingPhotos = Record<string, PendingPhotoEntry>
+
+function remapPendingAfterDelete(pending: PendingPhotos, albumId: string, deletedIndex: number): PendingPhotos {
+  const next: PendingPhotos = {}
+  for (const [key, entry] of Object.entries(pending)) {
+    const [id, idxStr] = key.split('::')
+    const idx = Number(idxStr)
+    if (id !== albumId || Number.isNaN(idx)) {
+      next[key] = entry
+    } else if (idx === deletedIndex) {
+      URL.revokeObjectURL(entry.previewUrl)
+    } else {
+      next[`${id}::${idx > deletedIndex ? idx - 1 : idx}`] = entry
+    }
+  }
+  return next
 }
 
 export const useAlbumStore = create<AlbumStore>()(
@@ -53,23 +70,40 @@ export const useAlbumStore = create<AlbumStore>()(
       albums: defaultAlbums,
       isEditMode: false,
       isSaving: false,
-      adminAlbumId: null,
+      editSnapshot: null,
+      uploadOpen: false,
       pendingPhotos: {},
 
+      setUploadOpen: (open: boolean) => set({ uploadOpen: open }),
+
       toggleEditMode: () => {
-        const current = get().isEditMode
-        if (current) {
-          set({ isEditMode: false, adminAlbumId: null })
-        } else {
-          set({ isEditMode: true })
-        }
+        if (get().isEditMode) get().cancelEdit()
+        else get().enterEditMode()
       },
 
-      enterEditMode: () => set({ isEditMode: true }),
-      exitEditMode: () => set({ isEditMode: false, adminAlbumId: null }),
+      // 照 2025-blog：进入编辑先存快照，所有改动先落在本地状态，保存才同步仓库
+      enterEditMode: () => {
+        if (get().isEditMode) return
+        set({
+          isEditMode: true,
+          editSnapshot: JSON.parse(JSON.stringify(get().albums)) as AlbumItem[],
+        })
+      },
 
-      openAdmin: (id: string) => set({ adminAlbumId: id }),
-      closeAdmin: () => set({ adminAlbumId: null }),
+      // 取消编辑整体恢复快照（含删相册/删图），待上传文件一并丢弃
+      cancelEdit: () => {
+        const { editSnapshot, pendingPhotos } = get()
+        Object.values(pendingPhotos).forEach(({ previewUrl }) => URL.revokeObjectURL(previewUrl))
+        set({
+          ...(editSnapshot ? { albums: editSnapshot } : {}),
+          isEditMode: false,
+              uploadOpen: false,
+          editSnapshot: null,
+          pendingPhotos: {},
+        })
+      },
+
+      exitEditMode: () => set({ isEditMode: false, uploadOpen: false }),
 
       saveAlbums: async () => {
         const { albums, pendingPhotos } = get()
@@ -82,7 +116,8 @@ export const useAlbumStore = create<AlbumStore>()(
             albums: savedAlbums,
             isSaving: false,
             isEditMode: false,
-            adminAlbumId: null,
+                  uploadOpen: false,
+            editSnapshot: null,
             pendingPhotos: {},
           })
         } catch (error: any) {
@@ -98,7 +133,6 @@ export const useAlbumStore = create<AlbumStore>()(
 
       addAlbum: (album: AlbumItem) => {
         set((state) => ({ albums: [...state.albums, album] }))
-        toast.success('相册已添加')
       },
 
       updateAlbum: (id: string, album: AlbumItem) => {
@@ -108,36 +142,23 @@ export const useAlbumStore = create<AlbumStore>()(
       },
 
       deleteAlbum: (id: string) => {
-        set((state) => ({
-          albums: state.albums.filter((a) => a.id !== id)
-        }))
-        toast.success('相册已删除')
-      },
-
-      moveAlbum: (fromIndex: number, toIndex: number) => {
         set((state) => {
-          const updated = [...state.albums]
-          const [moved] = updated.splice(fromIndex, 1)
-          updated.splice(toIndex, 0, moved)
-          return { albums: updated }
+          const pendingPhotos = { ...state.pendingPhotos }
+          for (const key of Object.keys(pendingPhotos)) {
+            if (key.startsWith(`${id}::`)) {
+              URL.revokeObjectURL(pendingPhotos[key].previewUrl)
+              delete pendingPhotos[key]
+            }
+          }
+          return { albums: state.albums.filter((a) => a.id !== id), pendingPhotos }
         })
-      },
-
-      addPhoto: (id: string, photo: Photo, _file?: File) => {
-        set((state) => ({
-          albums: state.albums.map((a) => {
-            if (a.id !== id) return a
-            return { ...a, photos: [photo, ...(a.photos || [])] }
-          })
-        }))
-        toast.success('照片已添加')
       },
 
       addPhotos: (id: string, photos: Photo[], _files?: File[]) => {
         set((state) => ({
           albums: state.albums.map((a) => {
             if (a.id !== id) return a
-            return { ...a, photos: [...photos, ...(a.photos || [])] }
+            return { ...a, photos: [...(a.photos || []), ...photos] }
           })
         }))
         toast.success(`已添加 ${photos.length} 张照片`)
@@ -159,19 +180,9 @@ export const useAlbumStore = create<AlbumStore>()(
           albums: state.albums.map((a) => {
             if (a.id !== id) return a
             return { ...a, photos: (a.photos || []).filter((_, i) => i !== photoIndex) }
-          })
-        }))
-      },
-
-      reorderPhotos: (id: string, fromIndex: number, toIndex: number) => {
-        set((state) => ({
-          albums: state.albums.map((a) => {
-            if (a.id !== id) return a
-            const photos = [...(a.photos || [])]
-            const [moved] = photos.splice(fromIndex, 1)
-            photos.splice(toIndex, 0, moved)
-            return { ...a, photos }
-          })
+          }),
+          // 待上传文件按下标登记，删图后同步重排，避免保存时把文件写到别的照片上
+          pendingPhotos: remapPendingAfterDelete(state.pendingPhotos, id, photoIndex),
         }))
       },
 

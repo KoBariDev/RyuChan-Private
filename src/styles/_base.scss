@@ -249,6 +249,22 @@ code {
   }
 }
 
+/* 相册改时间后定位到移动后的照片：主题色描边闪烁几下，方便找到它 */
+@keyframes album-locate-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(var(--p) / 0);
+  }
+  25%,
+  75% {
+    box-shadow: 0 0 0 4px oklch(var(--p) / 0.85);
+  }
+}
+
+.album-locate-flash {
+  animation: album-locate-flash 0.55s ease-in-out 4;
+}
+
 .ryuchan-heading {
   @apply text-lg md:text-2xl leading-tight pt-0 font-bold text-base-content bg-clip-text bg-gradient-to-r from-primary to-secondary duration-300 hover:text-transparent;
 }

@@ -18,16 +18,17 @@ function ConfirmDialogView({ options, onClose }: { options: ConfirmOptions; onCl
   useEffect(() => {
     cancelRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose(false)
-      if (e.key === 'Enter') onClose(true)
+      // capture 阶段拦截，避免确认框盖在灯箱上时 Escape 连灯箱一起关
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(false) }
+      if (e.key === 'Enter') { e.stopPropagation(); onClose(true) }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
       onClick={() => onClose(false)}
       role="dialog"
       aria-modal="true"
