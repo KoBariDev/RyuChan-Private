@@ -59,7 +59,8 @@ export interface LocateTarget {
 
 /**
  * 顺序以时间为准：按生效日期（单图 date 优先、存量无 date 用旧相册日期兜底）排序，
- * 同日保持数组原顺序（存量照片多为同日，视觉不变）；倒序只反转时间方向。
+ * 正序同日保持数组原顺序；倒序整体反转（同日也反转）——存量相册照片多为同日，
+ * 只反转日期方向的话相册模式点倒序看不出任何变化。
  * 改单图日期即改位置，不做手动拖拽排序。
  */
 export function sortByDate(items: FlatPhoto[], reversed: boolean): FlatPhoto[] {
@@ -70,7 +71,7 @@ export function sortByDate(items: FlatPhoto[], reversed: boolean): FlatPhoto[] {
       const da = a.item.date || ''
       const db = b.item.date || ''
       if (da !== db) return (da < db ? -1 : 1) * dir
-      return a.index - b.index
+      return (a.index - b.index) * dir
     })
     .map(({ item }) => item)
 }
