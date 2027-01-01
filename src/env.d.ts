@@ -41,3 +41,10 @@ declare module "dayjs/locale/*" {
   const locale: any;
   export default locale;
 }
+
+// lucide-react 深路径导入（避开桶文件拉入上千模块，构建提速）；包内无单图标 .d.ts，在此补类型
+declare module "lucide-react/dist/esm/icons/*" {
+  import type { LucideIcon } from "lucide-react";
+  const Icon: LucideIcon;
+  export default Icon;
+}

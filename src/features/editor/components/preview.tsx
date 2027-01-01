@@ -2,7 +2,13 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { PublishForm } from '../types'
-import { Calendar, Bookmark, BookOpen, Folder, Tag, Info, X } from 'lucide-react'
+import Calendar from 'lucide-react/dist/esm/icons/calendar';
+import Bookmark from 'lucide-react/dist/esm/icons/bookmark';
+import BookOpen from 'lucide-react/dist/esm/icons/book-open';
+import Folder from 'lucide-react/dist/esm/icons/folder';
+import Tag from 'lucide-react/dist/esm/icons/tag';
+import Info from 'lucide-react/dist/esm/icons/info';
+import X from 'lucide-react/dist/esm/icons/x';
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'

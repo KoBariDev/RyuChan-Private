@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown } from 'lucide-react'
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 
 export interface SelectOption {
     value: string
