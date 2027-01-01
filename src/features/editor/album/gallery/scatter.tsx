@@ -97,10 +97,15 @@ const clampCenter = (v: number, lo: number, hi: number) => (hi < lo ? (lo + hi) 
  * width/height 是散落舞台容器尺寸（不是视口）：卡片中心的可达范围按
  * 旋转包围盒钳制，整张卡严格留在容器内，不会跑到工具栏/Banner 区。
  *
- * 铺开原则（移动端 7 张全挤中央的教训）：格子中心贴边分布——最外圈中心
- * 直接落在可达范围边界上，而不是旧版「格子中心」再内缩半格；行列数按
- * 卡片尺寸打分选（相邻中心距 / 卡宽高 的最小值最大），空格用最远点采样
- * 挑格，张数少时也优先占四角/边缘，空白不留在四周。
+ * 两种形态按张数分：
+ * - 多张（>10，如每批 15/20）：铺满舞台。格子中心贴边分布——最外圈中心
+ *   直接落在可达范围边界上，而不是旧版「格子中心」再内缩半格；行列数按
+ *   卡片尺寸打分选（相邻中心距 / 卡宽高 的最小值最大），空格用最远点采样
+ *   挑格，优先占四角/边缘，空白不留在四周。
+ * - 少张（≤10）：靠中间交错堆叠。间距压到小于卡片尺寸（横向约卡宽 72%、
+ *   纵向约卡高 90%，舞台装不下时再收），行间左右错位，整簇以舞台中心
+ *   （控制条上方可用区中心）为心；空格优先空在四角（离中心最远的格先弃），
+ *   选中格的质心再对齐舞台中心，不优先补齐四角、不贴边。
  */
 const computeSpreadLayouts = (items: FlatPhoto[], width: number, height: number, seedOffset: number, isEditMode = false): CardLayout[] => {
   const count = items.length
@@ -133,36 +138,64 @@ const computeSpreadLayouts = (items: FlatPhoto[], width: number, height: number,
       rows = r
     }
   }
-  const spacingX = cols > 1 ? usableW / (cols - 1) : 0
-  const spacingY = rows > 1 ? usableH / (rows - 1) : 0
+  const isCluster = count <= 10
+  // 少张簇间距小于卡片尺寸形成交错重叠；舞台可用区装不下时按可用区收
+  const spacingX = cols > 1 ? Math.min(usableW / (cols - 1), isCluster ? cardW * 0.72 : Infinity) : 0
+  const spacingY = rows > 1 ? Math.min(usableH / (rows - 1), isCluster ? cardH * 0.9 : Infinity) : 0
 
-  // 全部格点（中心贴边：首末列/行中心就在可达边界上）
-  const points = Array.from({ length: cols * rows }, (_, i) => ({
-    x: cols > 1 ? padX + (i % cols) * spacingX : width / 2,
-    y: rows > 1 ? topPad + Math.floor(i / cols) * spacingY : topPad + usableH / 2,
-  }))
-
-  // 最远点采样选格：空格优先空在中间，四角/边缘先被占
   const rng = seededRandom(1337 + seedOffset * 9973 + count * 31)
-  const chosen: number[] = [Math.floor(rng() * points.length)]
-  while (chosen.length < Math.min(count, points.length)) {
-    let bestIdx = -1
-    let bestDist = -Infinity
-    for (let i = 0; i < points.length; i++) {
-      if (chosen.includes(i)) continue
-      let minDist = Infinity
-      for (const j of chosen) {
-        const dx = (points[i].x - points[j].x) / cardW
-        const dy = (points[i].y - points[j].y) / cardH
-        minDist = Math.min(minDist, Math.hypot(dx, dy))
+  let points: { x: number; y: number }[]
+  let chosen: number[]
+  if (isCluster) {
+    // 以可用区中心为心排簇，行间左右错位（砖缝式交错），不贴边
+    const centerX = width / 2
+    const centerY = topPad + usableH / 2
+    points = Array.from({ length: cols * rows }, (_, i) => {
+      const col = i % cols
+      const row = Math.floor(i / cols)
+      const stagger = rows > 1 ? (row % 2 === 0 ? -1 : 1) * spacingX * 0.16 : 0
+      return {
+        x: centerX + (col - (cols - 1) / 2) * spacingX + stagger,
+        y: centerY + (row - (rows - 1) / 2) * spacingY,
       }
-      const dist = minDist + rng() * 0.06
-      if (dist > bestDist) {
-        bestDist = dist
-        bestIdx = i
+    })
+    // 离中心最近的格先占：空格优先空在四角，簇保持收拢
+    chosen = points
+      .map((p, i) => ({ i, d: Math.hypot((p.x - centerX) / cardW, (p.y - centerY) / cardH) + rng() * 0.08 }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, Math.min(count, points.length))
+      .map((e) => e.i)
+    // 弃掉角格后质心会偏，整体平移回舞台中心
+    const centroidX = chosen.reduce((s, i) => s + points[i].x, 0) / chosen.length
+    const centroidY = chosen.reduce((s, i) => s + points[i].y, 0) / chosen.length
+    points = points.map((p) => ({ x: p.x + centerX - centroidX, y: p.y + centerY - centroidY }))
+  } else {
+    // 全部格点（中心贴边：首末列/行中心就在可达边界上）
+    points = Array.from({ length: cols * rows }, (_, i) => ({
+      x: cols > 1 ? padX + (i % cols) * spacingX : width / 2,
+      y: rows > 1 ? topPad + Math.floor(i / cols) * spacingY : topPad + usableH / 2,
+    }))
+    // 最远点采样选格：空格优先空在中间，四角/边缘先被占
+    chosen = [Math.floor(rng() * points.length)]
+    while (chosen.length < Math.min(count, points.length)) {
+      let bestIdx = -1
+      let bestDist = -Infinity
+      for (let i = 0; i < points.length; i++) {
+        if (chosen.includes(i)) continue
+        let minDist = Infinity
+        for (const j of chosen) {
+          const dx = (points[i].x - points[j].x) / cardW
+          const dy = (points[i].y - points[j].y) / cardH
+          minDist = Math.min(minDist, Math.hypot(dx, dy))
+        }
+        const dist = minDist + rng() * 0.06
+        if (dist > bestDist) {
+          bestDist = dist
+          bestIdx = i
+        }
       }
+      chosen.push(bestIdx)
     }
-    chosen.push(bestIdx)
   }
   // 选格顺序本身就是从散到密，打乱后分配给照片，避免顺序感
   for (let i = chosen.length - 1; i > 0; i--) {
@@ -174,10 +207,11 @@ const computeSpreadLayouts = (items: FlatPhoto[], width: number, height: number,
     const point = points[chosen[idx % chosen.length]]
 
     const itemRng = seededRandom(hashString(item.url) + seedOffset * 4999 + idx * 17)
-    // 抖动随间距放大：间距远大于卡片时（桌面少张数两行贴边）靠抖动错落
-    // 填中间，不留整片空白；间距小时抖动自动收小，不把贴边的卡抖回中央
-    const jitterX = (itemRng() - 0.5) * Math.min(spacingX || usableW, cardW * 1.5) * 0.5
-    const jitterY = (itemRng() - 0.5) * Math.min(spacingY || usableH, cardH * 1.5) * 0.5
+    // 抖动随间距放大：多张铺满时间距大，靠抖动错落不留整片空白；
+    // 少张簇间距本就小于卡片，抖动再收一档，堆叠感不被抖散
+    const jitterScale = isCluster ? 0.35 : 0.5
+    const jitterX = (itemRng() - 0.5) * Math.min(spacingX || usableW, cardW * 1.5) * jitterScale
+    const jitterY = (itemRng() - 0.5) * Math.min(spacingY || usableH, cardH * 1.5) * jitterScale
     const rotation = (itemRng() - 0.5) * 20
 
     const own = rotatedHalf(isCompact, rotation, isEditMode)
