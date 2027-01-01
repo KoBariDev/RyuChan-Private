@@ -1,0 +1,159 @@
+---
+/**
+ * RSS 浏览器美化页（静态生成，路由 /rss/）。
+ * 浏览器直开 /rss.xml 时由各平台入口按 Accept 内容协商转到本页
+ * （worker/index.js、middleware.js、functions/_middleware.js、Netlify Edge Function）；
+ * 阅读器 Accept 非 text/html，仍拿到原始 XML，订阅不受影响。
+ */
+import { getCollection } from "astro:content";
+import { SITE_DESCRIPTION, SITE_LANGUAGE, SITE_THEME, SITE_TITLE } from "@config";
+import { THEMES } from "@/lib/themes";
+import "daisyui/dist/themes.css";
+
+const allPosts = await getCollection("blog");
+const posts = (import.meta.env.PROD ? allPosts.filter((p) => !p.data.draft) : allPosts).sort(
+  (a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
+);
+const feedUrl = new URL("/rss.xml", Astro.site).toString();
+const defaultTheme = SITE_THEME.default === "dark" ? SITE_THEME.dark : SITE_THEME.light;
+const fmtDate = (d: Date) =>
+  new Date(d).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Shanghai" });
+const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toString() : undefined);
+---
+
+<!doctype html>
+<html lang={SITE_LANGUAGE} data-theme={defaultTheme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE_TITLE} · RSS 订阅</title>
+    <meta name="description" content={SITE_DESCRIPTION} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={feedUrl} />
+    <script is:inline define:vars={{ light: SITE_THEME.light, dark: SITE_THEME.dark, mode: SITE_THEME.default }}>
+      // 与主站共用 localStorage 'theme'，在主站选的主题这里直接生效
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved || (mode === "dark" ? dark : mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches ? dark : light);
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    </script>
+  </head>
+  <body data-pagefind-ignore>
+    <div class="rss-wrap">
+      <header class="rss-hero">
+        <span class="rss-badge">RSS FEED</span>
+        <h1>{SITE_TITLE}</h1>
+        <p class="rss-desc">{SITE_DESCRIPTION}</p>
+        <div class="rss-feed-url">
+          <code id="feed-url">{feedUrl}</code>
+          <button type="button" class="rss-btn" id="copy-feed">复制订阅地址</button>
+        </div>
+        <p class="rss-hint">
+          这是 RSS 订阅源，把上面的地址粘贴到你的阅读器（Feedly、Inoreader、Reeder、NetNewsWire 等）即可订阅更新。下面是最新文章预览。
+        </p>
+        <nav class="rss-themes" aria-label="主题切换">
+          {THEMES.map((t) => <button type="button" class="rss-theme-btn" data-set-theme={t.name}>{t.name}</button>)}
+        </nav>
+      </header>
+      <main class="rss-list">
+        {
+          posts.map((post) => (
+            <article class="rss-card">
+              {coverUrl(post.data.image) && <img class="rss-cover" loading="lazy" alt="" src={coverUrl(post.data.image)} />}
+              <div class="rss-card-body">
+                <h2>
+                  <a href={`/blog/${post.slug}/`}>{post.data.title}</a>
+                </h2>
+                <div class="rss-meta">
+                  <time datetime={new Date(post.data.pubDate).toISOString()}>{fmtDate(post.data.pubDate)}</time>
+                  {(post.data.tags ?? []).map((tag: string) => (
+                    <span class="rss-chip">{tag}</span>
+                  ))}
+                </div>
+                {post.data.description && <p class="rss-summary">{post.data.description}</p>}
+              </div>
+            </article>
+          ))
+        }
+      </main>
+      <footer class="rss-footer"><a href="/">← 回到博客首页</a></footer>
+    </div>
+    <script is:inline>
+      (function () {
+        function mark() {
+          var cur = document.documentElement.getAttribute("data-theme");
+          document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-set-theme") === cur);
+          });
+        }
+        mark();
+        var activeBtn = document.querySelector(".rss-theme-btn.active");
+        if (activeBtn) activeBtn.scrollIntoView({ block: "nearest", inline: "center" });
+        document.addEventListener("click", function (ev) {
+          var t = ev.target.closest("[data-set-theme]");
+          if (t) {
+            var id = t.getAttribute("data-set-theme");
+            document.documentElement.setAttribute("data-theme", id);
+            try { localStorage.setItem("theme", id); } catch (e) {}
+            mark();
+            return;
+          }
+          if (ev.target.id === "copy-feed") {
+            var url = document.getElementById("feed-url").textContent.trim();
+            function done() {
+              ev.target.textContent = "已复制";
+              setTimeout(function () { ev.target.textContent = "复制订阅地址"; }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(done, done);
+            } else {
+              var ta = document.createElement("textarea");
+              ta.value = url;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); } catch (e) {}
+              ta.remove();
+              done();
+            }
+          }
+        });
+      })();
+    </script>
+    <style is:global>
+      /* daisyUI 5 三个自定义主题（与 tailwind.config.mjs 一致），其余 32 个来自 daisyui/dist/themes.css */
+      [data-theme="caramellatte"]{color-scheme:light;--p:0% 0 0;--pc:100% 0 0;--s:22.45% .075 37.85;--sc:90% .076 70.697;--a:46.44% .111 37.85;--ac:90% .076 70.697;--n:55% .195 38.402;--nc:98% .016 73.684;--b1:98% .016 73.684;--b2:95% .038 75.164;--b3:90% .076 70.697;--bc:40% .123 38.172}
+      [data-theme="abyss"]{color-scheme:dark;--p:92% .2653 125;--pc:50% .2653 125;--s:83.27% .0764 298.3;--sc:43.27% .0764 298.3;--a:43% 0 0;--ac:98% 0 0;--n:30% .08 209;--nc:90% .076 70.697;--b1:20% .08 209;--b2:15% .08 209;--b3:10% .08 209;--bc:90% .076 70.697}
+      [data-theme="silk"]{color-scheme:light;--p:23.27% .0249 284.3;--pc:94.22% .2505 117.44;--s:23.27% .0249 284.3;--sc:73.92% .2135 50.94;--a:23.27% .0249 284.3;--ac:88.92% .2061 189.9;--n:20% 0 0;--nc:80% .0081 61.42;--b1:97% .0035 67.78;--b2:95% .0081 61.42;--b3:90% .0081 61.42;--bc:40% .0081 61.42}
+      *{box-sizing:border-box}
+      body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:oklch(var(--b2));color:oklch(var(--bc));min-height:100vh}
+      a{color:inherit;text-decoration:none}
+      .rss-wrap{max-width:860px;margin:0 auto;padding:48px 20px 64px}
+      .rss-hero{background:oklch(var(--b1));border:1px solid oklch(var(--b3));border-radius:1.5rem;padding:36px 36px 28px}
+      .rss-badge{display:inline-flex;font-size:12px;font-weight:600;letter-spacing:.08em;color:oklch(var(--p));border:1px solid oklch(var(--b3));border-radius:9999px;padding:4px 12px}
+      h1{margin:16px 0 8px;font-size:32px;line-height:1.25}
+      .rss-desc{margin:0;color:oklch(var(--bc)/.7);line-height:1.7}
+      .rss-feed-url{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+      .rss-feed-url code{flex:1;min-width:220px;background:oklch(var(--b2));border:1px solid oklch(var(--b3));border-radius:.75rem;padding:10px 14px;font-size:13px;overflow-x:auto;white-space:nowrap;color:oklch(var(--bc)/.7)}
+      .rss-btn{border:0;background:oklch(var(--p));color:oklch(var(--pc));border-radius:9999px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}
+      .rss-btn:hover{filter:brightness(1.08)}
+      .rss-hint{margin:14px 0 0;font-size:13px;color:oklch(var(--bc)/.6);line-height:1.7}
+      .rss-themes{display:flex;gap:8px;margin-top:20px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+      .rss-themes::-webkit-scrollbar{display:none}
+      .rss-theme-btn{flex-shrink:0;border:1px solid oklch(var(--b3));background:transparent;color:oklch(var(--bc)/.7);border-radius:9999px;padding:5px 14px;font-size:13px;cursor:pointer}
+      .rss-theme-btn.active{background:oklch(var(--p));color:oklch(var(--pc));border-color:transparent}
+      .rss-list{display:grid;gap:16px;margin-top:24px}
+      .rss-card{display:flex;gap:18px;background:oklch(var(--b1));border:1px solid oklch(var(--b3));border-radius:1.5rem;padding:20px 22px;transition:transform .18s ease,border-color .18s ease}
+      .rss-card:hover{transform:translateY(-2px);border-color:oklch(var(--p))}
+      .rss-cover{width:128px;height:88px;object-fit:cover;border-radius:.75rem;flex-shrink:0}
+      .rss-card-body{min-width:0}
+      .rss-card h2{margin:0 0 6px;font-size:19px;line-height:1.4}
+      .rss-card h2 a:hover{color:oklch(var(--p))}
+      .rss-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:oklch(var(--bc)/.6)}
+      .rss-chip{border:1px solid oklch(var(--b3));border-radius:9999px;padding:2px 10px}
+      .rss-summary{margin:10px 0 0;color:oklch(var(--bc)/.7);line-height:1.75;font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+      .rss-footer{margin-top:36px;text-align:center;font-size:13px;color:oklch(var(--bc)/.6)}
+      .rss-footer a{color:oklch(var(--p))}
+      @media(max-width:640px){.rss-wrap{padding:24px 14px 48px}.rss-hero{padding:26px 22px 22px}h1{font-size:26px}.rss-card{flex-direction:column}.rss-cover{width:100%;height:160px}}
+    </style>
+  </body>
+</html>

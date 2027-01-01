@@ -44,7 +44,7 @@ export async function GET(context: any) {
     title: SITE_TITLE,
     description: `${SITE_DESCRIPTION} feedId:172229198194932736+userId:166528077360436224`,
     site: context.site,
-    stylesheet: '/rss-style.xsl',
+    // 浏览器打开的美化页走内容协商（/rss/，见 src/pages/rss.astro），XML 本身不带样式指令
     items,
     customData: `
       <language>${SITE_LANGUAGE}</language>

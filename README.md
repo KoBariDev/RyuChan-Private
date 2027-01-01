@@ -1,362 +1,217 @@
-<pre align="center">  
-一个革新性的静态博客模板！🚀 基于 Astro 5.0+ & Tailwind CSS 开发  
-<br>✨ 支持在线发布文章 · 可视化配置管理 · 无需本地开发环境  
-</pre>  
+<div align="center">
 
+<img alt="RyuChan Logo" src="public/logo.png" width="240px">
 
-<div align="center">  
-<img alt="Ryuchan Logo" src="public/logo.png" width="280px">  
-</div>  
+# RyuChan
 
+🌸 轻盈、优雅、纯净 —— 基于 Astro 5 的静态博客模板
+<br>支持浏览器在线写作与可视化配置，无需本地开发环境即可维护整站
 
-[![license](https://badgen.net/github/license/kobaridev/RyuChan)](https://github.com/kobaridev/RyuChan/blob/main/LICENSE)&nbsp;&nbsp;&nbsp;[![release](https://badgen.net/github/release/kobaridev/RyuChan)](https://github.com/kobaridev/RyuChan/releases)  
+[![license](https://badgen.net/github/license/kobaridev/RyuChan)](https://github.com/kobaridev/RyuChan/blob/main/LICENSE)
+[![release](https://badgen.net/github/release/kobaridev/RyuChan)](https://github.com/kobaridev/RyuChan/releases)
 
-[**🖥️ Ryuchan Demo**](https://demo.131714.xyz)  
+**[🖥️ 在线演示 demo.131714.xyz](https://demo.131714.xyz)** · **[作者站点 hub.131714.xyz](https://hub.131714.xyz)**
 
-## 📷 预览  
+</div>
 
-|  |  |
+## ✨ 特性一览
+
+- **🖊️ 浏览器在线编辑**：写作、站点配置、友链、项目、导航、相册、关于页都能在网页里改，导入 GitHub App 私钥（.pem）后直接提交到仓库，推送即部署
+- **🧭 多布局导航**：左侧栏 / 右侧栏 / 顶部胶囊 / 底部 Dock 四种位置，访客可在「外观」面板即时切换，选择存浏览器本地
+- **📰 四种文章布局**：杂志网格 / 杂志列表 / 网格 / 列表，分类、标签、归档页与首页统一
+- **🎨 35 个主题**：基于 daisyUI 的完整主题色板（四色点预览、滑动选择），明暗模式与代码高亮主题（Shiki）跟随切换
+- **🖼️ 相册**：时间轴 / 瀑布流 / 摄影墙 / 散落四种视图，年份筛选、正倒序、灯箱、在线上传与编辑；浏览器端生成缩略图，大图相册也不卡不崩
+- **🎵 音乐**：Meting API 歌单（网易云 / QQ 音乐）+ 自定义歌单，全局迷你播放器 + 全屏逐字歌词，切页不断播
+- **🔍 全文搜索**：Pagefind 静态索引，零后端
+- **📡 RSS / Sitemap / SEO**：全文 RSS（浏览器打开是美化订阅页，阅读器仍拿原始 XML，内容协商不影响订阅）、站点地图、Open Graph 元信息
+- **💬 评论三选一**：Twikoo / Waline / Giscus，配置里切换
+- **🌤️ 天气卡片**：按 IP 识别访客城市，Open-Meteo 数据免 key
+- **📺 追番**：TMDB 列表 + Bilibili 追番同步
+- **🧮 文章增强**：MDX 组件（提示框 / 折叠 / Diff 对比 / 链接卡等 17 个）、KaTeX 数学公式、阅读进度、目录滚动高亮、分享与赞赏
+- **⚡ 静态生成**：Astro 5 + React 19 岛屿架构，视图过渡（ClientRouter）切页不刷新，Banner 与播放器跨页保持
+
+## 📷 布局展示
+
+导航位置、文章布局、相册视图与外观面板均可由访客自由组合：
+
+| 首页 · 左侧栏 + Banner | 相册 · 时间轴 |
 | :---: | :---: |
-| ![demo12](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo12.webp) | ![demo03](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo03.webp) |
-| ![demo04](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo04.webp) | ![demo05](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo05.webp) |
+| ![layout01](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout01.webp) | ![layout02](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout02.webp) |
+| **相册 · 瀑布流** | **相册 · 摄影墙** |
+| ![layout03](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout03.webp) | ![layout04](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout04.webp) |
+| **站点配置页** | **外观 / 布局面板** |
+| ![layout05](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout05.webp) | ![layout06](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout06.webp) |
+| **相册 · 散落** | **底部 Dock + 杂志列表** |
+| ![layout07](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout07.webp) | ![layout08](https://img.131714.xyz/file/blog/RyuChanThemeDemo/layout08.webp) |
+
+### 页面展示
+
+| 音乐 | 全屏逐字歌词 |
+| :---: | :---: |
 | ![demo01](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo01.webp) | ![demo06](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo06.webp) |
-| ![demo08](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo08.webp) | ![demo09](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo09.webp) |
-| ![demo10](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo10.webp) | ![demo07](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo07.webp) |
+| **追番** | **关于页** |
+| ![demo07](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo07.webp) | ![demo09](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo09.webp) |
+| **关于页 · 全屏 Banner** | |
+| ![demo10](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo10.webp) | |
 
-## ✨ 核心亮点  
+## 🚀 快速开始
 
-### 🚀 革命性的在线管理体验  
+环境要求：Node.js 20+ 与 [pnpm](https://pnpm.io/)（仓库锁定 pnpm 11）。
 
-- ✅ **📝 在线发布文章** - 浏览器中直接编写、预览、发布文章，支持Markdown编辑、图片上传、实时预览  
-- ✅ **⚙️ 可视化配置管理** - Web界面管理网站配置，无需编辑YAML文件，支持实时预览和一键保存  
-- ✅ **🔐 GitHub集成** - 基于GitHub App的安全认证，所有变更直接提交到仓库，保持版本控制
+```sh
+git clone https://github.com/kobaridev/RyuChan.git
+cd RyuChan
+pnpm install
+pnpm dev        # 本地开发
+pnpm build      # 生产构建（产物在 dist/，含 Pagefind 索引）
+```
 
+> 首次本地运行若想用站内搜索，先执行一次 `pnpm search:index` 生成索引。
+
+Fork 后把 `ryuchan.config.yaml` 里的站点信息、GitHub 仓库（`github.owner` / `github.repo`）换成自己的，再按下面「部署」连接平台即可。
+
+## ⚙️ 配置
+
+全部站点设置集中在根目录 [`ryuchan.config.yaml`](ryuchan.config.yaml)，也可以打开站点的 `/config` 页面可视化编辑（9 个分类：基本资料 / 社交链接 / 外观主题 / 布局与导航 / 页面标题 / 音乐歌单 / 评论系统 / 统计与天气 / 仓库与追番），保存后自动提交回仓库。
+
+常用配置示例：
+
+```yaml
+site:
+  title: RyuChan
+  description: 🌸 轻盈、优雅、纯净 —— 用文字与图片记录生活与创意
+  theme:
+    light: cmyk        # 浅色主题（daisyUI 35 主题任选）
+    dark: night        # 深色主题
+    code: snazzy-light # 代码块浅色主题（Shiki）
+    codeDark: aurora-x # 代码块深色主题
+    default: system    # 首次访问：light / dark / system
+  banner:
+    defaultMode: normal # normal / fullscreen / background / hidden
+    enableRandom: true  # 随机图轮播
+    randomUrl: https://t.alcy.cc/ycy
+  layout:
+    navbar: rail          # rail 侧边栏 / top 顶部胶囊 / dock 底部 Dock
+    railSide: left        # 侧边栏位置：left / right
+    posts: magazine-list  # magazine 杂志网格 / magazine-list 杂志列表 / grid 网格 / list 列表
+comments:
+  enable: true
+  type: twikoo          # twikoo / waline / giscus
+music:
+  api: https://music.kobari.de5.net/api  # Meting API 地址，可自部署替换
+  playlists:
+    - id: '17933567326'
+      name: 我的喜欢
+      server: netease   # netease 网易云 / tencent QQ 音乐
+```
+
+布局与主题的配置只是**首次访问的默认值**：访客在导航的「外观」面板里切换后，以其浏览器本地的选择为准。
+
+## 🖊️ 写作与在线编辑
+
+RyuChan 的核心玩法是「部署一次，之后全在浏览器里维护」。在线编辑基于 GitHub App：
+
+1. 在 GitHub 创建一个 GitHub App，赋予目标仓库 Contents 读写权限，下载其私钥 `.pem` 文件；
+2. 把 App ID 填进 `ryuchan.config.yaml` 的 `github.appId`（`github.owner` / `github.repo` 填自己的仓库）；
+3. 打开站点的 `/write`（写作）、`/config`（配置）等编辑页面，导入 `.pem` 私钥即可发布——内容直接提交到仓库，平台自动重新部署。
+
+私钥只在浏览器本地用于签发短期令牌，不会上传到任何服务器；请勿把 `.pem` 提交进仓库或发给他人。
 
 ![在线写作](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo02.webp)
-![在线配置](https://img.131714.xyz/file/blog/RyuChanThemeDemo/demo11.webp)
 
-### 🎨 优雅的设计与功能  
+可在线编辑的内容：
 
-- ✅ **白天** / **黑夜** 模式可用  
-- ✅ 极速的访问速度与优秀的 SEO  
-- ✅ 视图过渡动画（使用 ClientRouter）  
-- ✅ 支持文章全文搜索（Pagefind）  
-- ✅ 移动端优先的响应式设计（优化卡片布局、网格导航）  
-- ✅ 高度可配置的 Banner（支持随机图、打字机效果、高度自定义）  
-- ✅ 使用 [Tailwind CSS](https://tailwindcss.com/) 与 [daisyUI](https://daisyui.com/) 构建自适应页面  
-- ✅ RSS 订阅支持  
-- ✅ 追番管理（集成 TMDB API，支持动漫追踪和评分）  
-- ✅ 网站导航（分类资源导航，支持搜索和筛选）  
-- ✅ 静态页面（About、Friends、Projects 页面）  
-- ✅ 文章增强功能（阅读统计、赞赏、分享）
-- ✅ 音乐播放器（Meting 歌单 + 自定义歌单，全局播放、全屏歌词，歌词签名失效自动兜底）
-- ✅ 天气组件（侧边栏自动识别访客城市，Open-Meteo 免 key）
-- ✅ MDX 组件（提示框/折叠/Diff 图片对比/链接卡等 17 个，编辑器一键插入、发布自动补 import）
-- ✅ 思源黑体中文排版、首页文章卡滚动入场动画、页面切换交叉淡化
-- ✅ 相册与照片墙（在线管理，拍立得风格展示）
-- ✅ 评论系统三选一（Twikoo / Waline / Giscus），Umami 统计  
+| 页面 | 用途 |
+| --- | --- |
+| `/write` | 写新文章；`/write?slug=文章slug` 编辑 / 删除已发布文章 |
+| `/config` | 站点全部配置（可视化表单 + 代码模式） |
+| `/album` 编辑模式 | 相册新建 / 改名 / 删除、上传照片、逐张描述与日期 |
+| `/friend`、`/project`、`/navigation` 编辑模式 | 友链、项目、导航站点的增删改与长按拖拽排序 |
+| `/about` 编辑入口 | 关于页内容 |
 
----
+文章也可以直接写文件：放在 `src/content/blog/`，Markdown / MDX 均可，frontmatter 字段：
 
-## 📝 在线发布文章  
+| 字段 | 含义 | 必填 |
+| :---: | --- | :---: |
+| `title` | 文章标题 | 是 |
+| `description` | 文章简介 | 是 |
+| `pubDate` | 发布日期 | 是 |
+| `image` | 封面图（建议 16:9） | 否 |
+| `categories` | 分类 | 否 |
+| `tags` | 标签 | 否 |
+| `badge` | 文章徽标，设为 `Pin` 可置顶 | 否 |
+| `draft` | 草稿（`true` 时不在列表与 RSS 出现） | 否 |
 
-RyuChan 提供了强大的在线文章发布功能，让你无需本地开发环境即可直接在浏览器中编写、预览和发布文章。  
+## 🖼️ 相册
 
-### 🚀 核心功能  
+- 数据在 `src/data/albums.json`，日常维护走 `/album` 的编辑模式（上传、逐张描述、改日期、删除二次确认），保存即提交仓库；
+- 四种视图：**时间轴**（按月分组）、**瀑布流**、**摄影墙**、**散落**（宝丽来式拖拽摆拍，少图靠中间堆叠、多图铺满，分批「换一批」浏览）；
+- 照片按日期排序（单图日期优先），年份筛选跨相册展示，灯箱支持键盘 / 触摸翻页与查看原图；
+- 原图再大也不怕：浏览器端自动生成缩略图并缓存（Cache Storage），网格与灯箱只解码小图。
 
-- **📝 编辑器**: 固定格式工具栏（标题/粗斜删/代码/链接/列表/引用/表格）+ 内容独立滚动，快捷键 Ctrl+B/I/K，右侧封面/文章设置/图片折叠面板
-- **🧩 MDX 组件菜单**: 工具栏一键插入 17 个 MDX 组件，选 .mdx 格式发布时自动注入 import，不用手写  
-- **🖼️ 图片管理**: 支持本地上传和URL链接，拖拽操作，自动生成Markdown引用  
-- **🎨 封面设置**: 拖拽或上传图片作为文章封面  
-- **👀 实时预览**: 边写边预览，所见即所得的渲染效果  
-- **📊 元信息管理**: 标签、分类、发布时间、草稿状态等  
-- **📥 Markdown导入**: 支持导入本地.md文件继续编辑  
+## 🎵 音乐
 
-### 🔐 认证与安全  
-
-使用GitHub App私钥（.pem文件）进行身份验证，确保只有授权用户可以发布内容。  
-
-### 📱 使用流程  
-
-1. **访问写作页面**: 浏览器打开 `/write`  
-2. **导入私钥**: 点击"导入密钥"按钮，选择GitHub App的.pem私钥文件  
-3. **编写文章**:   
-   - 输入标题和内容  
-   - 设置封面图片  
-   - 添加标签和分类  
-   - 使用快捷键提升编辑效率  
-4. **预览确认**: 点击"预览"查看最终效果  
-5. **发布文章**: 点击"发布"按钮，文章将自动提交到GitHub仓库  
-
-### ✏️ 编辑模式  
-
-通过 `/write?slug=文章slug` 可以编辑已发布的文章，编辑模式下提供：  
-
-- 更新按钮替代发布按钮  
-- 删除文章功能  
-- 取消编辑选项  
-
----
-
-## ⚙️ 在线配置网站  
-
-RyuChan 提供了革命性的可视化配置编辑器，让你通过Web界面轻松管理网站的所有设置，无需手动编辑YAML文件。  
-
-### 🎯 核心功能  
-
-- **🎨 可视化界面**: 直观的表单控件替代复杂的YAML语法   
-- **📸 图片上传**: 直接上传网站图标、头像等图片资源   
-- **🔗 社交链接管理**: 可视化添加、删除、排序社交媒体链接   
-- **⚡ 实时预览**: 配置更改即时生效，支持可视化/代码模式切换   
-- **🔒 安全保存**: 基于GitHub API的安全认证，配置变更直接提交到仓库   
-
-### 📋 支持的配置项  
-
-- **网站基本信息**: 标题、描述、图标、头像等  
-- **主题设置**: 浅色/深色主题、代码高亮样式  
-- **Banner配置**: 随机图API、高度设置、打字机效果  
-- **功能集成**: TMDB追番、Bilibili追番、评论系统、统计工具  
-- **菜单导航**: 动态添加、删除、排序菜单项  
-- **社交媒体**: 侧边栏和页脚社交链接管理  
-
-### 🚀 快速开始  
-
-1. **访问配置页面**: 浏览器打开 `/config`   
-2. **身份验证**: 导入GitHub App的.pem私钥文件  
-3. **可视化编辑**:   
-   - 在表单中修改各项设置  
-   - 上传图片资源  
-   - 配置功能集成  
-4. **实时预览**: 切换预览模式查看效果  
-5. **一键保存**: 点击保存按钮，配置自动提交到GitHub  
-
-### 💡 特色优势  
-
-- **零学习成本**: 无需学习YAML语法，通过直观的界面完成所有配置  
-- **即时反馈**: 配置更改可以立即预览效果  
-- **版本控制**: 所有配置变更都有Git版本记录  
-- **安全可靠**: 基于GitHub App的安全认证机制  
-
----
-
-## ✒️ 文章信息  
-
-|    名称     |   含义   | 是否必要 |
-| :---------: | :------: | :------: |
-|    title    | 文章标题 |    是    |
-| description | 文章简介 |    是    |
-|   pubDate   | 文章日期 |    是    |
-|    image    | 文章封面 |    否    |
-| categories  | 文章分类 |    否    |
-|    tags     | 文章标签 |    否    |
-|    badge    | 文章徽标 |    否    |
-|    draft    | 草稿状态 |    否    |
-
-> [!TIP]  
->
-> - 你可以通过把 `badge` 属性设置为 `Pin` 来置顶你的文章  
-> - 设置 `draft: true` 可将文章标记为草稿，草稿文章不会在列表显示  
-
-## ⬇️ 使用方法  
-
-1. 安装 pnpm 包管理器（如果你没有安装过的话）  
-
-```sh  
-npm i -g pnpm
-```
-
-1. 克隆项目
-
-```
-git clone https://github.com/kobaridev/RyuChan.git Ryuchan
-```
-
-1. 进入项目文件夹
-
-```
-cd Ryuchan
-```
-
-1. 安装依赖
-
-```
-pnpm i
-```
-
-1. 调试、运行项目
-
-**首次运行或更新内容后**，请先执行 `search:index` 来生成搜索索引：
-
-```
-# 生成搜索索引以供开发时使用
-pnpm run search:index  
-  
-pnpm run dev
-```
-
+- 歌单在 `ryuchan.config.yaml` 的 `music.playlists` 配置（网易云 / QQ 音乐，经 [Meting API](https://github.com/injahow/meting-api)），也支持 `src/data/music-custom/*.yaml` 自定义歌单；
+- 构建时自动抓取歌单快照到 `src/data/music.json`（`prebuild` 钩子，抓取失败保留旧快照、不阻断构建）；
+- 全局迷你播放器跨页不断播，`/music` 页有全屏逐字歌词（网易云 YRC / QQ QRC，无逐字时回退整行 LRC）；
+- 公共 Meting 实例没有会员 Cookie，VIP 歌曲可能无法播放；需要的话可自部署 Meting-API 并配置自己的 Cookie。
 
 ## 🚀 部署
 
-单仓部署，内容、配置和代码都在本仓库，推送即自动构建。任选一种：
+单仓部署：内容、配置、代码都在本仓库，push 到 `main` 即自动构建。任选其一，在平台控制台连接仓库，构建命令 `pnpm build`、输出目录 `dist`：
 
-在平台控制台连接本仓库即可，push 到 `main` 自动构建部署，构建命令 `pnpm build`，输出目录 `dist`：
-
-- **Cloudflare Workers**：Workers & Pages → 创建 Worker → 连接 Git 仓库（仓库自带 `wrangler.toml`，静态资源托管 `dist`）。
+- **Vercel**：Add New Project → 导入仓库，框架预设选 Astro；
+- **Cloudflare Workers**：Workers & Pages → 创建 Worker → 连接 Git 仓库（仓库自带 `wrangler.toml`，静态资源托管 `dist`）；
 - **Cloudflare Pages**：Workers & Pages → 创建 Pages 项目 → 连接 Git 仓库。
-- **Vercel**：Add New Project → 导入本仓库，框架预设选 Astro。
+
+部署只用平台 Git 集成即可，不要再叠加 Actions 部署工作流，避免重复构建。
 
 ## 📁 目录结构
 
 ```
-ryuchan.config.yaml     # 站点配置（也可通过 /config 在线编辑）
+ryuchan.config.yaml     # 站点全部配置（也可 /config 在线编辑）
 src/content/blog/       # 文章（Markdown / MDX）
-src/content/about/      # 关于页内容
 src/data/               # 友链 friends.yaml、项目 projects.yaml、导航 navigation.yaml、
                         # 相册 albums.json、音乐 music.json 与自定义歌单 music-custom/
-public/                 # 图片等静态资源（文章配图在 public/images/）
-src/pages/              # 页面路由
-src/components/         # 组件（mdx/ 为文章组件，sidebar/ 含天气组件）
-src/features/           # editor/ 在线编辑，music/ 音乐播放器
+src/pages/              # 页面路由（首页 / 文章 / 相册 / 音乐 / 追番 / 导航 / 关于 …）
+src/components/         # Astro 组件（mdx/ 为文章内 MDX 组件）
+src/features/editor/    # 在线编辑（写作 / 配置 / 相册 / 友链 / 项目 / 导航）
+src/features/music/     # 音乐播放器
+src/lib/themes.ts       # 35 个主题的唯一列表
+public/                 # 静态资源（logo、头像、RSS 样式等）
+scripts/fetch-music.mjs # 构建时抓取音乐歌单快照
 ```
-
-## 🎵 音乐
-
-- 歌单在 `ryuchan.config.yaml` 的 `music.playlists` 配置，支持网易云 / QQ 音乐（Meting API，默认 `https://meting.sdcom.top/api`，可在 `music.api` 改）和自定义歌单。
-- 注意：公共 Meting 实例没有会员 Cookie，VIP 歌曲无法播放；需要的话可自部署 Meting-API 并填自己的 Cookie。
-- 自定义歌单放在 `src/data/music-custom/*.yaml`，格式见目录内示例；在 `/config` 里也能可视化编辑。
-- 歌曲数据是静态快照 `src/data/music.json`，构建时不再抓取；歌词走 Meting `type=yrc` 逐字歌词（网易云 YRC / QQ QRC），无逐字时自动回退整行 LRC，译文小字一行显示。
-
-## 🌤️ 天气组件
-
-侧边栏分类上方显示天气：自动按 IP 识别访客城市并显示在标题位置，温度右侧显示状况与今日高低温；「用我的位置」可精确定位到区。在 `ryuchan.config.yaml` 的 `weather` 段改默认城市或关闭（`enable: false`）。数据来自 Open-Meteo，免费免 key。
-
-## ⚡ 构建说明
-
-完整构建约 40 秒：已移除压缩插件（平台自带 gzip/brotli）、音乐时长走缓存、页面开启 prefetch 预加载。部署只用平台 Git 集成（Vercel / Cloudflare Workers Builds），不要再加 Actions 部署工作流，避免重复构建。
-
-## 🔄 从双仓分离版迁移
-
-旧版本（v3.x 双仓版）把内容放在独立的 RyuChan-Content 仓库，现已回退为单仓。迁移方法：把内容仓的文件拷回本仓库对应位置即可——
-
-| 内容仓路径 | 本仓库路径 |
-|-----------|-----------|
-| `src/content/blog/src/*` | `src/content/blog/` |
-| `src/content/about/src/*` | `src/content/about/` |
-| `assets/images/*` | `public/images/` |
-| `assets/albums/*` | `public/image/albums/` |
-| `assets/media/*` | `public/image/` |
-| `assets/brand/*`（含 qrcode/） | `public/`（平铺） |
-| `src/content/music/custom/*` | `src/data/music-custom/` |
-| 各模块 `config.yaml` | 合并为根目录 `ryuchan.config.yaml`（参考本仓库示例） |
-| 友链/项目/导航/相册独立 YAML | 合并为 `src/data/friends.yaml` / `projects.yaml` / `navigation.yaml` / `albums.json` |
-
-迁移后删除内容仓的 dispatch 工作流和前端仓的 `CONTENT_*` 环境变量即可。
-
-## 🔧 配置
-
-Ryuchan 使用 `ryuchan.config.yaml` 作为配置文件，你可以通过在线配置编辑器或直接编辑此文件来管理网站设置。
-
-### 网站基本信息 (site)
-
-```
-site:  
-  tab: Ryuchan # 浏览器标签栏上显示的文本  
-  title: Ryuchan # 网站的主标题  
-  description: A clean, elegant, and fast static blog template! # 网站描述，用于SEO  
-  language: zh # 网站的语言代码，如"en"表示英文，"zh"表示中文  
-  favicon: /favicon.ico # 网站图标路径
-```
-
-### 主题设置 (theme)
-
-```
-theme:  
-  light: winter # 浅色模式的主题，基于daisyUI的主题  
-  dark: dracula # 深色模式的主题，基于daisyUI的主题  
-  code: github-dark # 代码块的主题样式
-  default: light # 首次访问默认模式：light / dark / system（跟随系统）
-banner:
-  defaultMode: normal # 首次访问默认 Banner 模式：normal / fullscreen / background / hidden
-```
-
-- 主题基于 [daisyUI](https://daisyui.com/docs/themes/) 提供的主题选项
-- 代码块主题使用 [Shiki](https://shiki.style/themes) 提供的样式
-- `default` / `defaultMode` 仅对首次访问（未手动切换过）的访客生效，访客手动切换后以其选择为准；也可在 `/config` 可视化编辑
-
-### TMDB 配置 (追番功能)
-
-```
-tmdb:  
-  apiKey: "your-tmdb-api-key" # TMDB API Key (v3 auth)  
-  listId: "your-list-id" # TMDB List ID
-```
-
-### Bilibili 配置 (追番功能)
-
-```
-bilibili:  
-  uid: "your-bilibili-uid" # Bilibili 用户 ID
-```
-
-### 菜单配置 (menu)
-
-```
-menu:  
-  - id: home # 菜单项唯一标识符  
-    text: 首页 # 菜单显示的文本  
-    href: / # 链接地址  
-    svg: "material-symbols:home-outline-rounded" # 图标  
-    target: _self # 链接打开方式  
-  - id: write  
-    text: 写作  
-    href: /write  
-    svg: "material-symbols:edit-outline"  
-    target: _self  
-  - id: config  
-    text: 配置  
-    href: /config  
-    svg: "material-symbols:settings-outline"  
-    target: _self
-```
-
-## 📄 其他页面功能
-
-### 追番页面
-
-- 集成 TMDB API 获取动漫元数据
-- 支持 Bilibili 追番列表同步
-- 实时搜索和筛选功能
-- 按类型、评分排序
-
-### 导航页面
-
-- 分类资源导航
-- 支持搜索和分类筛选
-- 响应式卡片布局
-
-### 静态页面
-
-- **About 页面**: 个人简介、技术栈展示
-- **Friends 页面**: 友链展示和站点展示
-- **Projects 页面**: 个人项目展示
 
 ## 🙏 致谢
 
-本项目基于以下优秀的博客模板开发：
+RyuChan 站在许多优秀开源项目的肩膀上：
 
-- **Frosti**: 项目的核心基础，由 [EveSunMaple](https://github.com/EveSunMaple/Frosti) 开发
-- **Yukina**: 部分设计巧思参考自 [WhitePaper233](https://github.com/WhitePaper233/yukina) 开发的模板
-- **Mizuki**: 部分功能实现借鉴了 [matsuzaka-yuki](https://github.com/matsuzaka-yuki/Mizuki) 开发的模板
-- **2025-blog-public**: 在线编辑文章，配置站点等功能借鉴了 [yysuni](https://github.com/YYsuni/2025-blog-public) 开发的项目
+**模板与设计灵感**
+
+- [Frosti](https://github.com/EveSunMaple/Frosti)（EveSunMaple）—— 项目的核心基础
+- [Yukina](https://github.com/WhitePaper233/yukina)（WhitePaper233）—— 部分设计巧思参考
+- [Mizuki](https://github.com/matsuzaka-yuki/Mizuki)（matsuzaka-yuki）—— 部分功能实现借鉴
+- [2025-blog-public](https://github.com/YYsuni/2025-blog-public)（YYsuni）—— 在线编辑、站点配置、相册与导航编辑等交互借鉴
+
+**框架与工具**
+
+- [Astro](https://astro.build/) · [React](https://react.dev/) · [Tailwind CSS](https://tailwindcss.com/) · [daisyUI](https://daisyui.com/)
+- [Pagefind](https://pagefind.app/)（全文搜索）· [Shiki](https://shiki.style/)（代码高亮）· [KaTeX](https://katex.org/)（数学公式）
+- [Motion](https://motion.dev/)（动画）· [Sonner](https://sonner.emilkowal.ski/)（提示）· [Fancybox](https://fancyapps.com/fancybox/)（文章图片灯箱）
+- [Lucide](https://lucide.dev/) 与 [line-md](https://github.com/cyberalien/line-md) 等 [Iconify](https://iconify.design/) 图标集
+
+**服务与接口**
+
+- [Meting API](https://github.com/injahow/meting-api)（音乐歌单）· [applemusic-like-lyrics](https://github.com/Steve-xmh/applemusic-like-lyrics)（逐字歌词）
+- [Giscus](https://giscus.app/) · [Waline](https://waline.js.org/) · [Twikoo](https://twikoo.js.org/)（评论）
+- [Open-Meteo](https://open-meteo.com/)（天气）· [一言 Hitokoto](https://hitokoto.cn/)（Banner 打字机句子）· [Umami](https://umami.is/)（访问统计）
 
 感谢所有开源社区的贡献者们！
 
-## 📝 许可证
+## 📄 许可证
 
-本项目采用 [MIT 许可证](LICENSE)。
+[MIT](LICENSE)
 
 ## 🤝 贡献
 
-欢迎提交 Issue 和 Pull Request！
-
-------
+欢迎提交 Issue 和 Pull Request。
