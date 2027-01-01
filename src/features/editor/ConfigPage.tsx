@@ -85,12 +85,12 @@ export function ConfigPage() {
                 {topBar}
                 <div className="flex min-h-0 flex-1 flex-col md:flex-row">
                     {/* 左侧分类栏（与右侧同色阶，移动端变顶部横向 pill） */}
-                    <aside className="shrink-0 border-base-300 bg-base-200 md:h-full md:w-48 md:overflow-y-auto md:border-r">
+                    <aside className="scrollbar-none overscroll-contain shrink-0 border-base-300 bg-base-200 md:h-full md:w-48 md:overflow-y-auto md:border-r">
                         <div className="px-5 pb-2 pt-5 md:pb-4">
                             <div className="text-base font-bold">站点配置</div>
                             <div className="mt-0.5 text-xs text-base-content/50">外观与偏好设置</div>
                         </div>
-                        <nav className="flex gap-1.5 overflow-x-auto px-4 pb-4 md:flex-col md:overflow-visible md:px-3">
+                        <nav className="scrollbar-none overscroll-contain flex gap-1.5 overflow-x-auto px-4 pb-4 md:flex-col md:overflow-visible md:px-3">
                             {CATEGORIES.map(c => (
                                 <button key={c.id} type="button" onClick={() => setCategory(c.id)}
                                     className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-3.5 py-2 text-left text-sm transition-all md:rounded-xl ${
@@ -127,10 +127,10 @@ export function ConfigPage() {
                                 </button>
                             </div>
                         ) : (
-                            <div className="min-h-0 flex-1 overflow-y-auto bg-base-100" data-config-scroll>
+                            <div className="scrollbar-none overscroll-contain min-h-0 flex-1 overflow-y-auto bg-base-100" data-config-scroll>
                                 {mode === 'code' ? (
                                     <textarea
-                                        className="h-full min-h-[420px] w-full resize-none border-none bg-base-100 p-5 font-mono text-sm focus:outline-none"
+                                        className="scrollbar-none overscroll-contain h-full min-h-[420px] w-full resize-none border-none bg-base-100 p-5 font-mono text-sm focus:outline-none"
                                         value={configContent}
                                         onChange={e => { setConfigContent(e.target.value); setIsDirty(true) }}
                                         spellCheck={false}
