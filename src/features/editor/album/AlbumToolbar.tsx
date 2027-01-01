@@ -1,110 +1,102 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAlbumStore } from '@/stores/album-store'
 import { useAuthStore } from '@/features/editor/hooks/use-auth'
 import { readFileAsText } from '@/lib/file-utils'
 import { toast } from 'sonner'
-import { generateAlbumId, type AlbumItem } from '@/data/albums'
 
+/**
+ * 相册编辑工具栏（照 2025-blog 的 EditToolbar 逻辑）：
+ * 非编辑态只有「编辑」（Ctrl/Cmd+, 也可进入）；编辑态 取消 / 上传 / 保存，
+ * 未导入密钥时保存按钮显示「导入密钥」，选完 .pem 自动继续保存。
+ * 取消整体恢复进入编辑时的快照；新建/改名/删相册在相册 chips 旁。
+ */
 export default function AlbumToolbar() {
-  const {
-    isEditMode,
-    isSaving,
-    toggleEditMode,
-    saveAlbums,
-    addAlbum,
-    openAdmin,
-  } = useAlbumStore()
-
+  const { isEditMode, isSaving, enterEditMode, cancelEdit, saveAlbums, setUploadOpen } = useAlbumStore()
   const { isAuth, setPrivateKey } = useAuthStore()
   const keyInputRef = useRef<HTMLInputElement>(null)
+  const pendingSaveRef = useRef(false)
 
-  const onChoosePrivateKey = async (file: File) => {
-    const pem = await readFileAsText(file)
-    setPrivateKey(pem)
-    toast.success('密钥导入成功')
-  }
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isEditMode && (e.ctrlKey || e.metaKey) && e.key === ',') {
+        e.preventDefault()
+        enterEditMode()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isEditMode, enterEditMode])
 
-  const handleSave = async () => {
+  const handleSaveClick = async () => {
     if (!isAuth) {
-      toast.error('请先导入密钥后再保存')
+      pendingSaveRef.current = true
       keyInputRef.current?.click()
       return
     }
     await saveAlbums()
   }
 
-  const handleAddAlbum = () => {
-    const newAlbum: AlbumItem = {
-      id: generateAlbumId(),
-      date: new Date().toISOString().split('T')[0],
-      event: '新相册',
-      title: '',
-      description: '',
-      icon: '📷',
-      photos: [],
+  const onChoosePrivateKey = async (file: File) => {
+    try {
+      const pem = await readFileAsText(file)
+      await setPrivateKey(pem)
+      toast.success('密钥导入成功')
+      if (pendingSaveRef.current) {
+        pendingSaveRef.current = false
+        await saveAlbums()
+      }
+    } catch {
+      toast.error('无法读取文件')
     }
-    addAlbum(newAlbum)
-    openAdmin(newAlbum.id)
   }
 
   if (!isEditMode) {
     return (
       <button
-        onClick={toggleEditMode}
-        className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20 shrink-0"
+        onClick={enterEditMode}
+        className="btn btn-sm shrink-0 gap-2 rounded-xl border border-base-200 bg-base-100/80 font-semibold backdrop-blur-sm transition hover:brightness-105"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-        编辑相册
+        编辑
       </button>
     )
   }
 
   return (
     <>
-      {/* Hidden .pem file input */}
       <input
         ref={keyInputRef}
         type="file"
         accept=".pem"
         className="hidden"
-        onChange={async e => {
+        onChange={async (e) => {
           const f = e.target.files?.[0]
           if (f) await onChoosePrivateKey(f)
           if (e.currentTarget) e.currentTarget.value = ''
         }}
       />
-
-      <div className="flex gap-3 shrink-0">
+      <div className="flex shrink-0 gap-2 sm:gap-3">
         <button
-          onClick={toggleEditMode}
-          className="btn btn-sm btn-ghost rounded-xl border bg-base-100/60 font-semibold"
+          onClick={cancelEdit}
+          disabled={isSaving}
+          className="btn btn-sm rounded-xl border border-base-200 bg-base-100/80 px-4 font-semibold sm:px-6"
         >
           取消
         </button>
         <button
-          onClick={() => keyInputRef.current?.click()}
-          disabled={isAuth}
-          className={`btn btn-sm rounded-xl font-semibold ${
-            isAuth ? 'btn-ghost text-success' : 'btn-outline'
-          }`}
-        >
-          {isAuth ? '已导入' : '导入密钥'}
-        </button>
-        <button
-          onClick={handleAddAlbum}
-          className="btn btn-sm btn-outline gap-1 rounded-xl font-semibold"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          添加
-        </button>
-        <button
-          onClick={handleSave}
+          onClick={() => setUploadOpen(true)}
           disabled={isSaving}
-          className="btn btn-sm btn-primary px-6 shadow-lg shadow-primary/20 font-semibold"
+          className="btn btn-sm rounded-xl border border-base-200 bg-base-100/80 px-4 font-semibold sm:px-6"
         >
-          {isSaving ? '提交中...' : '保存'}
+          上传
+        </button>
+        <button
+          onClick={handleSaveClick}
+          disabled={isSaving}
+          className="btn btn-primary btn-sm rounded-xl px-4 font-semibold shadow-lg shadow-primary/20 sm:px-6"
+        >
+          {isSaving ? '保存中...' : isAuth ? '保存' : '导入密钥'}
         </button>
       </div>
     </>
