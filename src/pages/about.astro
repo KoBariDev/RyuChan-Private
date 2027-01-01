@@ -3,12 +3,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import Card from "@/components/templates/Card.astro";
 import GitHubStats from "@/components/mdx/GitHubStats.astro";
-import { getCollection } from "astro:content";
 import aboutConfig from "@/data/about-config";
 
-const aboutEntries = await getCollection('about');
-const aboutEntry = aboutEntries[0];
-const { Content } = aboutEntry ? await aboutEntry.render() : { Content: null };
 const cfg = aboutConfig;
 ---
 
@@ -30,12 +26,12 @@ const cfg = aboutConfig;
           <div
             class="w-32 h-32 md:w-40 md:h-40 rounded-xl ring ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden"
           >
-            <img src={aboutEntry?.data?.avatar || cfg.avatar || "/profile.png"} alt={aboutEntry?.data?.displayName || cfg.name} width="160" height="160" loading="eager" />
+            <img src={cfg.avatar || "/profile.png"} alt={cfg.name} width="160" height="160" loading="eager" />
           </div>
         </div>
 
         <div class="flex-1 text-center md:text-left">
-          <h1 class="text-3xl md:text-4xl font-bold mb-2">{aboutEntry?.data?.title || cfg.displayName || cfg.name}</h1>
+          <h1 class="text-3xl md:text-4xl font-bold mb-2">{cfg.displayName || cfg.name}</h1>
           <p class="text-xl text-base-content/80 mb-4">{cfg.title}</p>
 
           <div class="flex flex-wrap gap-3 justify-center md:justify-start mb-6">
@@ -61,18 +57,26 @@ const cfg = aboutConfig;
         </div>
       </section>
 
-      <!-- About This Site (from markdown) -->
+      <!-- About body (from 2025-blog /about) -->
       <section>
-        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
-          <Icon name="lucide:info" class="w-6 h-6 text-primary" />
-          <span>关于本站</span>
-        </h2>
-
-        {Content && (
-          <div class="prose prose-base dark:prose-invert max-w-none">
-            <Content />
-          </div>
-        )}
+        <div class="prose prose-base dark:prose-invert max-w-none">
+          <h3>👨🏻‍💻 关于我</h3>
+          <ul>
+            <li>🤔 &nbsp; 探索新技术并持续更新博客模板。</li>
+            <li>🎓 &nbsp; 数据科学与大数据技术专业。</li>
+            <li>🌱 &nbsp; 深入学习后端架构与前端开发。</li>
+            <li>✍️ &nbsp; 不断学习新兴技术，探索感兴趣的相关领域。</li>
+          </ul>
+          <hr />
+          <h3>📱 硬件与设备生态</h3>
+          <ul>
+            <li><strong>主力与日常</strong>：联想小新 Air 14 Plus (AMD R7-6800HS) | 小米 13 | iPad Pro 2021 | 小米手环 8 Pro</li>
+            <li><strong>系统使用</strong>：Ubuntu 26.04(主力) + Windows 10Pro（游戏）双系统</li>
+            <li><strong>备用设备</strong>：iQOO Neo3</li>
+            <li><strong>外设与存储</strong>：WD 512GB 黑盘 (机械) | 威刚 64GB 周杰伦联名 U 盘 | 海赛力 HC6Pro</li>
+            <li><strong>数码配件</strong>：酷态科 10 号 10000mAh 充电宝</li>
+          </ul>
+        </div>
       </section>
 
       <!-- GitHub Stats -->
