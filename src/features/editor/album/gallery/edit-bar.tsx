@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useState } from 'react'
 import Check from 'lucide-react/dist/esm/icons/check'
@@ -24,14 +25,14 @@ export function EditBar({ onEdit, onDelete, className = '' }: {
     >
       {onEdit ? (
         <button type="button" onClick={onEdit} className="px-1 py-0.5 text-xs font-medium text-primary transition-opacity hover:opacity-70">
-          编辑
+          {tc('common.edit')}
         </button>
       ) : (
         <span />
       )}
       {onDelete && (
         <button type="button" onClick={onDelete} className="px-1 py-0.5 text-xs font-medium text-error transition-opacity hover:opacity-70">
-          删除
+          {tc('common.delete')}
         </button>
       )}
     </div>
@@ -55,13 +56,13 @@ export function CaptionEditor({ item, onSave, onCancel }: {
       <textarea
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder="写点配文..."
+        placeholder={tc('album.captionPlaceholder')}
         rows={3}
         autoFocus
         className="w-full resize-none rounded-xl border border-base-300 bg-base-100 px-3 py-2 text-xs leading-relaxed text-base-content focus:outline-none"
       />
       <label className="flex items-center gap-2 text-[11px] text-base-content/55">
-        <span className="shrink-0">日期（改了会按时间移动位置）</span>
+        <span className="shrink-0">{tc('album.dateHint')}</span>
         <input
           type="date"
           value={date}
@@ -71,7 +72,7 @@ export function CaptionEditor({ item, onSave, onCancel }: {
       </label>
       <div className="flex justify-end gap-1.5">
         <button type="button" onClick={onCancel} className="rounded-lg px-2.5 py-1 text-xs text-base-content/60 transition-colors hover:bg-base-200">
-          取消
+          {tc('common.cancel')}
         </button>
         <button
           type="button"
@@ -80,7 +81,7 @@ export function CaptionEditor({ item, onSave, onCancel }: {
           className="flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-xs text-primary-content transition-opacity hover:opacity-90 disabled:opacity-40"
         >
           <Check className="h-3 w-3" />
-          确定
+          {tc('common.ok')}
         </button>
       </div>
     </div>
@@ -106,7 +107,7 @@ export function CaptionEditDialog({ item, onSave, onClose }: {
         className="w-full max-w-sm rounded-3xl border border-base-200 bg-base-100 p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-3 truncate text-sm font-semibold text-base-content">{item.title || '编辑配文'}</h3>
+        <h3 className="mb-3 truncate text-sm font-semibold text-base-content">{item.title || tc('album.editCaption')}</h3>
         <CaptionEditor
           item={item}
           onSave={(desc, date) => { onSave(desc, date); onClose() }}

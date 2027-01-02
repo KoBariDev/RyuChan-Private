@@ -111,7 +111,7 @@ export default (): AstroIntegration => ({
     "astro:config:setup": async (options) => {
       const { addWatchFile } = options;
       addWatchFile(path.resolve("ryuchan.config.yaml"));
-      addWatchFile(path.resolve("src/i18n/translations.yaml"));
+      addWatchFile(path.resolve("src/i18n/translations.json"));
 
       // 构建时同步 .env 文件
       await syncEnvFile();

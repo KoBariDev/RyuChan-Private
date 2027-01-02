@@ -4,6 +4,7 @@ import { Icon } from "astro-icon/components";
 import Showcase from "@/components/mdx/Showcase.astro";
 import { loadFriends } from "@/lib/load-friends";
 import FriendsEditPage from "@/features/editor/FriendsEditPage";
+import { t } from "@config";
 
 const friends = loadFriends();
 
@@ -35,7 +36,7 @@ const sites = [
             <span>Sites Using Ryuchan</span>
           </h2>
           <p class="text-base-content/70">
-            这里展示了使用 Ryuchan 主题构建的网站。
+            {t("friend.sitesDescription")}
           </p>
         </div>
         <a
@@ -59,8 +60,7 @@ const sites = [
       >
         <Icon name="lucide:info" class="w-5 h-5 flex-shrink-0 mt-0.5" />
         <p>
-          想要将你的网站添加到这里吗？点击右上角的 "Add Your Site"
-          按钮，提交一个 Pull Request 来编辑此页面！
+{t("friend.addSiteHint")}
         </p>
       </div>
     </div>

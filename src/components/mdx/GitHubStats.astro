@@ -191,6 +191,8 @@ try {
 </github-stats>
 
 <script>
+  import { dateLocale } from "@/i18n/client";
+
   class GitHubStats extends HTMLElement {
     private abortController: AbortController | null = null;
     private readonly githubToken = import.meta.env.GITHUB_TOKEN || "";
@@ -561,7 +563,7 @@ try {
     }
 
     formatDate(dateString: string): string {
-      return new Date(dateString).toLocaleDateString("en-US", {
+      return new Date(dateString).toLocaleDateString(dateLocale(), {
         year: "numeric",
         month: "short",
         day: "numeric",

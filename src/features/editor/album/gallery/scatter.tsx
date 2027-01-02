@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'motion/react'
@@ -382,7 +383,7 @@ function PolaroidCard({ item, index, layout, zIndex, resetToken, containerSize, 
           {/* 散落卡片绝对定位互相重叠，窗口内直接 eager 取小图 */}
           <SafeImage
             src={item.url}
-            alt={item.title || '照片'}
+            alt={item.title || tc('album.photo')}
             thumbWidth={800}
             eager
             priority
@@ -392,10 +393,10 @@ function PolaroidCard({ item, index, layout, zIndex, resetToken, containerSize, 
 
         <div className="mt-2.5 px-1">
           <p className="truncate text-xs font-medium text-base-content/85">
-            {item.title || item.description || formatShortDate(item.date) || '生活碎片'}
+            {item.title || item.description || formatShortDate(item.date) || tc('album.lifeFragment')}
           </p>
           {item.title && item.date && (
-            <p className="mt-0.5 text-[10px] tabular-nums text-base-content/45">{formatShortDate(item.date)}</p>
+            <p className="mt-0.5 text-[11px] tabular-nums text-base-content/45">{formatShortDate(item.date)}</p>
           )}
         </div>
 
@@ -579,7 +580,7 @@ export function ScatterView({ items, isEditMode = false, locate, onOpenIndex, on
           className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium text-base-content transition-colors hover:bg-primary/15 sm:px-2.5 sm:text-xs"
         >
           <Shuffle className="h-3.5 w-3.5 shrink-0" />
-          <span>重新散落</span>
+          <span>{tc('album.reshuffle')}</span>
         </button>
         <span className="h-3.5 w-px shrink-0 bg-base-300" />
         <button
@@ -588,11 +589,11 @@ export function ScatterView({ items, isEditMode = false, locate, onOpenIndex, on
           className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] text-base-content/60 transition-colors hover:bg-base-200 hover:text-base-content sm:px-2.5 sm:text-xs"
         >
           <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-          <span>复位</span>
+          <span>{tc('album.reset')}</span>
         </button>
         <span className="h-3.5 w-px shrink-0 bg-base-300" />
-        <div className="flex shrink-0 items-center gap-0" role="group" aria-label="每批张数">
-          <span className="whitespace-nowrap px-1 text-[11px] text-base-content/60">每批</span>
+        <div className="flex shrink-0 items-center gap-0" role="group" aria-label={tc('album.perBatchAria')}>
+          <span className="whitespace-nowrap px-1 text-[11px] text-base-content/60">{tc('album.perBatch')}</span>
           {PAGE_SIZE_OPTIONS.map((size) => (
             <button
               key={size}
@@ -615,13 +616,13 @@ export function ScatterView({ items, isEditMode = false, locate, onOpenIndex, on
           >
             <Layers className="h-3.5 w-3.5 shrink-0" />
             <span className="tabular-nums">
-              换一批 {Math.min(pageOffset + pageSize, items.length)}/{items.length}
+              {tc('album.nextBatch', { shown: Math.min(pageOffset + pageSize, items.length), total: items.length })}
             </span>
           </button>
         )}
         <span className="hidden h-3.5 w-px shrink-0 bg-base-300 sm:inline-block" />
-        <span className="hidden whitespace-nowrap pl-0.5 pr-2 text-[10px] text-base-content/50 sm:inline-block xl:text-[11px]">
-          拖动摆拍 · 点击查看大图
+        <span className="hidden whitespace-nowrap pl-0.5 pr-2 text-[11px] text-base-content/50 sm:inline-block">
+          {tc('album.scatterHint')}
         </span>
       </motion.div>
 

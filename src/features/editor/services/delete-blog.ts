@@ -1,16 +1,17 @@
+import { tc } from '@/i18n/client'
 import { toast } from 'sonner'
 import { getAuthToken } from '@/lib/auth'
 import { GITHUB_CONFIG } from '@/consts'
 import { createCommit, createTree, getRef, getCommit, listRepoFilesRecursive, listRepoDir, type TreeItem, updateRef } from '@/lib/github-client'
 
 export async function deleteBlog(slug: string): Promise<void> {
-	if (!slug) throw new Error('需要 slug')
+	if (!slug) throw new Error(tc('common.slugRequired'))
 
 	const token = await getAuthToken()
-    const toastId = toast.loading('正在初始化删除...')
+    const toastId = toast.loading(tc('common.initDelete'))
 
     try {
-        toast.loading('正在获取分支信息...', { id: toastId })
+        toast.loading(tc('common.fetchingBranch'), { id: toastId })
         const refData = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`)
         const latestCommitSha = refData.sha
 
@@ -19,7 +20,7 @@ export async function deleteBlog(slug: string): Promise<void> {
         const baseTreeSha = commitData.tree.sha
 
         // 获取博客文件列表用于忽略大小写匹配
-        toast.loading('正在扫描博客文件...', { id: toastId })
+        toast.loading(tc('common.scanningBlogFiles'), { id: toastId })
         const blogFiles = await listRepoFilesRecursive(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, 'src/content/blog', GITHUB_CONFIG.BRANCH)
 
         // 在 public/images 下寻找名字匹配 slug 的目录 (忽略大小写)
@@ -50,23 +51,23 @@ export async function deleteBlog(slug: string): Promise<void> {
         }
 
         if (treeItems.length === 0) {
-            toast.info('没有找到需要删除的文件', { id: toastId })
+            toast.info(tc('common.noFileFoundToDelete'), { id: toastId })
             return
         }
 
-        toast.loading('正在创建文件树...', { id: toastId })
+        toast.loading(tc('common.creatingTree'), { id: toastId })
         const treeData = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, baseTreeSha)
         
-        toast.loading('正在创建提交...', { id: toastId })
+        toast.loading(tc('common.creatingCommit'), { id: toastId })
         const newCommitData = await createCommit(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `删除文章: ${slug}`, treeData.sha, [latestCommitSha])
 
-        toast.loading('正在更新分支...', { id: toastId })
+        toast.loading(tc('common.updatingBranch'), { id: toastId })
         await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, newCommitData.sha)
 
-        toast.success('删除成功！请等待部署完成后刷新页面', { id: toastId })
+        toast.success(tc('common.deleteSuccess'), { id: toastId })
     } catch (error) {
         console.error(error)
-        toast.error((error instanceof Error ? error.message : undefined) || '删除失败', { id: toastId })
+        toast.error((error instanceof Error ? error.message : undefined) || tc('common.deleteFailed'), { id: toastId })
         throw error
     }
 }

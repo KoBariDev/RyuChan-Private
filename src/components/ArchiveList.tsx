@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@/features/editor/hooks/use-auth';
 import { batchDeleteBlogs } from '@/features/editor/services/batch-delete';
 import { readFileAsText } from '@/lib/file-utils';
+import { tc } from '@/i18n/client';
 
 interface Post {
     slug: string;
@@ -90,7 +91,7 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
             // 页面刷新由 batchDeleteBlogs 中的 toast 提示用户手动刷新
         } catch (error: any) {
             console.error(error);
-            toast.error(error.message || '删除失败');
+            toast.error(error.message || tc('common.deleteFailed'));
         } finally {
             setDeleting(false);
         }
@@ -99,12 +100,12 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
     const handleBatchDelete = async () => {
         if (selectedSlugs.size === 0) return;
 
-        if (!(await confirmDialog({ title: `删除选中的 ${selectedSlugs.size} 篇文章？`, description: '此操作不可恢复。', confirmText: '删除', danger: true }))) {
+        if (!(await confirmDialog({ title: tc('common.deleteSelectedConfirm', { count: selectedSlugs.size }), description: tc('common.irreversible'), confirmText: tc('common.delete'), danger: true }))) {
             return;
         }
 
         if (!isAuth) {
-            toast.info('请导入私钥以继续删除操作');
+            toast.info(tc('common.importPrivateKeyToDelete'));
             keyInputRef.current?.click();
             return;
         }
@@ -116,11 +117,11 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
         try {
             const pem = await readFileAsText(file);
             setPrivateKey(pem);
-            toast.success('密钥导入成功，正在继续删除...');
+            toast.success(tc('common.privateKeyImported'));
             await executeDelete();
         } catch (error) {
             console.error(error);
-            toast.error('读取密钥失败');
+            toast.error(tc('common.readPrivateKeyFailed'));
         }
     };
 
@@ -168,7 +169,7 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
                                     disabled={deleting || posts.length === 0}
                                     className="btn btn-outline btn-sm gap-2"
                                 >
-                                    <span>{selectedSlugs.size === posts.length ? '取消全选' : '全选'}</span>
+                                    <span>{selectedSlugs.size === posts.length ? tc('common.deselectAll') : tc('common.selectAll')}</span>
                                 </button>
                                 <button
                                     onClick={handleBatchDelete}
@@ -176,7 +177,7 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
                                     className="btn btn-error btn-sm gap-2"
                                 >
                                     <Trash2 className="w-4 h-4" />
-                                    <span>删除 ({selectedSlugs.size})</span>
+                                    <span>{tc('common.delete')} ({selectedSlugs.size})</span>
                                 </button>
                                 <button
                                     onClick={toggleEditMode}
@@ -184,13 +185,13 @@ export default function ArchiveList({ posts, labels, dateFormat }: ArchiveListPr
                                     className="btn btn-ghost btn-sm gap-2"
                                 >
                                     <X className="w-4 h-4" />
-                                    <span>取消</span>
+                                    <span>{tc('common.cancel')}</span>
                                 </button>
                             </>
                         ) : (
                             <button onClick={toggleEditMode} className="btn btn-outline btn-error btn-sm gap-2">
                                 <Trash2 className="w-4 h-4" />
-                                <span>批量删除</span>
+                                <span>{tc('common.batchDelete')}</span>
                             </button>
                         )}
                         <a href="/" className="btn btn-outline btn-sm gap-2">

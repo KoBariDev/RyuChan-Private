@@ -1,4 +1,6 @@
 ---
+import { SITE_LANGUAGE } from "@config";
+
 interface Props {
   serverURL: string;
   lang?: string;
@@ -12,7 +14,7 @@ interface Props {
 
 const {
   serverURL,
-  lang = "en",
+  lang = SITE_LANGUAGE === "ja" ? "ja" : SITE_LANGUAGE === "en" ? "en" : "zh-CN",
   dark = "html[data-theme-type='dark']",
   emoji = [
     "https://unpkg.com/@waline/emojis@1.1.0/weibo",

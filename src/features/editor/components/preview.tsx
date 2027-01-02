@@ -9,6 +9,8 @@ import Folder from 'lucide-react/dist/esm/icons/folder';
 import Tag from 'lucide-react/dist/esm/icons/tag';
 import Info from 'lucide-react/dist/esm/icons/info';
 import X from 'lucide-react/dist/esm/icons/x';
+import Copy from 'lucide-react/dist/esm/icons/copy';
+import Check from 'lucide-react/dist/esm/icons/check';
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
@@ -24,6 +26,37 @@ type WritePreviewProps = {
 	coverPreviewUrl: string | null
 	onClose: () => void
 	slug?: string
+}
+
+/* 预览代码块与正文一致：无顶栏无行号，右上角浮动复制图标 */
+function PreviewCodeBlock({ lang, codeText }: { lang: string; codeText: string }) {
+    const [copied, setCopied] = useState(false)
+    return (
+        <div className="ryuchan-code-block relative rounded-2xl overflow-hidden my-5 border border-base-content/10">
+            <button
+                type="button"
+                aria-label="Copy code"
+                className={`ryuchan-code-copy-btn ${copied ? 'copy-success' : ''}`}
+                onClick={async () => {
+                    try {
+                        await navigator.clipboard?.writeText(codeText)
+                        setCopied(true)
+                        setTimeout(() => setCopied(false), 1000)
+                    } catch { /* clipboard unavailable */ }
+                }}
+            >
+                {copied ? <Check className="w-[18px] h-[18px] text-emerald-500" /> : <Copy className="w-[18px] h-[18px]" />}
+            </button>
+            <SyntaxHighlighter
+                style={oneDark}
+                language={{ astro: 'tsx', mdx: 'markdown', yaml: 'yaml', yml: 'yaml' }[lang] || lang}
+                PreTag="div"
+                customStyle={{ margin: 0, borderRadius: 0, background: '#07090f', padding: '1rem', lineHeight: 1.6 }}
+            >
+                {codeText}
+            </SyntaxHighlighter>
+        </div>
+    )
 }
 
 export function WritePreview({ form, coverPreviewUrl, onClose }: WritePreviewProps) {
@@ -101,7 +134,7 @@ export function WritePreview({ form, coverPreviewUrl, onClose }: WritePreviewPro
                             <div className="mt-8">
                                 <article 
                                     id="content"
-                                    className="prose prose-sm md:prose-base prose-code:text-base max-w-none text-justify prose-headings:scroll-mt-20 prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-img:rounded-2xl prose-img:mx-auto prose-img:cursor-pointer"
+                                    className="prose prose-sm md:prose-base max-w-none prose-headings:scroll-mt-20 prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-img:rounded-2xl prose-img:mx-auto prose-img:cursor-pointer"
                                 >
                                     <ReactMarkdown
                                         remarkPlugins={[remarkGfm, remarkMath]}
@@ -112,21 +145,7 @@ export function WritePreview({ form, coverPreviewUrl, onClose }: WritePreviewPro
                                                 const match = /language-(\w+)/.exec(className || '')
                                                 const codeText = String(children).replace(/\n$/, '')
                                                 return !inline && match ? (
-                                                    <div className="ryuchan-code-block rounded-2xl overflow-hidden my-4 border border-base-content/10">
-                                                        <div className="flex items-center justify-between px-4 py-2 bg-base-200/60 text-xs uppercase tracking-wide opacity-80">
-                                                            <span>{match[1]}</span>
-                                                            <button type="button" className="btn btn-ghost btn-xs normal-case" onClick={() => navigator.clipboard?.writeText(codeText)}>复制</button>
-                                                        </div>
-                                                        <SyntaxHighlighter
-                                                            style={oneDark}
-                                                            language={{ astro: 'tsx', mdx: 'markdown', yaml: 'yaml', yml: 'yaml' }[match[1]] || match[1]}
-                                                            PreTag="div"
-                                                            customStyle={{ margin: 0, borderRadius: 0, fontSize: '0.875rem', background: '#07090f', padding: '1rem' }}
-                                                            {...props}
-                                                        >
-                                                            {codeText}
-                                                        </SyntaxHighlighter>
-                                                    </div>
+                                                    <PreviewCodeBlock lang={match[1]} codeText={codeText} />
                                                 ) : (
                                                     <code className={className} {...props}>
                                                         {children}

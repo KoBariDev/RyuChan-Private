@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { useWriteStore } from '../../stores/write-store'
+import { tc } from '@/i18n/client'
 
 type ImagesSectionProps = {
 	delay?: number
@@ -34,7 +35,7 @@ export function ImagesSection({ delay = 0 }: ImagesSectionProps) {
 						addUrlImage(v)
 						setUrlInput('')
 					}}>
-					添加
+					{tc('config.add')}
 				</button>
 			</div>
 
@@ -88,7 +89,7 @@ export function ImagesSection({ delay = 0 }: ImagesSectionProps) {
 									e.dataTransfer.setData('text/markdown', markdown)
 								}}
 							/>
-							{isCover && <div className='absolute top-1 left-1 rounded-md bg-primary px-1.5 py-0.5 text-primary-content shadow text-[10px]'>封面</div>}
+							{isCover && <div className='absolute top-1 left-1 rounded-md bg-primary px-1.5 py-0.5 text-primary-content shadow text-[11px]'>{tc('write.cover')}</div>}
 							<div className='absolute top-1 right-1 hidden group-hover:flex'>
 								<button type='button' className='rounded-md bg-base-100/80 px-1.5 py-0.5 shadow hover:bg-base-100 text-base-content' onClick={() => deleteImage(item.id)}>
 									×

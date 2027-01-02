@@ -14,6 +14,8 @@ interface Props {
      
 }    
     
+import { SITE_LANGUAGE } from "@config";
+
 const {    
   repo,    
   repoId,    
@@ -24,7 +26,7 @@ const {
   reactionsEnabled = "1",    
   emitMetadata = "0",    
   inputPosition = "top",    
-  lang = "zh-CN",
+  lang = SITE_LANGUAGE === "en" ? "en" : SITE_LANGUAGE === "ja" ? "ja" : "zh-CN",
   loading = "lazy",    
 } = Astro.props;    
 ---    

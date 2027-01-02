@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { toast } from 'sonner'
 import { useWriteStore } from '../../stores/write-store'
+import { tc } from '@/i18n/client'
 
 type CoverSectionProps = {
 	delay?: number
@@ -21,7 +22,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 		const trimmed = urlInput.trim()
 		// Prevent blob: URLs from being set as cover — they won't work in production
 		if (trimmed.startsWith('blob:')) {
-			toast.error('blob: 链接仅限本地预览，请上传图片或使用远程 URL')
+			toast.error(tc('write.blobUrlError'))
 			return
 		}
 		setCover({
@@ -30,7 +31,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 			url: trimmed
 		})
 		setUrlInput('')
-		toast.success('已设置封面')
+		toast.success(tc('write.coverSet'))
 	}
 
 	const handleCoverDrop = async (e: React.DragEvent<HTMLDivElement>) => {
@@ -52,7 +53,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 
 			if (foundItem) {
 				setCover(foundItem)
-				toast.success('已设置封面')
+				toast.success(tc('write.coverSet'))
 
 				return
 			}
@@ -63,7 +64,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 		if (files && files.length > 0) {
 			const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'))
 			if (imageFiles.length === 0) {
-				toast.error('请拖入图片文件')
+				toast.error(tc('write.dropImageFile'))
 				return
 			}
 
@@ -71,7 +72,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 			if (resultImages && resultImages.length > 0) {
 				// 使用第一个图片作为封面
 				setCover(resultImages[0])
-				toast.success('已设置封面')
+				toast.success(tc('write.coverSet'))
 			}
 			return
 		}
@@ -89,7 +90,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 		if (resultImages && resultImages.length > 0) {
 			// 使用第一个图片作为封面
 			setCover(resultImages[0])
-			toast.success('已设置封面')
+			toast.success(tc('write.coverSet'))
 		}
 
 		// 重置 input 以便可以选择相同的文件
@@ -98,7 +99,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 
 	const handleClearCover = () => {
 		setCover(null)
-		toast.success('已清除封面')
+		toast.success(tc('write.coverCleared'))
 	}
 
 	return (
@@ -106,7 +107,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 			<div className="flex items-center justify-between mb-3">
 				{cover && (
 					<button onClick={handleClearCover} className="btn btn-xs btn-ghost text-base-content/40 hover:text-error">
-						清除封面
+						{tc('write.clearCover')}
 					</button>
 				)}
 			</div>
@@ -122,7 +123,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 					<div className="group relative h-full w-full cursor-pointer" onClick={handleClickUpload}>
 						<img src={coverPreviewUrl} alt='cover preview' className='h-full w-full rounded-xl object-cover' />
 						<div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
-							<span className="text-sm text-white font-semibold">点击更换封面</span>
+							<span className="text-sm text-white font-semibold">{tc('write.clickToReplaceCover')}</span>
 						</div>
 					</div>
 				) : (
@@ -136,7 +137,7 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 				<input
 					type="text"
 					className="input input-sm input-bordered w-full text-xs"
-					placeholder="输入图片 URL"
+					placeholder={tc('write.imageUrlPlaceholder')}
 					value={urlInput}
 					onChange={e => setUrlInput(e.target.value)}
 					onKeyDown={e => e.key === 'Enter' && handleUrlSubmit()}

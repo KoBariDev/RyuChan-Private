@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useState, useRef, useEffect } from 'react'
 import { AppToaster } from './components/app-toaster'
@@ -82,7 +83,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
 
   const handleSaveAll = async () => {
     if (!isAuth) {
-      toast.error('请先导入密钥后再保存')
+      toast.error(tc('common.importKeyFirst'))
       handleImportKey()
       return
     }
@@ -120,7 +121,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
   }
 
   const handleDelete = async (index: number) => {
-    if (!(await confirmDeleteItem(`删除项目「${projects[index].name || '(未命名)'}」？`))) return
+    if (!(await confirmDeleteItem(tc('projects.deleteTitle', { name: projects[index].name || `(${tc('common.unnamed')})` })))) return
     const updated = [...projects]
     updated.splice(index, 1)
     setProjects(updated)
@@ -199,11 +200,11 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
   const handleCompleteEdit = (index: number) => {
     const item = projects[index]
     if (!item.name.trim()) {
-      toast.error('项目名称不能为空')
+      toast.error(tc('projects.nameRequired'))
       return
     }
     if (!item.url.trim()) {
-      toast.error('请填写项目链接')
+      toast.error(tc('projects.urlRequired'))
       return
     }
     const updated = [...projects]
@@ -241,7 +242,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      toast.error('请选择图片文件')
+      toast.error(tc('common.chooseImageFile'))
       setAvatarTargetIndex(null)
       if (e.currentTarget) e.currentTarget.value = ''
       return
@@ -370,10 +371,10 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
             {globalEditMode ? (
               <>
                 <button onClick={handleCancelGlobal} className="btn btn-sm btn-ghost rounded-xl border bg-base-100/60 font-semibold">
-                  取消
+                  {tc('common.cancel')}
                 </button>
                 <button onClick={handleAdd} className="btn btn-sm btn-ghost rounded-xl border bg-base-100/60 font-semibold">
-                  添加
+                  {tc('common.add')}
                 </button>
                 <button
                   onClick={handleImportKey}
@@ -382,22 +383,22 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                     isAuth ? 'btn-ghost text-success' : 'btn-outline'
                   }`}
                 >
-                  {isAuth ? '已导入' : '导入密钥'}
+                  {isAuth ? tc('common.keyImported') : tc('common.importKey')}
                 </button>
                 <button onClick={handleSaveAll} disabled={saving} className="btn btn-sm btn-primary px-6 shadow-lg shadow-primary/20 font-semibold">
-                  {saving ? '保存中...' : '保存'}
+                  {saving ? tc('common.saving') : tc('common.save')}
                 </button>
               </>
             ) : (
               <button onClick={handleEnterEditMode} className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                编辑
+                {tc('common.edit')}
               </button>
             )}
           </div>
         </div>
         <p className="text-base-content/70 text-lg">
-          这里展示了我的一些个人项目、工具和实验性作品。
+          {tc('projects.subtitle')}
         </p>
       </div>
 
@@ -436,7 +437,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                           <div
                             className="group relative aspect-square w-full rounded-xl bg-base-200/50 p-1 cursor-pointer hover:bg-primary/10 hover:shadow-md transition-all duration-300"
                             onClick={() => handleAvatarClick(index)}
-                            title="点击上传头像"
+                            title={tc('common.clickUploadAvatar')}
                           >
                             {(pendingAvatars[index]?.previewUrl || project.avatar) ? (
                               <img
@@ -450,7 +451,7 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                               </div>
                             )}
                             <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <span className="text-xs text-white font-semibold">更换</span>
+                              <span className="text-xs text-white font-semibold">{tc('common.replace')}</span>
                             </div>
                           </div>
                         </div>
@@ -459,19 +460,19 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                             className="input input-sm input-bordered w-full bg-base-100 focus:border-primary text-sm font-medium"
                             value={project.name}
                             onChange={e => updateProject(index, 'name', e.target.value)}
-                            placeholder="项目名称"
+                            placeholder={tc('projects.namePlaceholder')}
                           />
                           <input
                             className="input input-sm input-bordered w-full bg-base-100 focus:border-primary text-sm"
                             value={project.badge || ''}
                             onChange={e => updateProject(index, 'badge', e.target.value)}
-                            placeholder="徽章（如 Web、Tool）"
+                            placeholder={tc('projects.badgePlaceholder')}
                           />
                           <textarea
                             className="textarea textarea-bordered w-full flex-1 min-h-0 bg-base-100 focus:border-primary text-sm leading-relaxed resize-none"
                             value={project.description}
                             onChange={e => updateProject(index, 'description', e.target.value)}
-                            placeholder="项目描述"
+                            placeholder={tc('projects.descriptionPlaceholder')}
                           />
                         </div>
                       </div>
@@ -481,17 +482,17 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                         className="input input-sm input-bordered w-full bg-base-100 focus:border-primary text-sm"
                         value={project.url}
                         onChange={e => updateProject(index, 'url', e.target.value)}
-                        placeholder="项目链接 URL"
+                        placeholder={tc('projects.urlPlaceholder')}
                         type="url"
                       />
 
                       {/* Action buttons */}
                       <div className="flex gap-3 pt-2 border-t border-base-200/50">
                         <button onClick={() => handleCancelEdit(index)} className="btn btn-ghost btn-sm flex-1 rounded-xl text-base-content/60 font-semibold">
-                          取消
+                          {tc('common.cancel')}
                         </button>
                         <button onClick={() => handleCompleteEdit(index)} className="btn btn-primary btn-sm flex-1 rounded-xl font-semibold shadow-lg shadow-primary/20">
-                          完成
+                          {tc('common.done')}
                         </button>
                       </div>
                     </div>
@@ -508,8 +509,8 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
                         <div className="shrink-0 pt-0.5">
                           {globalEditMode ? (
                             <span className="flex items-center gap-4">
-                              <button onClick={(e) => { e.preventDefault(); handleStartEdit(index) }} className="text-sm text-primary hover:opacity-70 transition-opacity">编辑</button>
-                              <button onClick={(e) => { e.preventDefault(); handleDelete(index) }} className="text-sm text-error hover:opacity-70 transition-opacity">删除</button>
+                              <button onClick={(e) => { e.preventDefault(); handleStartEdit(index) }} className="text-sm text-primary hover:opacity-70 transition-opacity">{tc('common.edit')}</button>
+                              <button onClick={(e) => { e.preventDefault(); handleDelete(index) }} className="text-sm text-error hover:opacity-70 transition-opacity">{tc('common.delete')}</button>
                             </span>
                           ) : renderBadge(project.badge)}
                         </div>
@@ -534,10 +535,10 @@ export default function ProjectsEditPage({ initialProjects = [] }: Props) {
       ) : (
         <div className="flex flex-col items-center justify-center py-24 text-center space-y-4 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-base-content/20"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <p className="text-base-content/50">还没有项目，点击"编辑"开始添加</p>
+          <p className="text-base-content/50">{tc('projects.empty')}</p>
           <button onClick={handleEnterEditMode} className="btn btn-primary btn-sm gap-2 font-semibold">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-            编辑
+            {tc('common.edit')}
           </button>
         </div>
       )}

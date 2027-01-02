@@ -1,5 +1,6 @@
 ---
 import LyricTab from "@/components/music/LyricTab";
+import { t } from "@config";
 
 interface MusicItem {
     url: string;
@@ -94,7 +95,7 @@ const playlistSongsData = JSON.stringify(playlistSongs);
           <div class="bg-neu-base shadow-neu-in rounded-2xl border border-neu-border flex flex-col overflow-hidden">
             <div class="flex items-center gap-2 px-3 py-2.5 border-b border-neu-border/50 bg-black/5 dark:bg-white/5">
               <div class="w-1 h-4 rounded-full shrink-0" style="background-color: oklch(var(--p));"></div>
-              <span class="text-sm font-extrabold tracking-wide" style="color: oklch(var(--p));">歌单列表</span>
+              <span class="text-sm font-extrabold tracking-wide" style="color: oklch(var(--p));">{t("widget.musicPlaylists")}</span>
             </div>
             <div class="overflow-y-auto hide-scrollbar h-[8.25rem] [overscroll-behavior-y:contain]" id="playlist-list-scroll">
               {
@@ -108,15 +109,15 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                           <circle cx="18" cy="16" r="3"></circle>
                         </svg>
                         <div class="flex-1 min-w-0">
-                          <h3 class={`font-extrabold truncate text-sm leading-tight ${index === 0 ? '' : 'text-neu-text'}`} style={index === 0 ? `color: oklch(var(--p));` : ''}>{pl.name || `歌单 ${pl.id}`}</h3>
+                          <h3 class={`font-extrabold truncate text-sm leading-tight ${index === 0 ? '' : 'text-neu-text'}`} style={index === 0 ? `color: oklch(var(--p));` : ''}>{pl.name || t("widget.musicPlaylistFallback", { id: pl.id })}</h3>
                         </div>
-                        <span class={`text-xs font-bold shrink-0 ${index === 0 ? '' : 'text-neu-text-muted'}`} style={index === 0 ? `color: oklch(var(--p));` : ''}>{playlistCounts[pl.id] || 0}首</span>
+                        <span class={`text-xs font-bold shrink-0 ${index === 0 ? '' : 'text-neu-text-muted'}`} style={index === 0 ? `color: oklch(var(--p));` : ''}>{t("widget.musicSongCount", { count: playlistCounts[pl.id] || 0 })}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <div class="flex items-center justify-center h-full p-4">
-                    <p class="text-xs text-neu-text-muted text-center">暂无歌单<br/>请在站点配置中添加</p>
+                    <p class="text-xs text-neu-text-muted text-center">{t("widget.musicNoPlaylists")}<br/>{t("widget.musicAddInConfig")}</p>
                   </div>
                 )
               }
@@ -145,19 +146,19 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                   <path d="M12 12H3"></path>
                   <path d="M16 6H3"></path>
                   <path d="M12 18H3"></path>
-                </svg> 播放列表
+                </svg> {t("widget.musicPlaylistTab")}
               </button>
               <button id="btn-show-lyrics" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-neu-btn-bg text-neu-btn-text shadow-sm hover:text-neu-btn-text">
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mic-vocal">
                   <path d="m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12"></path>
                   <path d="M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5"></path>
                   <circle cx="16" cy="7" r="5"></circle>
-                </svg> 歌词
+                </svg> {t("widget.musicLyrics")}
               </button>
               <button
                 type="button"
                 data-open-fullscreen-current
-                title="全屏播放"
+                title={t("widget.musicFullscreenPlay")}
                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-neu-text-muted hover:text-neu-btn-text"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-expand">
@@ -165,13 +166,13 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                   <path d="M3 16.2V21m0 0h4.8M3 21l6-6"></path>
                   <path d="M21 7.8V3m0 0h-4.8M21 3l-6 6"></path>
                   <path d="M3 7.8V3m0 0h4.8M3 3l6 6"></path>
-                </svg> 全屏
+                </svg> {t("widget.musicFullscreen")}
               </button>
             </div>
             <!-- Status Indicator -->
             <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/5 dark:bg-black/40 border border-black/5 dark:border-white/10">
               <span id="player-status-dot" class="w-2 h-2 rounded-full bg-error"></span>
-              <span id="player-status-text" class="text-[10px] font-mono font-bold text-base-content/60 tracking-wider">待机</span>
+              <span id="player-status-text" class="text-[11px] font-mono font-bold text-base-content/60 tracking-wider">{t("widget.musicStandby")}</span>
             </div>
           </div>
 
@@ -192,7 +193,7 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                   <input
                     id="playlist-search-input"
                     type="text" inputMode="search"
-                    placeholder="搜索歌曲、歌手"
+                    placeholder={t("widget.musicSearchPlaceholder")}
                     autocomplete="off"
                     class="w-full bg-transparent text-sm text-neu-text placeholder:text-neu-text-muted outline-none"
                   />
@@ -201,7 +202,7 @@ const playlistSongsData = JSON.stringify(playlistSongs);
               <!-- Scrollable list -->
               <div class="music-playlist-scroll flex-1 overflow-y-auto custom-scrollbar px-4 pb-4">
                 <div id="playlist-empty-state" class="hidden rounded-2xl border border-dashed border-neu-border/70 px-4 py-8 text-center text-sm text-neu-text-muted bg-black/[0.02] dark:bg-white/[0.02]">
-                  没有找到匹配的歌曲
+                  {t("widget.musicNoMatches")}
                 </div>
                 <ul class="am-noselect space-y-3" id="playlist-list">
                 {list && list.map((item, index) => (
@@ -221,7 +222,7 @@ const playlistSongsData = JSON.stringify(playlistSongs);
                       <h3 class="font-bold text-neu-text truncate text-sm leading-none group-[.active]:text-neu-accent transition-colors">{item.title || "Unknown Title"}</h3>
                       <p class="text-[11px] text-neu-text-muted truncate uppercase tracking-wider">{item.artist || "Unknown Artist"}</p>
                     </div>
-                    <button type="button" title="按住拖拽排序" aria-label="拖拽排序" class="playlist-drag-handle am-noselect flex h-11 w-11 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-xl text-neu-text-muted/50 transition-colors hover:bg-black/5 hover:text-neu-text active:cursor-grabbing dark:hover:bg-white/5">
+                    <button type="button" title={t("widget.musicDragSortTitle")} aria-label={t("widget.musicDragSort")} class="playlist-drag-handle am-noselect flex h-11 w-11 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-xl text-neu-text-muted/50 transition-colors hover:bg-black/5 hover:text-neu-text active:cursor-grabbing dark:hover:bg-white/5">
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>
                     </button>
                   </li>
@@ -232,8 +233,8 @@ const playlistSongsData = JSON.stringify(playlistSongs);
               <button
                 type="button"
                 id="btn-locate-current"
-                aria-label="定位当前歌曲"
-                title="定位当前歌曲"
+                aria-label={t("widget.musicLocateCurrent")}
+                title={t("widget.musicLocateCurrent")}
                 class="absolute right-4 bottom-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-neu-border shadow-md backdrop-blur transition active:scale-95"
                 style="background-color: oklch(var(--b1) / 0.85); color: oklch(var(--p));"
               >

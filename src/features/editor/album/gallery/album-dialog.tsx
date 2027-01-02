@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useRef, useState } from 'react'
 import Images from 'lucide-react/dist/esm/icons/images'
@@ -22,10 +23,10 @@ interface AlbumDialogProps {
 /** 相册名称校验（与 2025-blog 一致）：非空 / 最多 30 字 / 不重名 */
 export function validateAlbumName(value: string, existingNames: string[], selfName?: string): string {
   const trimmed = value.trim()
-  if (!trimmed) return '请输入相册名称'
-  if (trimmed.length > 30) return '名称最多 30 个字'
+  if (!trimmed) return tc('album.nameRequired')
+  if (trimmed.length > 30) return tc('album.nameTooLong')
   const duplicated = existingNames.some((n) => n === trimmed && n !== selfName)
-  if (duplicated) return '已有同名相册'
+  if (duplicated) return tc('album.nameDuplicated')
   return ''
 }
 
@@ -76,7 +77,7 @@ export default function AlbumDialog({ state, existingNames, onClose, onCreate, o
     onClose()
   }
 
-  const title = state.kind === 'create' ? '新建相册' : state.kind === 'rename' ? '相册改名' : '删除相册'
+  const title = state.kind === 'create' ? tc('album.newAlbum') : state.kind === 'rename' ? tc('album.renameAlbum') : tc('album.deleteAlbum')
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
@@ -91,7 +92,7 @@ export default function AlbumDialog({ state, existingNames, onClose, onCreate, o
 
         {state.kind === 'delete' ? (
           <p className="text-sm leading-relaxed text-base-content/65">
-            删除相册「{state.name}」？其中照片将一并删除，保存后不可恢复（取消编辑可恢复）。
+            {tc('album.deleteAlbumConfirm', { name: state.name })}
           </p>
         ) : (
           <>
@@ -105,7 +106,7 @@ export default function AlbumDialog({ state, existingNames, onClose, onCreate, o
               onKeyDown={(e) => {
                 if (e.key === 'Enter') submit()
               }}
-              placeholder="相册名称"
+              placeholder={tc('album.namePlaceholder')}
               maxLength={40}
               className="w-full rounded-2xl border border-base-200 bg-base-100 px-4 py-2.5 text-sm text-base-content outline-none transition-colors placeholder:text-base-content/40 focus:border-primary"
             />
@@ -119,7 +120,7 @@ export default function AlbumDialog({ state, existingNames, onClose, onCreate, o
             onClick={onClose}
             className="flex-1 rounded-full border border-base-200 bg-base-100 px-4 py-2.5 text-sm text-base-content/65 transition-colors hover:text-base-content"
           >
-            取消
+            {tc('common.cancel')}
           </button>
           <button
             type="button"
@@ -128,7 +129,7 @@ export default function AlbumDialog({ state, existingNames, onClose, onCreate, o
               state.kind === 'delete' ? 'bg-error text-error-content' : 'bg-primary text-primary-content'
             }`}
           >
-            {state.kind === 'delete' ? '删除' : '确定'}
+            {state.kind === 'delete' ? tc('common.delete') : tc('common.ok')}
           </button>
         </div>
       </div>

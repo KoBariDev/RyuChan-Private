@@ -3,11 +3,12 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import { loadNavigation } from "@/lib/load-navigation";
 import NavEditPage from "@/features/editor/NavEditPage";
+import { t } from "@config";
 
 const navData = loadNavigation();
 ---
 
-<BaseLayout title="导航" isIndexed={false}>
+<BaseLayout title={t("nav.navigation")} isIndexed={false}>
   <NavEditPage client:only="react" initialNavData={navData} />
 
   <div class="divider my-6 animate-fade-in-up" style="animation-delay: 0.1s;">

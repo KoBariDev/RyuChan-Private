@@ -1,3 +1,4 @@
+import { tc } from "@/i18n/client"
 import {
   PauseIcon, PlayIcon, RepeatIcon, ShuffleIcon,
   SkipBackIcon, SkipForwardIcon, VolumeIcon,
@@ -87,7 +88,7 @@ export default function AppleMusicControls(ctx: any) {
             <button
               type="button"
               onClick={toggleShuffle}
-              aria-label="随机播放"
+              aria-label={tc("music.shuffle")}
               aria-pressed={shuffle}
               className={cn(
                 "grid h-9 w-16 place-items-center rounded-full transition-[background-color,color,transform] duration-150 hover:scale-105 active:scale-95",
@@ -102,7 +103,7 @@ export default function AppleMusicControls(ctx: any) {
             <button
               type="button"
               onClick={() => getEngine()?.prevSong()}
-              aria-label="上一首"
+              aria-label={tc("music.previous")}
               className="grid h-10 w-10 place-items-center rounded-full transition-transform hover:scale-110 active:scale-95"
             >
               <SkipBackIcon className="h-10 w-11" />
@@ -111,7 +112,7 @@ export default function AppleMusicControls(ctx: any) {
             <button
               type="button"
               onClick={togglePlay}
-              aria-label={playing ? "暂停" : "播放"}
+              aria-label={playing ? tc("music.pause") : tc("music.play")}
               className="grid h-16 w-16 place-items-center transition-transform hover:scale-105 active:scale-95 md:h-[72px] md:w-[72px]"
             >
               {playing ? (
@@ -124,7 +125,7 @@ export default function AppleMusicControls(ctx: any) {
             <button
               type="button"
               onClick={() => getEngine()?.nextSong(false)}
-              aria-label="下一首"
+              aria-label={tc("music.next")}
               className="grid h-10 w-10 place-items-center rounded-full transition-transform hover:scale-110 active:scale-95"
             >
               <SkipForwardIcon className="h-10 w-11" />
@@ -133,7 +134,7 @@ export default function AppleMusicControls(ctx: any) {
             <button
               type="button"
               onClick={toggleRepeat}
-              aria-label="循环模式"
+              aria-label={tc("music.repeatMode")}
               aria-pressed={repeat !== "off"}
               className={cn(
                 "relative grid h-9 w-16 place-items-center rounded-full transition-[background-color,color,transform] duration-150 hover:scale-105 active:scale-95",
@@ -144,7 +145,7 @@ export default function AppleMusicControls(ctx: any) {
             >
               <RepeatIcon className="h-[18px] w-[18px]" />
               {repeat === "one" && (
-                <span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full bg-[var(--am-fg)] text-[9px] font-black leading-none text-[var(--am-fg-inv)]">
+                <span className="absolute right-0 top-0 grid h-4 w-4 place-items-center rounded-full bg-[var(--am-fg)] text-[11px] font-black leading-none text-[var(--am-fg-inv)]">
                   1
                 </span>
               )}

@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -63,7 +64,7 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
     e.target.value = ''
     if (files.length === 0) return
     if (files.some((file) => !file.type.startsWith('image/'))) {
-      toast.error('请选择图片文件')
+      toast.error(tc('common.chooseImageFile'))
       return
     }
     // 继续添加是追加（2025-blog 原实现会替换已选，这里修正）；新图描述先空着，可用统一描述填
@@ -89,7 +90,7 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
 
   const handleSubmit = () => {
     if (images.length === 0) {
-      toast.error('请至少选择一张图片')
+      toast.error(tc('album.selectAtLeastOne'))
       return
     }
     if (isCreatingAlbum) {
@@ -114,16 +115,16 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
     'shrink-0 rounded-lg border border-base-200 bg-base-100 px-3 py-2 text-xs text-base-content/70 transition-colors hover:border-primary/50 hover:text-base-content'
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="上传图片">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label={tc('album.uploadImages')}>
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-base-200 bg-base-100/95 text-base-content shadow-2xl backdrop-blur-xl">
         <div className="scrollbar-none min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
-          <h2 className="text-xl font-bold">上传图片</h2>
+          <h2 className="text-xl font-bold">{tc('album.uploadImages')}</h2>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="text-sm font-medium text-base-content/70">选择图片（可多选）</label>
-              {images.length > 0 && <span className="text-xs tabular-nums text-base-content/55">已选择 {images.length} 张</span>}
+              <label className="text-sm font-medium text-base-content/70">{tc('album.selectImages')}</label>
+              {images.length > 0 && <span className="text-xs tabular-nums text-base-content/55">{tc('album.selectedCount', { count: images.length })}</span>}
             </div>
             <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handleFileSelect} />
 
@@ -134,7 +135,7 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
               >
                 <div className="text-center">
                   <Plus className="mx-auto mb-1 h-8 w-8 text-base-content/50" />
-                  <p className="text-xs text-base-content/50">点击选择图片</p>
+                  <p className="text-xs text-base-content/50">{tc('album.clickSelectImages')}</p>
                 </div>
               </div>
             ) : (
@@ -160,15 +161,15 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
                           value={image.description}
                           onChange={(e) => setImageDescription(image.previewUrl, e.target.value)}
                           onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest' })}
-                          placeholder="这张图片的描述（可选）"
-                          aria-label={`第 ${index + 1} 张图片的描述`}
+                          placeholder={tc('album.imageDescriptionPlaceholder')}
+                          aria-label={tc('album.imageDescriptionAria', { index: index + 1 })}
                           className="w-full rounded-lg border border-base-200 bg-base-100 px-2.5 py-1.5 text-sm text-base-content outline-none transition-colors placeholder:text-base-content/40 focus:border-primary"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => removeImage(image.previewUrl)}
-                        aria-label={`移除第 ${index + 1} 张图片`}
+                        aria-label={tc('album.removeImageAria', { index: index + 1 })}
                         className="shrink-0 rounded-full p-1.5 text-base-content/45 transition-colors hover:bg-error/10 hover:text-error"
                       >
                         <X className="h-4 w-4" />
@@ -177,9 +178,9 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
                   ))}
                 </ul>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-xs text-base-content/55">每张可单独写描述</span>
+                  <span className="text-xs text-base-content/55">{tc('album.eachDescriptionHint')}</span>
                   <button type="button" onClick={() => fileInputRef.current?.click()} className={ghostBtnClass}>
-                    继续添加
+                    {tc('album.addMore')}
                   </button>
                 </div>
               </>
@@ -188,25 +189,25 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
 
           {images.length > 1 && (
             <div>
-              <label className="mb-2 block text-sm font-medium text-base-content/70">统一描述（可选）</label>
+              <label className="mb-2 block text-sm font-medium text-base-content/70">{tc('album.sharedDescription')}</label>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={sharedDescription}
                   onChange={(e) => setSharedDescription(e.target.value)}
-                  placeholder="填好后一键应用到全部图片"
+                  placeholder={tc('album.sharedDescriptionPlaceholder')}
                   className={`${inputClass} min-w-0 flex-1`}
                 />
                 <button type="button" onClick={applySharedDescription} className={ghostBtnClass}>
-                  应用到全部
+                  {tc('album.applyToAll')}
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-base-content/45">应用后仍可逐张修改。</p>
+              <p className="mt-1.5 text-xs text-base-content/45">{tc('album.applyToAllHint')}</p>
             </div>
           )}
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-base-content/70">归入相册</label>
+            <label className="mb-2 block text-sm font-medium text-base-content/70">{tc('album.targetAlbum')}</label>
             {isCreatingAlbum ? (
               <div className="flex items-center gap-2">
                 <input
@@ -216,12 +217,12 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
                     setNewAlbumName(e.target.value)
                     setAlbumError('')
                   }}
-                  placeholder="新相册名称"
+                  placeholder={tc('album.newAlbumNamePlaceholder')}
                   className={`${inputClass} min-w-0 flex-1`}
                 />
                 {albums.length > 0 && (
                   <button type="button" onClick={() => setIsCreatingAlbum(false)} className={ghostBtnClass}>
-                    取消新建
+                    {tc('album.cancelCreate')}
                   </button>
                 )}
               </div>
@@ -230,13 +231,13 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
                 <select value={albumId} onChange={(e) => setAlbumId(e.target.value)} className={`${inputClass} min-w-0 flex-1`}>
                   {albums.map((album) => (
                     <option key={album.id} value={album.id}>
-                      {album.event || album.title || '未命名'}
+                      {album.event || album.title || tc('common.unnamed')}
                     </option>
                   ))}
                 </select>
                 <button type="button" onClick={() => setIsCreatingAlbum(true)} className={`${ghostBtnClass} flex items-center gap-1`}>
                   <FolderPlus className="h-3.5 w-3.5" />
-                  新建相册
+                  {tc('album.newAlbum')}
                 </button>
               </div>
             )}
@@ -250,14 +251,14 @@ export default function UploadDialog({ albums, defaultAlbumId, onClose, onSubmit
             onClick={onClose}
             className="flex-1 rounded-full border border-base-200 bg-base-100 px-4 py-2.5 text-sm text-base-content/65 transition-colors hover:text-base-content"
           >
-            取消
+            {tc('common.cancel')}
           </button>
           <button
             type="button"
             onClick={handleSubmit}
             className="flex-1 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-content transition-opacity hover:opacity-90"
           >
-            确认上传
+            {tc('album.confirmUpload')}
           </button>
         </div>
       </div>

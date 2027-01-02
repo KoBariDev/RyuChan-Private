@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Reorder, useDragControls } from 'motion/react'
 import { CustomSelect } from '../components/ui/custom-select'
 import { THEMES } from '@/lib/themes'
+import { tc, currentLang } from '@/i18n/client'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh'
+import 'dayjs/locale/ja'
 
 /* ---------- 通用小组件：紧凑、白蓝、大圆角、语义色 ---------- */
 
@@ -147,15 +149,15 @@ export const DATE_FORMAT_PRESETS = [
     'YYYY-MM-DD ddd',
 ]
 export function DateFormatField(props: { value: string; onChange: (v: string) => void }) {
-    const today = dayjs().locale('zh')
+    const today = dayjs().locale(currentLang() === 'ja' ? 'ja' : currentLang() === 'en' ? 'en' : 'zh')
     const formats = DATE_FORMAT_PRESETS.includes(props.value) || !props.value
         ? DATE_FORMAT_PRESETS
         : [props.value, ...DATE_FORMAT_PRESETS]
     const options = formats.map(f => ({
         value: f,
-        label: `${today.format(f)}（${f}${f === props.value && !DATE_FORMAT_PRESETS.includes(f) ? '，当前自定义' : ''}）`,
+        label: `${today.format(f)}（${f}${f === props.value && !DATE_FORMAT_PRESETS.includes(f) ? tc('config.dateFormatCustom') : ''}）`,
     }))
-    return <SelectField label="日期格式" value={props.value} onChange={props.onChange} options={options} />
+    return <SelectField label={tc('config.dateFormat')} value={props.value} onChange={props.onChange} options={options} />
 }
 
 /** 图片小卡：圆形/圆角缩略图 + 名称说明 + 更换按钮 + 路径 */
@@ -173,12 +175,12 @@ export function ImageCard(props: {
                 <div className="mb-1.5 truncate text-xs text-base-content/50">{props.desc}</div>
                 <input type="text"
                     className="input input-xs input-bordered w-full rounded-lg bg-base-100 font-mono text-[11px] focus:border-primary focus:outline-none"
-                    value={props.value ?? ''} placeholder="图片路径或 URL"
+                    value={props.value ?? ''} placeholder={tc('config.imagePathPlaceholder')}
                     onChange={e => props.onChange(e.target.value)} />
             </div>
             <button type="button" onClick={props.onUpload} disabled={props.uploading}
                 className="btn btn-sm btn-outline btn-primary shrink-0 rounded-full px-4">
-                {props.uploading ? <span className="loading loading-spinner loading-xs" /> : '更换'}
+                {props.uploading ? <span className="loading loading-spinner loading-xs" /> : tc('config.replace')}
             </button>
         </div>
     )
@@ -212,8 +214,8 @@ export function DragRow<T>(props: { item: DragWrap<T>; draggable: boolean; child
             <button
                 type="button"
                 onPointerDown={e => props.draggable && dragControls.start(e)}
-                title="按住拖拽排序"
-                aria-label="拖拽排序"
+                title={tc('config.dragHandleTitle')}
+                aria-label={tc('config.dragHandleLabel')}
                 className={`flex h-8 w-6 shrink-0 touch-none items-center justify-center rounded-md text-base-content/35 transition-colors ${
                     props.draggable ? 'cursor-grab hover:bg-base-300/60 hover:text-base-content/70 active:cursor-grabbing' : 'cursor-not-allowed opacity-30'
                 }`}
@@ -269,14 +271,14 @@ export function DragList<T>(props: {
             {props.onAdd && (
                 <button type="button" onClick={props.onAdd}
                     className="btn btn-outline btn-sm mt-2 w-full rounded-xl border-2 border-dashed text-base-content/50 hover:border-primary hover:bg-primary/5 hover:text-primary">
-                    + {props.addLabel || '添加'}
+                    + {props.addLabel || tc('config.add')}
                 </button>
             )}
         </div>
     )
 }
 
-export function RemoveButton({ onClick, label = '删除' }: { onClick: () => void; label?: string }) {
+export function RemoveButton({ onClick, label = tc('config.remove') }: { onClick: () => void; label?: string }) {
     return (
         <button type="button" onClick={e => { e.stopPropagation(); onClick() }}
             className="btn btn-xs btn-ghost shrink-0 rounded-lg text-error hover:bg-error/10">
@@ -285,7 +287,7 @@ export function RemoveButton({ onClick, label = '删除' }: { onClick: () => voi
     )
 }
 
-export const DRAG_HINT = '按住每行左侧手柄可上下拖拽调整顺序'
+export const DRAG_HINT = tc('config.dragHint')
 
 /* ---------- 分类定义 ---------- */
 
@@ -302,21 +304,21 @@ export const ICONS: Record<string, ReactNode> = {
 }
 
 export const CATEGORIES = [
-    { id: 'basic', label: '基本资料', desc: '站点头像、浏览器图标、站点与站长信息、备案与打赏二维码。' },
-    { id: 'social', label: '社交链接', desc: '侧边栏与页脚的社交按钮，按住手柄拖拽排序。' },
-    { id: 'appearance', label: '外观主题', desc: '默认主题、代码块配色与 Banner 壁纸。' },
-    { id: 'layout', label: '布局与导航', desc: '默认导航/文章布局与导航菜单。' },
-    { id: 'pages', label: '页面标题', desc: '各页面标题、副标题与首页打字机。' },
-    { id: 'music', label: '音乐歌单', desc: '音乐 API 与歌单列表。' },
-    { id: 'comments', label: '评论系统', desc: '评论开关与各插件参数。' },
-    { id: 'stats', label: '统计与天气', desc: 'Umami 访问统计与天气卡片。' },
-    { id: 'repo', label: '仓库与追番', desc: 'GitHub 在线编辑目标与追番数据源。' },
+    { id: 'basic', label: tc('config.catBasic'), desc: tc('config.catBasicDesc') },
+    { id: 'social', label: tc('config.catSocial'), desc: tc('config.catSocialDesc') },
+    { id: 'appearance', label: tc('config.catAppearance'), desc: tc('config.catAppearanceDesc') },
+    { id: 'layout', label: tc('config.catLayout'), desc: tc('config.catLayoutDesc') },
+    { id: 'pages', label: tc('config.catPages'), desc: tc('config.catPagesDesc') },
+    { id: 'music', label: tc('config.catMusic'), desc: tc('config.catMusicDesc') },
+    { id: 'comments', label: tc('config.catComments'), desc: tc('config.catCommentsDesc') },
+    { id: 'stats', label: tc('config.catStats'), desc: tc('config.catStatsDesc') },
+    { id: 'repo', label: tc('config.catRepo'), desc: tc('config.catRepoDesc') },
 ] as const
 export type CategoryId = (typeof CATEGORIES)[number]['id']
 
 export const PAGE_LABELS: Record<string, string> = {
-    home: '首页', friend: '友人帐', about: '关于', navigation: '导航',
-    anime: '追番', project: '项目', album: '相册', music: '音乐', write: '写作',
+    home: tc('config.pageHome'), friend: tc('config.pageFriend'), about: tc('config.pageAbout'), navigation: tc('config.pageNavigation'),
+    anime: tc('config.pageAnime'), project: tc('config.pageProject'), album: tc('config.pageAlbum'), music: tc('config.pageMusic'), write: tc('config.pageWrite'),
 }
 
 /** 菜单项对应的页面 key：优先 id，其次 href 路径 */

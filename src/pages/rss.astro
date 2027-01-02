@@ -6,7 +6,7 @@
  * 阅读器 Accept 非 text/html，仍拿到原始 XML，订阅不受影响。
  */
 import { getCollection } from "astro:content";
-import { SITE_DESCRIPTION, SITE_LANGUAGE, SITE_THEME, SITE_TITLE } from "@config";
+import { SITE_DESCRIPTION, SITE_LANGUAGE, SITE_THEME, SITE_TITLE, t } from "@config";
 import { THEMES } from "@/lib/themes";
 import "daisyui/dist/themes.css";
 
@@ -17,7 +17,7 @@ const posts = (import.meta.env.PROD ? allPosts.filter((p) => !p.data.draft) : al
 const feedUrl = new URL("/rss.xml", Astro.site).toString();
 const defaultTheme = SITE_THEME.default === "dark" ? SITE_THEME.dark : SITE_THEME.light;
 const fmtDate = (d: Date) =>
-  new Date(d).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Shanghai" });
+  new Date(d).toLocaleDateString(SITE_LANGUAGE === "en" ? "en-US" : SITE_LANGUAGE === "ja" ? "ja-JP" : "zh-CN", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Shanghai" });
 const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toString() : undefined);
 ---
 
@@ -26,7 +26,7 @@ const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toStrin
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{SITE_TITLE} · RSS 订阅</title>
+    <title>{SITE_TITLE} · {t("rss.subscribe")}</title>
     <meta name="description" content={SITE_DESCRIPTION} />
     <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={feedUrl} />
     <script is:inline define:vars={{ light: SITE_THEME.light, dark: SITE_THEME.dark, mode: SITE_THEME.default }}>
@@ -46,12 +46,12 @@ const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toStrin
         <p class="rss-desc">{SITE_DESCRIPTION}</p>
         <div class="rss-feed-url">
           <code id="feed-url">{feedUrl}</code>
-          <button type="button" class="rss-btn" id="copy-feed">复制订阅地址</button>
+          <button type="button" class="rss-btn" id="copy-feed">{t("rss.copyFeed")}</button>
         </div>
         <p class="rss-hint">
-          这是 RSS 订阅源，把上面的地址粘贴到你的阅读器（Feedly、Inoreader、Reeder、NetNewsWire 等）即可订阅更新。下面是最新文章预览。
+          {t("rss.hint")}
         </p>
-        <nav class="rss-themes" aria-label="主题切换">
+        <nav class="rss-themes" aria-label={t("label.themeToggle")}>
           {THEMES.map((t) => <button type="button" class="rss-theme-btn" data-set-theme={t.name}>{t.name}</button>)}
         </nav>
       </header>
@@ -76,9 +76,9 @@ const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toStrin
           ))
         }
       </main>
-      <footer class="rss-footer"><a href="/">← 回到博客首页</a></footer>
+      <footer class="rss-footer"><a href="/">← {t("rss.backHome")}</a></footer>
     </div>
-    <script is:inline>
+    <script is:inline define:vars={{ rssCopyLabel: t("rss.copyFeed"), rssCopiedLabel: t("common.copied") }}>
       (function () {
         function mark() {
           var cur = document.documentElement.getAttribute("data-theme");
@@ -101,8 +101,8 @@ const coverUrl = (image?: string) => (image ? new URL(image, Astro.site).toStrin
           if (ev.target.id === "copy-feed") {
             var url = document.getElementById("feed-url").textContent.trim();
             function done() {
-              ev.target.textContent = "已复制";
-              setTimeout(function () { ev.target.textContent = "复制订阅地址"; }, 1600);
+              ev.target.textContent = rssCopiedLabel;
+              setTimeout(function () { ev.target.textContent = rssCopyLabel; }, 1600);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(url).then(done, done);

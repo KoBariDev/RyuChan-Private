@@ -1,4 +1,5 @@
 import albumsData from "./albums.json";
+import { dateLocale } from "@/i18n/client";
 
 export interface Photo {
     src: string;
@@ -26,7 +27,7 @@ export function generateAlbumId(): string {
 export const albums: AlbumItem[] = albumsData as AlbumItem[];
 
 export const formattedDate = (date: string, formatOpts?: Intl.DateTimeFormatOptions) => {
-    return new Date(date).toLocaleDateString('zh-CN', formatOpts || {
+    return new Date(date).toLocaleDateString(dateLocale(), formatOpts || {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

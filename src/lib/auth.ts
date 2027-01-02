@@ -1,3 +1,4 @@
+import { tc } from '@/i18n/client'
 import { createInstallationToken, getInstallationId, signAppJwt } from './github-client'
 import { GITHUB_CONFIG } from '@/consts'
 import { toast } from 'sonner'
@@ -90,12 +91,12 @@ export async function getAuthToken(): Promise<string> {
 	// 2. 获取私钥（从缓存）
 	const privateKey = useAuthStore.getState().privateKey
 	if (!privateKey) {
-		throw new Error('需要先设置私钥。请使用 useAuth().setPrivateKey()')
+		throw new Error(tc('common.privateKeyRequired'))
 	}
 
 	// 使用单个加载提示替代多个连续提示
 	const toastId = `auth-loading-${Date.now()}`
-	toast.loading('正在进行身份验证...', { id: toastId })
+	toast.loading(tc('common.authenticating'), { id: toastId })
 
 	try {
 		const jwt = signAppJwt(GITHUB_CONFIG.APP_ID, privateKey)

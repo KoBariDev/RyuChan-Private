@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { AppToaster } from './components/app-toaster'
@@ -39,15 +40,15 @@ export default function AboutEditCode({ initialCode }: Props) {
     try {
       const pem = await readFileAsText(file)
       setPrivateKey(pem)
-      toast.success('密钥导入成功')
+      toast.success(tc('common.keyImportSuccess'))
     } catch (e) {
-      toast.error('密钥导入失败')
+      toast.error(tc('common.keyImportFailed'))
     }
   }
 
   const handleSave = async () => {
     if (!isAuth) {
-      toast.error('请先添加 GitHub App 私钥后再保存！')
+      toast.error(tc('common.addKeyFirst'))
       return
     }
     try {
@@ -61,7 +62,7 @@ export default function AboutEditCode({ initialCode }: Props) {
 
   useEffect(() => {
     if (!isAuth) {
-      toast.warning('您当前未配置权限，编辑后无法保存，请先添加密钥。')
+      toast.warning(tc('common.noPermissionWarning'))
     }
   }, [isAuth])
 
@@ -91,37 +92,37 @@ export default function AboutEditCode({ initialCode }: Props) {
             <div className="flex gap-2">
               {isAuth ? (
                 <span className="btn btn-outline border-success/50 btn-sm rounded-xl text-success cursor-default flex gap-1.5 items-center">
-                  <Icon icon="lucide:circle-check" className="w-4 h-4" />密钥已导入
+                  <Icon icon="lucide:circle-check" className="w-4 h-4" />{tc('common.keyImportedFull')}
                 </span>
               ) : (
                 <button
                   onClick={handleImportKey}
                   className="btn btn-outline border-base-300 btn-sm rounded-xl hover:bg-base-200 hover:text-base-content"
                 >
-                  <Icon icon="lucide:key" className="w-4 h-4" />导入密钥
+                  <Icon icon="lucide:key" className="w-4 h-4" />{tc('common.importKey')}
                 </button>
               )}
               <a href="/about" className="btn btn-outline border-base-300 btn-sm rounded-xl hover:bg-base-200 hover:text-base-content">
-                返回
+                {tc('common.back')}
               </a>
               <button
                 onClick={handleSave}
                 disabled={saving}
                 className="btn btn-primary btn-sm rounded-xl font-medium px-6 shadow-lg shadow-primary/20"
               >
-                {saving ? <span className="loading loading-spinner loading-xs" /> : '保存'}
+                {saving ? <span className="loading loading-spinner loading-xs" /> : tc('common.save')}
               </button>
             </div>
           </div>
           <div className="mb-6 text-base-content/50 text-sm flex items-start gap-2 bg-base-200/50 p-4 rounded-xl">
             <Icon icon="lucide:info" className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <p className="leading-relaxed">此输入框直接编辑 Astro 源文件。请注意：由于此环境非 Markdown 编译器，输入纯 Markdown 标签（如 <code># 标题</code>）不会自动被转为网页代码。建议直接使用 HTML 标签书写内容，并将普通文本包裹在 <code>&lt;div class="prose dark:prose-invert max-w-none"&gt;</code> 内，以获取优雅的原生排版。</p>
+            <p className="leading-relaxed">{tc('common.aboutEditHint1')}<code>{tc('common.aboutEditExample')}</code>{tc('common.aboutEditHint2')}<code>&lt;div class="prose dark:prose-invert max-w-none"&gt;</code>{tc('common.aboutEditHint3')}</p>
           </div>
           <div className="bg-base-200/40 border border-base-200 rounded-xl p-4 md:p-6 transition-colors focus-within:border-primary/30 focus-within:bg-base-200/60 shadow-inner">
             <textarea
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="在此编辑卡片内部内容..."
+              placeholder={tc('common.aboutEditPlaceholder')}
               className="w-full h-[650px] resize-none rounded-xl bg-transparent p-2 text-lg font-medium leading-relaxed focus:outline-none"
               spellCheck={false}
             />

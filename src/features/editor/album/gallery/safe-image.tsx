@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useRef, useState } from 'react'
 import ImageOff from 'lucide-react/dist/esm/icons/image-off'
@@ -29,7 +30,7 @@ const retrySrc = (src: string) => {
  * 相册统一图片：进入视口附近才请求，显示的是客户端生成的小图
  * （见 thumb-cache，原图不进网格解码），加载淡入，失败重试一次后占位。
  */
-export function SafeImage({ src, alt = '照片', className, thumbWidth = 800, eager = false, priority = false, onLoad }: SafeImageProps) {
+export function SafeImage({ src, alt = tc('album.photo'), className, thumbWidth = 800, eager = false, priority = false, onLoad }: SafeImageProps) {
   const [failed, setFailed] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -91,11 +92,11 @@ export function SafeImage({ src, alt = '照片', className, thumbWidth = 800, ea
     return (
       <span
         role="img"
-        aria-label={`${alt}（加载失败）`}
+        aria-label={tc('album.loadFailedAlt', { alt })}
         className={`flex aspect-[4/3] flex-col items-center justify-center gap-1.5 bg-base-200 text-base-content/40 ${className || ''}`}
       >
         <ImageOff className="h-5 w-5" />
-        <span className="text-[11px]">图片加载失败</span>
+        <span className="text-[11px]">{tc('album.imageLoadFailed')}</span>
       </span>
     )
   }

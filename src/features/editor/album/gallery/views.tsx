@@ -1,4 +1,5 @@
 'use client'
+import { tc, dateLocale } from '@/i18n/client'
 
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
@@ -85,7 +86,7 @@ function MasonryCard({ item, index, isEditMode, onOpen, onDelete, onUpdateDescri
       <div onClick={onOpen} className="relative cursor-pointer overflow-hidden bg-base-200/50">
         <SafeImage
           src={item.url}
-          alt={item.title || '照片'}
+          alt={item.title || tc('album.photo')}
           className="block h-auto w-full select-none object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -168,10 +169,10 @@ export function MasonryView({ items, resetKey, isEditMode, locate, onOpenIndex, 
 /* ---------------- 时间轴 ---------------- */
 
 const formatMonthKey = (date?: string) => {
-  if (!date) return '未分类'
+  if (!date) return tc('album.uncategorized')
   const d = new Date(date)
-  if (Number.isNaN(d.getTime())) return '未分类'
-  return `${d.getFullYear()} 年 ${String(d.getMonth() + 1).padStart(2, '0')} 月`
+  if (Number.isNaN(d.getTime())) return tc('album.uncategorized')
+  return new Intl.DateTimeFormat(dateLocale(), { year: 'numeric', month: '2-digit' }).format(d)
 }
 
 export function TimelineView({ items, resetKey, isEditMode, locate, onOpenIndex, onDelete, onUpdateDescription }: ViewProps) {
@@ -202,7 +203,7 @@ export function TimelineView({ items, resetKey, isEditMode, locate, onOpenIndex,
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-semibold tabular-nums tracking-tight text-base-content">{group.monthLabel}</h2>
             <span className="h-px flex-1 bg-base-300/70" />
-            <span className="text-xs tabular-nums text-base-content/50">{group.entries.length} 张照片</span>
+            <span className="text-xs tabular-nums text-base-content/50">{tc('album.monthPhotoCount', { count: group.entries.length })}</span>
           </div>
 
           <div className="relative ml-2 space-y-5 before:absolute before:bottom-3 before:left-0 before:top-3 before:w-px before:bg-gradient-to-b before:from-primary/50 before:via-base-300 before:to-transparent sm:ml-3">
@@ -228,7 +229,7 @@ export function TimelineView({ items, resetKey, isEditMode, locate, onOpenIndex,
                       >
                         <SafeImage
                           src={item.url}
-                          alt={item.title || '照片'}
+                          alt={item.title || tc('album.photo')}
                           className="block max-h-72 w-full select-none object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
@@ -250,9 +251,9 @@ export function TimelineView({ items, resetKey, isEditMode, locate, onOpenIndex,
                           <>
                             {item.title && <p className="text-base font-semibold leading-snug text-base-content">{item.title}</p>}
                             {item.description ? (
-                              <p className="whitespace-pre-wrap text-sm leading-relaxed text-base-content/80 sm:text-[15px]">{item.description}</p>
+                              <p className="whitespace-pre-wrap text-sm leading-relaxed text-base-content/80">{item.description}</p>
                             ) : (
-                              !item.title && <p className="text-xs italic text-base-content/40">没有写下文字，让画面自己说话。</p>
+                              !item.title && <p className="text-xs italic text-base-content/40">{tc('album.noText')}</p>
                             )}
                           </>
                         )}
@@ -312,7 +313,7 @@ export function JustifiedView({ items, resetKey, isEditMode, locate, onOpenIndex
             >
               <SafeImage
                 src={item.url}
-                alt={item.title || '照片'}
+                alt={item.title || tc('album.photo')}
                 onLoad={(e) => handleImageLoad(item.url, e)}
                 className="h-full w-full select-none object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />

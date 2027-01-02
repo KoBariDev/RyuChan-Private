@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useAuthStore } from '@/features/editor/hooks/use-auth'
 import { KJUR, KEYUTIL } from 'jsrsasign'
@@ -23,7 +24,7 @@ function handle401Error(): void {
 }
 
 function handle422Error(): void {
-	toast.error('操作太快了，请操作慢一点')
+	toast.error(tc('common.tooFast'))
 }
 
 export function toBase64Utf8(input: string): string {

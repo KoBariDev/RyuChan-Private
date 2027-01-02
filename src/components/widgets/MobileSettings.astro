@@ -1,7 +1,7 @@
 ---
 import { THEMES } from "@/lib/themes";
 import { Icon } from "astro-icon/components";
-import { SITE_THEME } from "@config";
+import { SITE_THEME, t } from "@config";
 
 const themes = THEMES;
 ---
@@ -65,7 +65,7 @@ const themes = THEMES;
       <a href="/config" class="flex justify-between items-center p-2 hover:bg-base-300 rounded-lg w-full">
         <div class="flex items-center gap-2">
           <Icon name="material-symbols:settings-outline" class="w-5 h-5" />
-          <span class="font-medium">站点配置</span>
+          <span class="font-medium">{t("common.siteConfig")}</span>
         </div>
       </a>
     </li>
