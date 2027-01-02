@@ -554,6 +554,7 @@ export function createConfigSections(ctx: any) {
                     <TextField label="Base URL" mono span value={cfg.umami?.baseUrl || ''} onChange={v => up('umami.baseUrl', v)} placeholder="https://cloud.umami.is" />
                     <TextField label="Website ID" mono value={cfg.umami?.websiteId || ''} onChange={v => up('umami.websiteId', v)} />
                     <TextField label="Share ID" mono value={cfg.umami?.shareId || ''} onChange={v => up('umami.shareId', v)} />
+                    <TextField label={tc('config.dashboardUrl')} mono span value={cfg.umami?.dashboardUrl || ''} onChange={v => up('umami.dashboardUrl', v)} placeholder={tc('config.dashboardUrlPlaceholder')} />
                     <TextField label={tc('config.timezone')} mono value={cfg.umami?.timezone || ''} onChange={v => up('umami.timezone', v)} placeholder="Asia/Shanghai" />
                     {/* 启用开关放区块右下角空位，靠左对齐 */}
                     <div className="flex justify-start">

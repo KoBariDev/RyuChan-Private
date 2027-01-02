@@ -903,8 +903,9 @@ html .home-side-widgets .card-base.card-base {
 .rail-stats-pop {
   position: fixed; left: calc(var(--rail-w-open) + 26px); top: 50%;
   transform: translateY(-50%);
-  z-index: 60; display: flex; gap: 22px;
-  padding: 16px 20px; border-radius: 20px;
+  z-index: 60; display: flex; flex-direction: column; gap: 10px;
+  width: min(264px, calc(100vw - 124px));
+  padding: 14px 16px 10px; border-radius: 18px;
   background: oklch(var(--b1) / 0.88); backdrop-filter: blur(16px);
   border: 1px solid oklch(var(--bc) / 0.1);
   box-shadow: 0 16px 40px rgba(30, 60, 110, 0.18);
@@ -912,10 +913,19 @@ html .home-side-widgets .card-base.card-base {
 }
 .rail-stats-pop[hidden] { display: none; }
 .rail-stats-pop b {
-  display: block; font-size: 1.3rem; font-weight: 800;
+  display: block; font-size: 1.15rem; line-height: 1.25; font-weight: 800;
   color: oklch(var(--p)); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.rail-stats-pop span { font-size: 12px; color: oklch(var(--bc) / 0.55); }
+.rail-stats-pop span { display: block; margin-top: 1px; font-size: 11px; color: oklch(var(--bc) / 0.55); }
+.rail-stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rail-stats-dashboard {
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+  padding: 8px 0 2px; border-top: 1px solid oklch(var(--bc) / 0.1);
+  font-size: 13px; font-weight: 600; color: oklch(var(--p));
+  text-decoration: none; transition: color 0.15s ease;
+}
+.rail-stats-dashboard:hover { color: oklch(var(--pf, var(--p))); opacity: 0.8; }
 [data-rail-side="right"] .rail-stats-pop {
   left: auto; right: calc(var(--rail-w-open) + 26px);
 }

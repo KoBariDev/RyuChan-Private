@@ -2,6 +2,16 @@
   // 缓存前缀，后面会拼接 shareId
   const cacheKeyPrefix = 'umami-share-cache-';
   const cacheTTL = 3600_000; // 1h
+  const fetchTimeout = 8000; // 请求超时 8 秒，走现有失败路径
+
+  // 带超时的 fetch，超时抛错
+  function fetchWithTimeout(url, options) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), fetchTimeout);
+    return fetch(url, { ...options, signal: controller.signal }).finally(() =>
+      clearTimeout(timer)
+    );
+  }
 
   async function fetchShareData(baseUrl, shareId) {
     const key = cacheKeyPrefix + shareId;
@@ -10,15 +20,13 @@
       try {
         const parsed = JSON.parse(cached);
         if (Date.now() - parsed.timestamp < cacheTTL) {
-          console.log('[Umami] Using cached token for', shareId);
           return parsed.value;
         }
       } catch {
         localStorage.removeItem(key);
       }
     }
-    console.log('[Umami] Fetching new token for', shareId);
-    const res = await fetch(`${baseUrl}/api/share/${shareId}`);
+    const res = await fetchWithTimeout(`${baseUrl}/api/share/${shareId}`);
     if (!res.ok) {
       throw new Error('获取 Umami 分享信息失败');
     }
@@ -51,6 +59,27 @@
     delete global.__umamiSharePromise;
   };
 
+  // 带分享鉴权的 GET，401 时清 token 缓存重试一次
+  async function shareFetch(baseUrl, shareId, pathAndQuery, isRetry = false) {
+    const { websiteId, token } = await global.getUmamiShareData(baseUrl, shareId);
+    const res = await fetchWithTimeout(`${baseUrl}/api/websites/${websiteId}${pathAndQuery}`, {
+      headers: {
+        'x-umami-share-token': token,
+        // Umami v3 分享上下文头，缺了会 401
+        'x-umami-share-context': '1'
+      }
+    });
+    if (!res.ok) {
+      if (res.status === 401 && !isRetry) {
+        console.warn('[Umami] Token expired or invalid, retrying...');
+        global.clearUmamiShareCache(shareId);
+        return shareFetch(baseUrl, shareId, pathAndQuery, true);
+      }
+      throw new Error('获取统计数据失败: ' + res.status);
+    }
+    return res.json();
+  }
+
   /**
    * 获取 Umami 统计数据
    * @param {string} baseUrl
@@ -59,43 +88,60 @@
    * @returns {Promise<any>}
    */
   global.fetchUmamiStats = async function (baseUrl, shareId, queryParams) {
-    async function doFetch(isRetry = false) {
-      const { websiteId, token } = await global.getUmamiShareData(baseUrl, shareId);
-      const currentTimestamp = Date.now();
-      
-      // 构建参数，移除默认的 unit: 'hour'，只在 queryParams 没有指定时使用默认值
-      const params = new URLSearchParams({
-        startAt: 0,
-        endAt: currentTimestamp,
-        // unit: 'hour', // 暂时移除，视情况而定
-        timezone: 'Asia/Shanghai',
-        compare: false,
-        ...queryParams
-      });
-      
-      const statsUrl = `${baseUrl}/api/websites/${websiteId}/stats?${params.toString()}`;
-      console.log('[Umami] Fetching stats:', statsUrl);
-      
-      const res = await fetch(statsUrl, {
-        headers: {
-          'x-umami-share-token': token
-        }
-      });
-
-      if (!res.ok) {
-        if (res.status === 401 && !isRetry) {
-          console.warn('[Umami] Token expired or invalid, retrying...');
-          global.clearUmamiShareCache(shareId);
-          return doFetch(true);
-        }
-        throw new Error('获取统计数据失败: ' + res.status);
-      }
-
-      const json = await res.json();
-      return json;
+    // Umami v3 的 compare 只接受 prev|yoy，传 false 会 400；仅透传合法值
+    const { compare, ...restParams } = queryParams || {};
+    const params = new URLSearchParams({
+      startAt: 0,
+      endAt: Date.now(),
+      timezone: 'Asia/Shanghai',
+      ...restParams
+    });
+    if (compare === 'prev' || compare === 'yoy') {
+      params.set('compare', compare);
     }
-
-    return doFetch();
+    return shareFetch(baseUrl, shareId, `/stats?${params.toString()}`);
   };
 
+  /**
+   * 一次请求拿全部路径的浏览量与访客数（metrics/expanded）
+   * @returns {Promise<Map<string, {pageViews: number, visitors: number}>>}
+   *          key 为去掉尾斜杠的路径，如 /blog/ash3
+   */
+  global.fetchUmamiPathMetrics = function (baseUrl, shareId, queryParams) {
+    if (!global.__umamiPathMetricsPromise) {
+      const params = new URLSearchParams({
+        type: 'path',
+        startAt: 0,
+        endAt: Date.now(),
+        timezone: (queryParams && queryParams.timezone) || 'Asia/Shanghai',
+        limit: 1000
+      });
+      global.__umamiPathMetricsPromise = shareFetch(
+        baseUrl,
+        shareId,
+        `/metrics/expanded?${params.toString()}`
+      )
+        .then((rows) => {
+          const map = new Map();
+          for (const row of Array.isArray(rows) ? rows : []) {
+            // 同一路径带/不带尾斜杠是两行，合并
+            const path = String(row.name || '').replace(/\/+$/, '') || '/';
+            const prev = map.get(path) || { pageViews: 0, visitors: 0 };
+            prev.pageViews += Number(row.pageviews) || 0;
+            prev.visitors += Number(row.visitors) || 0;
+            map.set(path, prev);
+          }
+          return map;
+        })
+        .catch((err) => {
+          delete global.__umamiPathMetricsPromise;
+          throw err;
+        });
+    }
+    return global.__umamiPathMetricsPromise;
+  };
+
+  // 就绪通知：组件监听 ryuchan:umami-ready，或查 __ryuchanUmamiReady 标志
+  global.__ryuchanUmamiReady = true;
+  document.dispatchEvent(new CustomEvent('ryuchan:umami-ready'));
 })(window);

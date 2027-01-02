@@ -272,47 +272,48 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
       }
     }
           
-    // 2. 缓存不存在或已过期，发起新请求
-    const checkInterval = setInterval(async () => {
-      if (typeof window.fetchUmamiStats === 'function') {
-        clearInterval(checkInterval);
-        try {
-          const stats = await window.fetchUmamiStats(umamiConfig.baseUrl, umamiConfig.shareId, {
-            timezone: umamiConfig.timezone
-          });
-          
-          statsData = { 
-            pageviews: (typeof stats.pageviews === 'object' ? stats.pageviews.value : stats.pageviews) || 0, 
-            visitors: (typeof stats.visitors === 'object' ? stats.visitors.value : stats.visitors) || 0 
-          };
-
-          // 存入缓存，包含当前时间戳
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({
-            data: statsData,
-            timestamp: Date.now()
-          }));
-          
-          updateStatsDisplay();
-        } catch (error) {  
-          console.error('获取全站统计失败:', error);  
-          statsData = { error: true };  
-          updateStatsDisplay();  
-        }  
+    // 2. 缓存不存在或已过期，发起新请求（等 umami-share.js 就绪，不轮询）
+    const run = async () => {
+      try {
+        const stats = await window.fetchUmamiStats(umamiConfig.baseUrl, umamiConfig.shareId, {
+          timezone: umamiConfig.timezone
+        });
+        statsData = {
+          pageviews: (typeof stats.pageviews === 'object' ? stats.pageviews.value : stats.pageviews) || 0,
+          visitors: (typeof stats.visitors === 'object' ? stats.visitors.value : stats.visitors) || 0
+        };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+          data: statsData,
+          timestamp: Date.now()
+        }));
+        updateStatsDisplay();
+      } catch (error) {
+        console.error('获取全站统计失败:', error);
+        statsData = { error: true };
+        updateStatsDisplay();
       }
-    }, 100);
-
-    // Stop checking after 10 seconds
-    setTimeout(() => clearInterval(checkInterval), 10000);
+    };
+    if (window.__ryuchanUmamiReady && typeof window.fetchUmamiStats === 'function') run();
+    else document.addEventListener('ryuchan:umami-ready', run, { once: true });
   }  
     
-  // 更新统计显示  
+  // 数字缩写：21409 -> 21.4k，6744 -> 6.7k，1234567 -> 1.2M，<1000 原样
+  // 统计卡从这里的文本复制，三处显示一致
+  function formatCount(n) {
+    const v = Number(n) || 0;
+    if (v < 1000) return String(v);
+    if (v < 1000000) return (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  }
+
+  // 更新统计显示
   function updateStatsDisplay() {  
     const viewsElement = document.getElementById('site-views');
     const visitorsElement = document.getElementById('site-visitors');
     
     if (statsData && !statsData.error) {  
-      if (viewsElement) viewsElement.textContent = statsData.pageviews;
-      if (visitorsElement) visitorsElement.textContent = statsData.visitors;
+      if (viewsElement) viewsElement.textContent = formatCount(statsData.pageviews);
+      if (visitorsElement) visitorsElement.textContent = formatCount(statsData.visitors);
     } else if (statsData && statsData.error) {
        if (viewsElement) viewsElement.textContent = '-';
        if (visitorsElement) visitorsElement.textContent = '-';

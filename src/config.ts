@@ -151,6 +151,7 @@ export interface UmamiConfig {
   enable: boolean;
   baseUrl: string;
   shareId: string;
+  dashboardUrl: string;
   websiteId: string;
   timezone: string;
 }
@@ -160,6 +161,7 @@ export const umamiConfig: UmamiConfig = {
   enable: config.umami?.enable ?? false,
   baseUrl: config.umami?.baseUrl ?? "https://umami.acofork.com",
   shareId: config.umami?.shareId ?? "CdkXbGgZr6ECKOyK",
+  dashboardUrl: config.umami?.dashboardUrl ?? "",
   websiteId: config.umami?.websiteId ?? "",
   timezone: config.umami?.timezone ?? "Asia/Shanghai",
 };

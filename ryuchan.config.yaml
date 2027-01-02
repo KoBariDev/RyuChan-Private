@@ -173,6 +173,7 @@ umami:
   shareId: d62IQPHZDlNtHfC6
   websiteId: 01923022-a812-4369-b896-862fa37d32b1
   timezone: Asia/Shanghai
+  dashboardUrl: ''
 user:
   name: KoBariDev
   description: Ciallo～(∠・ω<)⌒★
