@@ -322,7 +322,7 @@ code {
   }
 }
 
-/* 代码块右上角浮动复制图标：鼠标 hover 显示，触摸设备常显淡色 */
+/* 代码块右上角浮动复制图标：默认隐藏，鼠标 hover / 触屏点击代码块（.copy-show）/ 键盘聚焦时显示 */
 .btn-copy,
 .ryuchan-code-copy-btn {
   position: absolute;
@@ -339,28 +339,24 @@ code {
   color: oklch(var(--bc) / 0.8);
   cursor: pointer;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.2s, background-color 0.2s, color 0.2s;
 }
 .ryuchan-code:hover .btn-copy,
 .ryuchan-code-block:hover .ryuchan-code-copy-btn,
+.ryuchan-code.copy-show .btn-copy,
+.ryuchan-code-block.copy-show .ryuchan-code-copy-btn,
 .btn-copy:focus-visible,
-.ryuchan-code-copy-btn:focus-visible {
+.ryuchan-code-copy-btn:focus-visible,
+.btn-copy.copy-success,
+.ryuchan-code-copy-btn.copy-success {
   opacity: 1;
+  pointer-events: auto;
 }
 .btn-copy:hover,
 .ryuchan-code-copy-btn:hover {
   background: oklch(var(--b2));
   color: oklch(var(--bc));
-}
-@media (hover: none) {
-  .btn-copy,
-  .ryuchan-code-copy-btn {
-    opacity: 0.35;
-  }
-  .btn-copy.copy-success,
-  .ryuchan-code-copy-btn.copy-success {
-    opacity: 1;
-  }
 }
 
 // Shared components and styles for blog pages
