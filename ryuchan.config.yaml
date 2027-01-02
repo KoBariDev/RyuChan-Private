@@ -168,7 +168,7 @@ github:
   appId: 2697481
   encryptKey: KoBariDevYa
 umami:
-  enable: false
+  enable: true
   baseUrl: https://umami.131714.xyz
   shareId: d62IQPHZDlNtHfC6
   websiteId: 01923022-a812-4369-b896-862fa37d32b1
