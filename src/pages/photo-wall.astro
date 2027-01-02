@@ -1,21 +1,22 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
+import { t } from "@config";
 import AlbumGallery from "@/features/editor/album/gallery/AlbumGallery";
 import AlbumToolbar from "@/features/editor/album/AlbumToolbar";
 ---
 
-<BaseLayout title="相册" description="记录生活中的美好瞬间" isIndexed={false}>
+<BaseLayout title={t("album.title")} description={t("album.subtitle")} isIndexed={false}>
   <div class="mb-8">
     <div class="flex items-center justify-between mb-4">
       <h1 class="text-3xl md:text-4xl font-bold flex items-center gap-3">
         <Icon name="lucide:camera" class="text-primary" />
-        <span>相册</span>
+        <span>{t("album.title")}</span>
       </h1>
       <AlbumToolbar client:only="react" />
     </div>
     <p class="text-base-content/60 text-lg">
-      记录生活中的美好瞬间，每一张照片都承载着珍贵的回忆。
+      {t("album.description")}
     </p>
   </div>
 

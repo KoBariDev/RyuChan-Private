@@ -1,5 +1,5 @@
 ---  
-import { USER_AVATAR, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig, USER_DESCRIPTION, USER_NAME, WEATHER_CONFIG } from "../../config";
+import { USER_AVATAR, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig, USER_DESCRIPTION, USER_NAME, WEATHER_CONFIG, t } from "../../config";
 import WeatherBar from "./WeatherBar.astro";  
 import { Icon } from "astro-icon/components";   
 import { Image } from "astro:assets";  
@@ -119,14 +119,14 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
           <div class="text-center">
               <div class="text-xs text-base-content/50 mb-1 flex items-center justify-center gap-1">
                   <Icon name="material-symbols:visibility-outline" class="text-base text-primary"></Icon>
-                  <span class="text-xs">访问量</span>
+                  <span class="text-xs">{t("common.views")}</span>
               </div>
               <div id="site-views" class="font-bold text-lg text-base-content">-</div>
           </div>
           <div class="text-center border-l border-base-content/20">
               <div class="text-xs text-base-content/50 mb-1 flex items-center justify-center gap-1">
                   <Icon name="material-symbols:person" class="text-base text-primary"></Icon>
-                  <span class="text-xs">访客数</span>
+                  <span class="text-xs">{t("common.visitors")}</span>
               </div>
               <div id="site-visitors" class="font-bold text-lg text-base-content">-</div>
           </div>
@@ -140,7 +140,7 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
 <!-- 第二个盒子：分类列表 -->  
 <div class="card-base p-3 mb-4">  
   <div class="font-bold transition text-lg text-base-content relative ml-4 mb-2 before:w-1 before:h-4 before:rounded-md before:bg-primary before:absolute before:left-[-16px] before:top-[5.5px]">  
-    分类  
+    {t("label.categoryPage")}  
   </div>  
     
   <div id="categories" class="collapse-wrapper px-2 overflow-hidden" style="--collapsedHeight: 7.5rem;" data-pagefind-ignore>  
@@ -184,10 +184,10 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
     <div class="expand-btn px-2 -mb-2">  
       <button class="btn btn-ghost rounded-lg w-full h-9" id="expand-categories">  
         <div class="text-primary flex items-center justify-center" id="categories-more">  
-          <Icon name="lucide:chevron-down" class="w-5 h-5 mr-1" /> 更多  
+          <Icon name="lucide:chevron-down" class="w-5 h-5 mr-1" /> {t("common.more")}  
         </div>
         <div class="text-primary flex items-center justify-center hidden" id="categories-collapse" style="display: none;">  
-          <Icon name="lucide:chevron-up" class="w-5 h-5 mr-1" /> 收起  
+          <Icon name="lucide:chevron-up" class="w-5 h-5 mr-1" /> {t("common.collapse")}  
         </div>  
       </button>  
     </div>  
@@ -197,7 +197,7 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
 <!-- 第三个盒子：标签列表 -->  
 <div class="card-base p-3">  
   <div class="font-bold transition text-lg text-base-content relative ml-4 mb-2 before:w-1 before:h-4 before:rounded-md before:bg-primary before:absolute before:left-[-16px] before:top-[5.5px]">  
-    标签  
+    {t("label.tagPage")}  
   </div>  
     
   <div id="tags" class="collapse-wrapper px-2 overflow-hidden" style="--collapsedHeight: 7.5rem;" data-pagefind-ignore>  
@@ -226,10 +226,10 @@ tagEntries.sort((a, b) => b[1] - a[1]); // 按使用频率排序
     <div class="expand-btn px-2 -mb-2">  
       <button class="btn btn-ghost rounded-lg w-full h-9" id="expand-tags">  
         <div class="text-primary flex items-center justify-center" id="tags-more">  
-          <Icon name="lucide:chevron-down" class="w-5 h-5 mr-1" /> 更多  
+          <Icon name="lucide:chevron-down" class="w-5 h-5 mr-1" /> {t("common.more")}  
         </div>
         <div class="text-primary flex items-center justify-center hidden" id="tags-collapse" style="display: none;">  
-          <Icon name="lucide:chevron-up" class="w-5 h-5 mr-1" /> 收起  
+          <Icon name="lucide:chevron-up" class="w-5 h-5 mr-1" /> {t("common.collapse")}  
         </div>  
       </button>  
     </div>  

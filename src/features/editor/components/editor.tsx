@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useWriteStore } from '../stores/write-store'
 import { INIT_DELAY } from '@/consts'
+import { tc } from '@/i18n/client'
 import { useRef, useState } from 'react'
 import Undo2 from 'lucide-react/dist/esm/icons/undo-2';
 import Redo2 from 'lucide-react/dist/esm/icons/redo-2';
@@ -169,7 +170,7 @@ export function WriteEditor() {
 
 
 	// 格式工具栏（参考 YYsuni 2025-blog 编辑器）
-	const wrapSelection = (before: string, after = before, placeholder = '文本') => {
+	const wrapSelection = (before: string, after = before, placeholder = tc('editor.wrapPlaceholder')) => {
 		const textarea = textareaRef.current
 		if (!textarea) return
 		const { selectionStart, selectionEnd, value } = textarea
@@ -193,23 +194,23 @@ export function WriteEditor() {
 
 	// 全部 MDX 组件模板（发布时自动注入 import，编辑框内不写 import）
 	const mdxComponents: { name: string; label: string; template: string }[] = [
-		{ name: 'Info', label: '信息提示', template: '\n<Info>提示内容</Info>\n' },
-		{ name: 'Warning', label: '警告提示', template: '\n<Warning>警告内容</Warning>\n' },
-		{ name: 'Success', label: '成功提示', template: '\n<Success>成功内容</Success>\n' },
-		{ name: 'Error', label: '错误提示', template: '\n<Error>错误内容</Error>\n' },
-		{ name: 'Collapse', label: '折叠框', template: '\n<Collapse title="展开查看">\n隐藏内容\n</Collapse>\n' },
-		{ name: 'TocCollapse', label: '目录折叠', template: '\n<TocCollapse headings={[]} title="目录" />\n' },
-		{ name: 'Kbd', label: '键盘按键', template: '<Kbd>Ctrl</Kbd>' },
-		{ name: 'Diff', label: '图片对比', template: '\n<Diff l="/image/before.webp" r="/image/after.webp" />\n' },
-		{ name: 'LinkCard', label: '链接卡片', template: '\n<LinkCard title="标题" desc="简介" url="https://example.com" />\n' },
-		{ name: 'FeatureCard', label: '特性卡片', template: '\n<FeatureCard title="标题" description="简介" icon="lucide:sparkles" />\n' },
-		{ name: 'FriendCard', label: '友链卡片', template: '\n<FriendCard name="名字" avatar="https://example.com/avatar.png" description="简介" url="https://example.com" />\n' },
-		{ name: 'NavigationCard', label: '导航卡片', template: '\n<NavigationCard name="名字" avatar="https://example.com/avatar.png" description="简介" url="https://example.com" category="分类" />\n' },
-		{ name: 'ProjectCard', label: '项目卡片', template: '\n<ProjectCard name="项目名" avatar="https://example.com/avatar.png" description="简介" url="https://example.com" />\n' },
-		{ name: 'RepositoryCard', label: '仓库卡片', template: '\n<RepositoryCard repo="username/repo" />\n' },
-		{ name: 'Showcase', label: '展示链接', template: '\n<Showcase name="名称" url="https://example.com" />\n' },
-		{ name: 'GitHubStats', label: 'GitHub 统计', template: '\n<GitHubStats username="kobaridev" />\n' },
-		{ name: 'TimeLine', label: '时间线', template: '\n<TimeLine items={[{ year: "2025", event: "事件" }, { year: "2026", event: "事件" }]} />\n' }
+		{ name: 'Info', label: tc('editor.mdxInfo'), template: `\n<Info>${tc('editor.mdxInfoContent')}</Info>\n` },
+		{ name: 'Warning', label: tc('editor.mdxWarning'), template: `\n<Warning>${tc('editor.mdxWarningContent')}</Warning>\n` },
+		{ name: 'Success', label: tc('editor.mdxSuccess'), template: `\n<Success>${tc('editor.mdxSuccessContent')}</Success>\n` },
+		{ name: 'Error', label: tc('editor.mdxError'), template: `\n<Error>${tc('editor.mdxErrorContent')}</Error>\n` },
+		{ name: 'Collapse', label: tc('editor.mdxCollapse'), template: `\n<Collapse title="${tc('editor.mdxCollapseTitle')}">\n${tc('editor.mdxCollapseContent')}\n</Collapse>\n` },
+		{ name: 'TocCollapse', label: tc('editor.mdxTocCollapse'), template: `\n<TocCollapse headings={[]} title="${tc('label.tableOfContents')}" />\n` },
+		{ name: 'Kbd', label: tc('editor.mdxKbd'), template: '<Kbd>Ctrl</Kbd>' },
+		{ name: 'Diff', label: tc('editor.mdxDiff'), template: '\n<Diff l="/image/before.webp" r="/image/after.webp" />\n' },
+		{ name: 'LinkCard', label: tc('editor.mdxLinkCard'), template: `\n<LinkCard title="${tc('editor.titlePlaceholder')}" desc="${tc('editor.mdxCardDesc')}" url="https://example.com" />\n` },
+		{ name: 'FeatureCard', label: tc('editor.mdxFeatureCard'), template: `\n<FeatureCard title="${tc('editor.titlePlaceholder')}" description="${tc('editor.mdxCardDesc')}" icon="lucide:sparkles" />\n` },
+		{ name: 'FriendCard', label: tc('editor.mdxFriendCard'), template: `\n<FriendCard name="${tc('editor.mdxName')}" avatar="https://example.com/avatar.png" description="${tc('editor.mdxCardDesc')}" url="https://example.com" />\n` },
+		{ name: 'NavigationCard', label: tc('editor.mdxNavigationCard'), template: `\n<NavigationCard name="${tc('editor.mdxName')}" avatar="https://example.com/avatar.png" description="${tc('editor.mdxCardDesc')}" url="https://example.com" category="${tc('label.categoryCard')}" />\n` },
+		{ name: 'ProjectCard', label: tc('editor.mdxProjectCard'), template: `\n<ProjectCard name="${tc('editor.mdxProjectName')}" avatar="https://example.com/avatar.png" description="${tc('editor.mdxCardDesc')}" url="https://example.com" />\n` },
+		{ name: 'RepositoryCard', label: tc('editor.mdxRepositoryCard'), template: '\n<RepositoryCard repo="username/repo" />\n' },
+		{ name: 'Showcase', label: tc('editor.mdxShowcase'), template: `\n<Showcase name="${tc('editor.mdxName')}" url="https://example.com" />\n` },
+		{ name: 'GitHubStats', label: tc('editor.mdxGitHubStats'), template: '\n<GitHubStats username="kobaridev" />\n' },
+		{ name: 'TimeLine', label: tc('editor.mdxTimeLine'), template: `\n<TimeLine items={[{ year: "2025", event: "${tc('editor.mdxTimeLineEvent')}" }, { year: "2026", event: "${tc('editor.mdxTimeLineEvent')}" }]} />\n` }
 	]
 	const [componentMenuOpen, setComponentMenuOpen] = useState(false)
 	const [componentMenuPos, setComponentMenuPos] = useState({ top: 0, left: 0 })
@@ -227,47 +228,47 @@ export function WriteEditor() {
 			<div className='mb-4 flex shrink-0 flex-col md:flex-row gap-4'>
 				<input
 					type='text'
-					placeholder='标题'
+					placeholder={tc('editor.titlePlaceholder')}
 					className='input input-bordered w-full md:flex-1 bg-base-100 focus:input-primary transition-all h-12 p-4 rounded-lg text-base font-medium'
 					value={form.title}
 					onChange={e => updateForm({ title: e.target.value })}
 				/>
 				<input
 					type='text'
-					placeholder='slug（xx-xx）'
+					placeholder={tc('editor.slugPlaceholder')}
 					className='input input-bordered w-full md:w-[200px] bg-base-100 focus:input-primary transition-all h-12 p-4 rounded-lg text-base font-medium'
 					value={form.slug}
 					onChange={e => updateForm({ slug: e.target.value.toLowerCase() })}
 				/>
 			</div>
 			<div className='mb-2 flex shrink-0 flex-nowrap overflow-x-auto items-center gap-0.5 border-b border-base-200 pb-2'>
-				<button type='button' title='撤销' aria-label='撤销' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => document.execCommand('undo')}><Undo2 {...iconProps} /></button>
-				<button type='button' title='重做' aria-label='重做' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => document.execCommand('redo')}><Redo2 {...iconProps} /></button>
+				<button type='button' title={tc('editor.undo')} aria-label={tc('editor.undo')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => document.execCommand('undo')}><Undo2 {...iconProps} /></button>
+				<button type='button' title={tc('editor.redo')} aria-label={tc('editor.redo')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => document.execCommand('redo')}><Redo2 {...iconProps} /></button>
 				{divider}
 				{[Heading1, Heading2, Heading3, Heading4].map((Icon, i) => (
-					<button key={i} type='button' title={`标题 ${i + 1}`} aria-label={`标题 ${i + 1}`} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('#'.repeat(i + 1) + ' ')}>
+					<button key={i} type='button' title={tc('editor.headingLevel', { level: i + 1 })} aria-label={tc('editor.headingLevel', { level: i + 1 })} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('#'.repeat(i + 1) + ' ')}>
 						<Icon {...iconProps} />
 					</button>
 				))}
 				{divider}
-				<button type='button' title='粗体' aria-label='粗体' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('**')}><Bold {...iconProps} /></button>
-				<button type='button' title='斜体' aria-label='斜体' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('*')}><Italic {...iconProps} /></button>
-				<button type='button' title='删除线' aria-label='删除线' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('~~')}><Strikethrough {...iconProps} /></button>
-				<button type='button' title='行内代码' aria-label='行内代码' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('`', '`', 'code')}><Code {...iconProps} /></button>
-				<button type='button' title='链接' aria-label='链接' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('[', '](https://)', '链接文字')}><Link {...iconProps} /></button>
+				<button type='button' title={tc('editor.bold')} aria-label={tc('editor.bold')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('**')}><Bold {...iconProps} /></button>
+				<button type='button' title={tc('editor.italic')} aria-label={tc('editor.italic')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('*')}><Italic {...iconProps} /></button>
+				<button type='button' title={tc('editor.strikethrough')} aria-label={tc('editor.strikethrough')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('~~')}><Strikethrough {...iconProps} /></button>
+				<button type='button' title={tc('editor.inlineCode')} aria-label={tc('editor.inlineCode')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('`', '`', 'code')}><Code {...iconProps} /></button>
+				<button type='button' title={tc('editor.link')} aria-label={tc('editor.link')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('[', '](https://)', tc('editor.linkTextPlaceholder'))}><Link {...iconProps} /></button>
 				{divider}
-				<button type='button' title='无序列表' aria-label='无序列表' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('- ')}><List {...iconProps} /></button>
-				<button type='button' title='有序列表' aria-label='有序列表' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('1. ')}><ListOrdered {...iconProps} /></button>
-				<button type='button' title='引用' aria-label='引用' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('> ')}><Quote {...iconProps} /></button>
-				<button type='button' title='代码块' aria-label='代码块' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('```\n', '\n```', 'code')}><SquareCode {...iconProps} /></button>
-				<button type='button' title='分隔线' aria-label='分隔线' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => insertText('\n\n---\n\n')}><Minus {...iconProps} /></button>
-				<button type='button' title='表格' aria-label='表格' className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => insertText('\n| 列1 | 列2 |\n| --- | --- |\n| 内容 | 内容 |\n')}><Table {...iconProps} /></button>
+				<button type='button' title={tc('editor.unorderedList')} aria-label={tc('editor.unorderedList')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('- ')}><List {...iconProps} /></button>
+				<button type='button' title={tc('editor.orderedList')} aria-label={tc('editor.orderedList')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('1. ')}><ListOrdered {...iconProps} /></button>
+				<button type='button' title={tc('editor.quote')} aria-label={tc('editor.quote')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => linePrefix('> ')}><Quote {...iconProps} /></button>
+				<button type='button' title={tc('editor.codeBlock')} aria-label={tc('editor.codeBlock')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => wrapSelection('```\n', '\n```', 'code')}><SquareCode {...iconProps} /></button>
+				<button type='button' title={tc('editor.divider')} aria-label={tc('editor.divider')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => insertText('\n\n---\n\n')}><Minus {...iconProps} /></button>
+				<button type='button' title={tc('editor.table')} aria-label={tc('editor.table')} className={toolbarBtn} onMouseDown={e => e.preventDefault()} onClick={() => insertText(`\n| ${tc('editor.tableCol', { index: 1 })} | ${tc('editor.tableCol', { index: 2 })} |\n| --- | --- |\n| ${tc('editor.tableCell')} | ${tc('editor.tableCell')} |\n`)}><Table {...iconProps} /></button>
 				{divider}
 				<div className='relative'>
 					<button
 						type='button'
-						title='插入 MDX 组件'
-						aria-label='插入 MDX 组件'
+						title={tc('editor.insertMdx')}
+						aria-label={tc('editor.insertMdx')}
 						className='flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm transition-colors hover:bg-black/5 dark:hover:bg-white/10'
 						onMouseDown={e => e.preventDefault()}
 						onClick={e => {
@@ -276,7 +277,7 @@ export function WriteEditor() {
 							setComponentMenuOpen(open => !open)
 						}}>
 						<Blocks {...iconProps} />
-						组件
+						{tc('editor.components')}
 						<ChevronDown size={14} strokeWidth={1.8} className={componentMenuOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
 					</button>
 					{componentMenuOpen && (
@@ -304,7 +305,7 @@ export function WriteEditor() {
 			</div>
 			<textarea
 				ref={textareaRef}
-				placeholder='用 Markdown 开始写作…（支持粘贴图片）'
+				placeholder={tc('editor.mdPlaceholder')}
 				className='w-full flex-1 resize-none overflow-y-auto bg-transparent p-2 text-base leading-relaxed outline-none'
 				value={form.md}
 				onChange={e => updateForm({ md: e.target.value })}

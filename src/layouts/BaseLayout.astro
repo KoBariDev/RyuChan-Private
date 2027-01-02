@@ -8,6 +8,7 @@ import {
   BANNER_DEFAULT_MODE,
   SITE_LAYOUT,
   umamiConfig,
+  t,
 } from "@config";
 import { ClientRouter } from "astro:transitions";
 import ElementCrossing from "astro-vtbot/components/ElementCrossing.astro";
@@ -20,6 +21,7 @@ import Banner from "@components/Banner.astro";
 import MobileTOC from "@components/widgets/MobileTOC.astro";
 import FloatingTOC from "@components/widgets/FloatingTOC.astro";
 import GlobalAudio from "@components/widgets/GlobalAudio.astro";
+import SearchModal from "@components/widgets/SearchModal.astro";
 
 const {
   title,
@@ -78,7 +80,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     {
       umamiConfig.enable && (
         <script is:inline defer src="/js/umami-share.js"></script>
-        <script define:vars={{ umamiConfig }} is:inline>
+        <script define:vars={{ umamiConfig, viewsCountTpl: t("common.viewsCount"), visitorsCountTpl: t("common.visitorsCount") }} is:inline>
           // 文章卡阅读量：全局一份，遍历页面所有卡片
           window.postStatsCache = window.postStatsCache || {};
           async function loadPostStats() {
@@ -104,9 +106,9 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
                   };
                   window.postStatsCache[slug] = stats;
                 }
-                el.textContent = stats.pageViews + " 次";
+                el.textContent = viewsCountTpl.replace("{count}", stats.pageViews);
                 const vEl = document.getElementById("page-visitors-" + slug + "-mobile");
-                if (vEl) vEl.textContent = stats.visits + " 人";
+                if (vEl) vEl.textContent = visitorsCountTpl.replace("{count}", stats.visits);
               } catch {}
             }
           }
@@ -210,6 +212,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     <MobileTOC headings={headings} showTOC={showTOC} />
     <FloatingTOC headings={headings} showTOC={showTOC} />
     <GlobalAudio transition:persist="global-audio" />
+    <SearchModal />
 
     <!-- 其余脚本保持不变 -->
     <script define:vars={{ SITE_THEME, BANNER_DEFAULT_MODE, SITE_LAYOUT }} is:inline>
@@ -296,10 +299,10 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
             const codeBlock = button.closest(".ryuchan-code");
             const code = codeBlock.querySelector("code").textContent;
             const copyIcon = button.querySelector(
-              ".ryuchan-code-toolbar-copy-icon",
+              ".ryuchan-code-copy-icon",
             );
             const successIcon = button.querySelector(
-              ".ryuchan-code-toolbar-copy-success",
+              ".ryuchan-code-copy-success",
             );
             try {
               try {
@@ -321,7 +324,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
                 copyIcon.classList.remove("hidden");
                 successIcon.classList.add("hidden");
                 button.classList.remove("copy-success");
-              }, 2000);
+              }, 1000);
             } catch (err) {
               console.error("Failed to copy:", err);
             }
@@ -332,14 +335,10 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     </script>
 
     <style is:inline>
-      .btn-copy {
-        position: relative;
-        overflow: hidden;
-      }
       .copy-success {
         animation: pulse 0.5s ease-in-out;
       }
-  .ryuchan-code-toolbar-copy-success svg {
+  .ryuchan-code-copy-success svg {
         color: #10b981;
       }
       @keyframes pulse {

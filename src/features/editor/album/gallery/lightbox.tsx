@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -110,10 +111,10 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs text-white/90 transition-colors hover:bg-white/20"
-                title="在新标签页打开原图"
+                title={tc('album.viewOriginalTitle')}
               >
                 <Expand className="h-3.5 w-3.5" />
-                查看原图
+                {tc('album.viewOriginal')}
               </a>
               {isEditMode && onDelete && (
                 <button
@@ -125,17 +126,17 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                     else if (activeIndex >= items.length - 1) onChangeIndex(activeIndex - 1)
                   }}
                   className="flex items-center gap-1.5 rounded-full bg-red-500/80 px-3.5 py-2 text-xs text-white transition-colors hover:bg-red-500"
-                  title="删除这张照片"
+                  title={tc('album.deleteThisPhoto')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  删除
+                  {tc('common.delete')}
                 </button>
               )}
               <button
                 type="button"
                 onClick={onClose}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/20"
-                aria-label="关闭"
+                aria-label={tc('common.close')}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -148,7 +149,7 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                 type="button"
                 onClick={(e) => { e.stopPropagation(); step(-1) }}
                 className="fixed left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/25 md:left-5"
-                aria-label="上一张"
+                aria-label={tc('album.prevPhoto')}
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
@@ -158,14 +159,14 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
               {mainFailed ? (
                 <div className="flex flex-col items-center gap-2 rounded-2xl bg-white/10 px-10 py-16 text-white/60">
                   <ImageOff className="h-8 w-8" />
-                  <span className="text-sm">图片加载失败</span>
+                  <span className="text-sm">{tc('album.imageLoadFailed')}</span>
                 </div>
               ) : mainSrc ? (
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={currentItem.url}
                     src={mainSrc}
-                    alt={currentItem.title || '照片'}
+                    alt={currentItem.title || tc('album.photo')}
                     initial={{ opacity: 0, scale: 0.96 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.96 }}
@@ -177,7 +178,7 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                   />
                 </AnimatePresence>
               ) : (
-                <span className="loading loading-infinity w-10 text-white/70" aria-label="加载中" />
+                <span className="loading loading-infinity w-10 text-white/70" aria-label={tc('common.loading')} />
               )}
             </div>
 
@@ -202,7 +203,7 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                     {currentItem.description}
                   </p>
                 ) : (
-                  !currentItem.title && <p className="text-xs text-white/45">暂无配文</p>
+                  !currentItem.title && <p className="text-xs text-white/45">{tc('album.noCaption')}</p>
                 )}
               </motion.div>
             )}
@@ -212,7 +213,7 @@ export function PhotoLightbox({ items, activeIndex, isEditMode = false, onClose,
                 type="button"
                 onClick={(e) => { e.stopPropagation(); step(1) }}
                 className="fixed right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/25 md:right-5"
-                aria-label="下一张"
+                aria-label={tc('album.nextPhoto')}
               >
                 <ChevronRight className="h-6 w-6" />
               </button>

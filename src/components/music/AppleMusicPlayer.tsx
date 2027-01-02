@@ -1,4 +1,5 @@
 'use client'
+import { tc } from "@/i18n/client"
 
 import {
   Component,
@@ -415,7 +416,7 @@ export default function AppleMusicPlayer({
   const playlistName = playlists.find((playlist) => playlist.id === browseId)?.name
     ?? playlists.find((playlist) => playlist.id === playlistId)?.name
     ?? playlists.find((playlist) => playlist.id === "all")?.name
-    ?? "全部音乐";
+    ?? tc("music.allMusic");
 
   /* QQ 音乐 CDN 存的封面是 300x300，全屏下会被放大到数百像素而发糊，这里换成高清源 */
   const coverHi = highResCoverOf(song.cover) || FALLBACK_COVER;
@@ -450,8 +451,8 @@ export default function AppleMusicPlayer({
       <button
         type="button"
         onClick={onClose}
-        title="关闭"
-        aria-label="关闭"
+        title={tc("common.close")}
+        aria-label={tc("common.close")}
         className="absolute left-5 top-5 z-20 grid h-9 w-9 place-items-center rounded-full text-[var(--am-fg)]/70 transition-colors hover:bg-white/10 hover:text-[var(--am-fg)] lg:h-8 lg:w-8"
       >
         <CloseIcon className="h-[18px] w-[18px]" />
@@ -460,9 +461,9 @@ export default function AppleMusicPlayer({
         <button
           type="button"
           data-testid="lyrics-button"
-          aria-label="歌词"
+          aria-label={tc("music.lyrics")}
           aria-pressed={showLyrics}
-          title={showLyrics ? "隐藏歌词" : "显示歌词"}
+          title={showLyrics ? tc("music.hideLyrics") : tc("music.showLyrics")}
           onClick={() => {
             if (queueOpen) {
               restoreLyricsAfterQueue();
@@ -531,7 +532,7 @@ export default function AppleMusicPlayer({
             setShowLyrics(false);
             setQueueOpen(true);
           }}
-          aria-label="待播清单"
+          aria-label={tc("music.queue")}
           aria-expanded={queueOpen}
           data-testid="up-next-button"
           className={cn(
@@ -610,9 +611,9 @@ export default function AppleMusicPlayer({
                       lyricsState === "loading" && "animate-pulse",
                     )}
                   >
-                    {lyricsState === "loading" && "正在加载歌词…"}
-                    {lyricsState === "none" && "纯音乐，请您欣赏"}
-                    {lyricsState === "idle" && "暂无歌词"}
+                    {lyricsState === "loading" && tc("music.loadingLyrics")}
+                    {lyricsState === "none" && tc("music.instrumental")}
+                    {lyricsState === "idle" && tc("music.noLyrics")}
                   </div>
                 </div>
               </div>

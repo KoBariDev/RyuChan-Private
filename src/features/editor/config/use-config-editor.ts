@@ -18,6 +18,7 @@ import yaml from 'js-yaml'
 import { useAuthStore } from '../hooks/use-auth'
 import { readFileAsText, fileToBase64NoPrefix } from '@/lib/file-utils'
 import { SOCIAL_PRESETS } from './constants'
+import { tc } from '@/i18n/client'
 
 export function useConfigEditor() {
     const [configContent, setConfigContent] = useState('')
@@ -75,7 +76,7 @@ export function useConfigEditor() {
                 setParsedConfig(parsed)
             } catch (e) {
                 console.error(e)
-                toast.error('YAML 解析失败，已切换回代码模式')
+                toast.error(tc('config.yamlParseFailed'))
                 setMode('code')
             }
         }
@@ -172,7 +173,7 @@ export function useConfigEditor() {
 
             if (content) {
                 if (isDirty) {
-                    toast.info('检测到本地未保存更改，已跳过远程配置覆盖')
+                    toast.info(tc('config.localChangesSkipped'))
                 } else {
                     setConfigContent(content)
                     try {
@@ -198,7 +199,7 @@ export function useConfigEditor() {
             // 后台静默加载 music.json（不阻塞页面渲染）
             loadMusicData().catch(console.error)
         } catch (error: any) {
-            toast.error('加载配置失败: ' + error.message)
+            toast.error(tc('config.loadFailed', { message: error.message }))
         } finally {
             setLoading(false)
         }
@@ -352,7 +353,7 @@ export function useConfigEditor() {
         })
         updateConfigValue('music.playlists', playlists)
         setSelectedPlaylistId(newId)
-        toast.success('已添加歌单条目')
+        toast.success(tc('config.playlistAdded'))
     }
 
     const isTempId = (id: string) => !id || id.startsWith('__')
@@ -372,7 +373,7 @@ export function useConfigEditor() {
         const removed = playlists[index]
         playlists.splice(index, 1)
         updateConfigValue('music.playlists', playlists)
-        toast.info(`已移除歌单: ${removed?.name || removed?.id || '未命名'}`)
+        toast.info(tc('config.playlistRemoved', { name: removed?.name || removed?.id || tc('config.unnamed') }))
     }
 
     const updatePlaylistEntry = (index: number, field: string, value: string) => {
@@ -442,13 +443,13 @@ export function useConfigEditor() {
         // --- End Playlist CRUD ---
 
     const handleSave = async () => {
-        if (!(await confirmDialog({ title: '保存配置？', description: '这将直接推送到 GitHub 仓库。', confirmText: '保存' }))) {
+        if (!(await confirmDialog({ title: tc('config.saveConfirmTitle'), description: tc('config.saveConfirmDesc'), confirmText: tc('config.saveConfirm') }))) {
             return
         }
         try {
             setSaving(true)
             const token = await getAuthToken()
-            if (!token) throw new Error('未授权')
+            if (!token) throw new Error(tc('config.unauthorized'))
 
             // 保存前将原始自定义歌单文本刷入 musicData，防止丢失未解析完成的编辑
             // 构建合并后的 musicData 用于保存（不依赖 setState 的异步更新）
@@ -468,7 +469,7 @@ export function useConfigEditor() {
                         if (!musicDataForSave.playlistCounts) musicDataForSave.playlistCounts = {}
                         musicDataForSave.playlistCounts[pl.id] = songs.length
                     } catch {
-                        toast.error(`自定义歌单 "${pl.name || pl.id}" 的 JSON 格式无效，请修正后再保存`)
+                        toast.error(tc('config.customPlaylistJsonInvalid', { name: pl.name || pl.id }))
                         setSaving(false)
                         return
                     }
@@ -486,7 +487,7 @@ export function useConfigEditor() {
             }
             setMusicData(musicDataForSave)
 
-            const toastId = toast.loading('正在初始化保存...')
+            const toastId = toast.loading(tc('config.savingInit'))
 
             let configToUpdate = parsedConfig ? JSON.parse(JSON.stringify(parsedConfig)) : null
             const treeItems: TreeItem[] = []
@@ -494,11 +495,11 @@ export function useConfigEditor() {
             // 1. Process Images
             if (Object.keys(pendingImages).length > 0) {
                 const totalImages = Object.keys(pendingImages).length
-                toast.loading(`准备上传 ${totalImages} 张图片...`, { id: toastId })
+                toast.loading(tc('config.uploadImagesPreparing', { count: totalImages }), { id: toastId })
 
                 let idx = 1
                 for (const [target, { file }] of Object.entries(pendingImages)) {
-                    toast.loading(`正在处理图片 (${idx}/${totalImages}): ${file.name}...`, { id: toastId })
+                    toast.loading(tc('config.processingImage', { index: idx, total: totalImages, name: file.name }), { id: toastId })
                     const base64 = await fileToBase64NoPrefix(file)
                     let path, publicPath
 
@@ -560,13 +561,13 @@ export function useConfigEditor() {
                 try {
                     yaml.load(configContent)
                 } catch {
-                    toast.error('YAML 格式无效，请检查语法')
+                    toast.error(tc('config.yamlInvalid'))
                     setSaving(false)
                     return
                 }
             }
 
-            toast.loading('正在创建配置文件 Blob...', { id: toastId })
+            toast.loading(tc('config.creatingConfigBlob'), { id: toastId })
             const configBase64 = toBase64Utf8(contentToSave)
             const { sha: configSha } = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, configBase64, 'base64')
             treeItems.push({
@@ -578,7 +579,7 @@ export function useConfigEditor() {
 
             // 3. Process Music Data File (if dirty)
             if (musicDataDirty && musicDataForSave) {
-                toast.loading('正在创建 music.json Blob...', { id: toastId })
+                toast.loading(tc('config.creatingMusicBlob'), { id: toastId })
                 const musicContent = JSON.stringify(musicDataForSave, null, 4)
                 const musicBase64 = toBase64Utf8(musicContent)
                 const { sha: musicSha } = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, musicBase64, 'base64')
@@ -591,7 +592,7 @@ export function useConfigEditor() {
             }
 
             // 4. Create Commit
-            toast.loading('正在获取分支信息...', { id: toastId })
+            toast.loading(tc('config.fetchingBranch'), { id: toastId })
 
             // Get current ref
             const refName = `heads/${GITHUB_CONFIG.BRANCH}`
@@ -603,11 +604,11 @@ export function useConfigEditor() {
             const baseTreeSha = commit.tree.sha
 
             // Create new tree
-            toast.loading('正在创建文件树...', { id: toastId })
+            toast.loading(tc('config.creatingTree'), { id: toastId })
             const { sha: newTreeSha } = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, baseTreeSha)
 
             // Create new commit
-            toast.loading('正在创建提交...', { id: toastId })
+            toast.loading(tc('config.creatingCommit'), { id: toastId })
             const commitMessage = musicDataDirty
                 ? 'chore(config): update site configuration and custom playlists'
                 : 'chore(config): update site configuration'
@@ -621,7 +622,7 @@ export function useConfigEditor() {
             )
 
             // Update ref
-            toast.loading('正在更新分支...', { id: toastId })
+            toast.loading(tc('config.updatingBranch'), { id: toastId })
             await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName, newCommitSha)
 
             // Reset dirty states
@@ -629,13 +630,13 @@ export function useConfigEditor() {
             setMusicDataDirty(false)
             setLastFetchedContent(savedConfigContent)
 
-            toast.success('配置更新成功！', {
+            toast.success(tc('config.saveSuccess'), {
                 id: toastId,
-                description: '更改已推送到仓库，GitHub Actions 将会自动重新部署。'
+                description: tc('config.saveSuccessDesc')
             })
         } catch (error: any) {
             console.error(error)
-            toast.error('保存配置失败', {
+            toast.error(tc('config.saveFailed'), {
                 description: error.message
             })
         } finally {
@@ -660,7 +661,7 @@ export function useConfigEditor() {
 
         setUploadTarget('')
         if (imageInputRef.current) imageInputRef.current.value = ''
-        toast.info('图片已缓存，保存配置时会统一上传')
+        toast.info(tc('config.imageCached'))
     }
 
     const handleImportKey = () => {
@@ -671,16 +672,16 @@ export function useConfigEditor() {
         try {
             const pem = await readFileAsText(file)
             if (!pem || pem.trim().length === 0) {
-                throw new Error('密钥文件为空')
+                throw new Error(tc('config.keyEmpty'))
             }
             if (!pem.includes('BEGIN') && !pem.includes('PRIVATE')) {
-                throw new Error('无效的密钥格式，请确保选择 .pem 文件')
+                throw new Error(tc('config.keyInvalid'))
             }
             setPrivateKey(pem)
-            toast.success('密钥导入成功')
+            toast.success(tc('config.keyImported'))
         } catch (e: any) {
             console.error('Key import error:', e)
-            toast.error('密钥导入失败: ' + (e?.message || '未知错误'))
+            toast.error(tc('config.keyImportFailed', { message: e?.message || tc('config.unknownError') }))
         }
     }
 

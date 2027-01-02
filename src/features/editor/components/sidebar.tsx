@@ -3,6 +3,7 @@ import { MetaSection } from './sections/meta-section'
 import { ImagesSection } from './sections/images-section'
 import { ANIMATION_DELAY, INIT_DELAY } from '@/consts'
 import type { ReactNode } from 'react'
+import { tc } from '@/i18n/client'
 
 type WriteSidebarProps = {
 	categories?: string[]
@@ -24,13 +25,13 @@ function Panel({ title, children, defaultOpen = false }: { title: string; childr
 export function WriteSidebar({ categories = [] }: WriteSidebarProps) {
 	return (
 		<div className='w-full shrink-0 space-y-4 md:w-[280px]'>
-			<Panel title='封面' defaultOpen>
+			<Panel title={tc('write.cover')} defaultOpen>
 				<CoverSection delay={INIT_DELAY + ANIMATION_DELAY * 0} />
 			</Panel>
-			<Panel title='文章设置'>
+			<Panel title={tc('write.articleSettings')}>
 				<MetaSection delay={INIT_DELAY + ANIMATION_DELAY * 1} categories={categories} />
 			</Panel>
-			<Panel title='图片'>
+			<Panel title={tc('write.images')}>
 				<ImagesSection delay={INIT_DELAY + ANIMATION_DELAY * 2} />
 			</Panel>
 		</div>

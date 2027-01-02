@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import {
   readTextFileFromRepo,
@@ -55,7 +56,7 @@ export async function saveAlbumsToGitHub(
   pendingPhotos?: Record<string, { file: File; previewUrl: string }>
 ): Promise<AlbumItem[]> {
   const token = await getAuthToken()
-  const toastId = toast.loading('正在保存相册数据...')
+  const toastId = toast.loading(tc('album.savingAlbum'))
 
   try {
     const treeItems: TreeItem[] = []
@@ -76,7 +77,7 @@ export async function saveAlbumsToGitHub(
         const imagePath = `${IMAGES_DIR}/${fileName}`
 
         uploadCount++
-        toast.loading(`正在上传照片 ${uploadCount}...`, { id: toastId })
+        toast.loading(tc('album.uploadingPhoto', { count: uploadCount }), { id: toastId })
 
         const base64Content = await fileToBase64NoPrefix(file)
         const { sha: blobSha } = await createBlob(
@@ -116,7 +117,7 @@ export async function saveAlbumsToGitHub(
         const fileName = `${album.event}-${i}-${Date.now()}.${ext}`
         const imagePath = `${IMAGES_DIR}/${fileName}`
 
-        toast.loading('正在上传照片...', { id: toastId })
+        toast.loading(tc('album.uploadingPhotos'), { id: toastId })
 
         const { sha: blobSha } = await createBlob(
           token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO,
@@ -132,7 +133,7 @@ export async function saveAlbumsToGitHub(
     const jsonContent = JSON.stringify(albumsToSave, null, 2)
     const base64Content = toBase64Utf8(jsonContent)
 
-    toast.loading('正在准备文件...', { id: toastId })
+    toast.loading(tc('common.preparingFiles'), { id: toastId })
     const { sha: jsonBlobSha } = await createBlob(
       token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO,
       base64Content, 'base64'
@@ -145,7 +146,7 @@ export async function saveAlbumsToGitHub(
       sha: jsonBlobSha
     })
 
-    toast.loading('正在获取分支信息...', { id: toastId })
+    toast.loading(tc('common.fetchingBranch'), { id: toastId })
     const refName = `heads/${GITHUB_CONFIG.BRANCH}`
     const ref = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName)
     const currentCommitSha = ref.sha
@@ -156,7 +157,7 @@ export async function saveAlbumsToGitHub(
     // Detect orphaned photo files — paths under IMAGES_DIR that are no longer
     // referenced by the current albums data. We add sha:null items to remove
     // them from the tree when they were deleted in this edit session.
-    toast.loading('正在检查已删除的照片...', { id: toastId })
+    toast.loading(tc('album.checkingDeleted'), { id: toastId })
     const currentTreeItems = await getTreeRecursive(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, baseTreeSha)
 
     const referencedImagePaths = new Set<string>()
@@ -182,16 +183,16 @@ export async function saveAlbumsToGitHub(
       removedCount++
     }
     if (removedCount > 0) {
-      toast.loading(`发现 ${removedCount} 张已删除的照片，同步清理中...`, { id: toastId })
+      toast.loading(tc('album.removedPhotosFound', { count: removedCount }), { id: toastId })
     }
 
-    toast.loading('正在创建文件树...', { id: toastId })
+    toast.loading(tc('common.creatingTree'), { id: toastId })
     const { sha: newTreeSha } = await createTree(
       token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO,
       treeItems, baseTreeSha
     )
 
-    toast.loading('正在创建提交...', { id: toastId })
+    toast.loading(tc('common.creatingCommit'), { id: toastId })
     const { sha: newCommitSha } = await createCommit(
       token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO,
       'chore(albums): update albums data',
@@ -199,20 +200,20 @@ export async function saveAlbumsToGitHub(
       [currentCommitSha]
     )
 
-    toast.loading('正在更新分支...', { id: toastId })
+    toast.loading(tc('common.updatingBranch'), { id: toastId })
     await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName, newCommitSha)
 
-    toast.success('相册数据保存成功！', {
+    toast.success(tc('album.savedAlbum'), {
       id: toastId,
-      description: '更改已推送到仓库，重新部署后即可生效。'
+      description: tc('album.savedAlbumDescription')
     })
 
     return albumsToSave
   } catch (error: any) {
     console.error(error)
-    toast.error('保存失败', {
+    toast.error(tc('common.saveFailed'), {
       id: toastId,
-      description: error.message || '发生了未知错误，请重试'
+      description: error.message || tc('common.unknownErrorRetry')
     })
     throw error
   }

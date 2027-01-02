@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useRef, useState } from 'react'
 
@@ -58,7 +59,7 @@ export function IncrementalSentinel({
   if (!hasMore) return null
   return (
     <div ref={sentinelRef} className="flex items-center justify-center py-8 text-xs tabular-nums text-base-content/50" aria-hidden="true">
-      加载中… {shown} / {total}
+      {tc('album.loadingMore', { shown, total })}
     </div>
   )
 }

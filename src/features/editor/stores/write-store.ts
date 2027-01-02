@@ -4,6 +4,7 @@ import { hashFileSHA256 } from '@/lib/file-utils'
 import { loadBlog } from '@/lib/load-blog'
 import type { PublishForm, ImageItem } from '../types'
 import { formatDateTimeLocal } from '@/lib/utils'
+import { tc } from '@/i18n/client'
 
 type WriteStore = {
 	// Mode state
@@ -68,7 +69,7 @@ export const useWriteStore = create<WriteStore>((set, get) => ({
 		const { images } = get()
 		const exists = images.some(it => it.type === 'url' && it.url === url)
 		if (exists) {
-			toast.info('该图片已在列表中')
+			toast.info(tc('write.imageAlreadyInList'))
 			return
 		}
 		const id = Math.random().toString(36).slice(2, 10)
@@ -121,7 +122,7 @@ export const useWriteStore = create<WriteStore>((set, get) => ({
 			set(state => ({ images: [...newItems, ...state.images] }))
 			resultImages.push(...newItems)
 		} else if (resultImages.length === 0) {
-			toast.info('图片已存在，不重复添加')
+			toast.info(tc('write.imageExists'))
 		}
 
 		return resultImages
@@ -191,10 +192,10 @@ export const useWriteStore = create<WriteStore>((set, get) => ({
 				loading: false
 			})
 
-			toast.success('📖 博客文章加载成功')
+			toast.success(tc('write.blogLoaded'))
 		} catch (err: any) {
 			console.error('Failed to load blog:', err)
-			toast.error('加载博客失败', {
+			toast.error(tc('write.blogLoadFailed'), {
 				description: err?.message
 			})
 			set({ loading: false })

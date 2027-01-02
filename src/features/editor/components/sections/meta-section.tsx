@@ -3,6 +3,7 @@ import { useWriteStore } from '../../stores/write-store'
 import { TagInput } from '../ui/tag-input'
 import { CustomSelect } from '../ui/custom-select'
 import { useState } from 'react'
+import { tc } from '@/i18n/client'
 
 type MetaSectionProps = {
 	delay?: number
@@ -20,7 +21,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 
 	const categoryOptions = [
 		...categories.map(c => ({ value: c, label: c })),
-		{ value: '__custom__', label: '+ 自定义/多选...' }
+		{ value: '__custom__', label: tc('write.customCategoryOption') }
 	]
 
 	return (
@@ -28,7 +29,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 
 			<div className='mt-3 space-y-3'>
 				<textarea
-					placeholder='为这篇文章写一段简短摘要'
+					placeholder={tc('write.summaryPlaceholder')}
 					rows={3}
 					className='textarea textarea-bordered w-full bg-base-100 focus:textarea-primary resize-none text-sm'
 					value={form.summary}
@@ -37,13 +38,13 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 
 				<div className="text-xs font-medium text-base-content/70">Badge</div>
 				<input
-					placeholder='Pin - 置顶文章（可选）'
+					placeholder={tc('write.badgePlaceholder')}
 					className='input input-bordered w-full bg-base-100 focus:input-primary text-sm'
 					value={form.badge || ''}
 					onChange={e => updateForm({ badge: e.target.value })}
 				/>
 
-				<div className="text-xs font-medium text-base-content/70">文件格式</div>
+				<div className="text-xs font-medium text-base-content/70">{tc('write.fileFormat')}</div>
 				<CustomSelect
 					value={form.fileFormat}
 					onChange={value => updateForm({ fileFormat: value as 'md' | 'mdx' })}
@@ -51,13 +52,13 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 						{ value: 'md', label: 'Markdown (.md)' },
 						{ value: 'mdx', label: 'MDX (.mdx)' }
 					]}
-					placeholder="选择文件格式"
+					placeholder={tc('write.selectFileFormat')}
 				/>
 
-				<div className="text-xs font-medium text-base-content/70">标签</div>
+				<div className="text-xs font-medium text-base-content/70">{tc('label.tagCard')}</div>
 				<TagInput tags={form.tags} onChange={tags => updateForm({ tags })} />
 
-				<div className="text-xs font-medium text-base-content/70">分类</div>
+				<div className="text-xs font-medium text-base-content/70">{tc('label.categoryCard')}</div>
 				{categories.length > 0 && !isCustomCategory ? (
 					<CustomSelect
 						value={categories.includes(form.categories[0]) ? form.categories[0] : ''}
@@ -69,7 +70,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 							}
 						}}
 						options={categoryOptions}
-						placeholder="选择分类..."
+						placeholder={tc('write.selectCategory')}
 					/>
 				) : (
 					<div className="space-y-1">
@@ -79,7 +80,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 								onClick={() => setIsCustomCategory(false)}
 								className="text-xs text-primary hover:underline"
 							>
-								返回选择已有分类
+								{tc('write.backToCategories')}
 							</button>
 						)}
 					</div>
@@ -87,7 +88,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 
 				<input
 					type='datetime-local'
-					placeholder='日期'
+					placeholder={tc('write.datePlaceholder')}
 					className='input input-bordered w-full bg-base-100 focus:input-primary text-sm'
 					value={form.date}
 					onChange={e => {
@@ -104,7 +105,7 @@ export function MetaSection({ delay = 0, categories = [] }: MetaSectionProps) {
 						className='checkbox checkbox-primary checkbox-sm'
 					/>
 					<label htmlFor='hidden-check' className='cursor-pointer text-sm text-base-content/80 select-none'>
-						隐藏此文章（草稿）
+						{tc('write.hiddenPost')}
 					</label>
 				</div>
 			</div>

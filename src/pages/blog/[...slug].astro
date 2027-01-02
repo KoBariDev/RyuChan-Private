@@ -6,7 +6,7 @@ import PostFilter from "@components/widgets/PostFilter.astro";
 import PostNavigation from "@components/widgets/PostNavigation.astro";
 import { type CollectionEntry, getCollection } from "astro:content";
 import dayjs from "@/lib/dayjs";
-import { DATE_FORMAT } from "@config";
+import { DATE_FORMAT, t } from "@config";
 import MainCard from "@/components/MainCard.astro";
 import Giscus from "@components/comments/Giscus.astro";
 import Waline from "@components/comments/Waline.astro";
@@ -77,6 +77,13 @@ const needsKatex = blog.body?.includes("$$") ?? false;
     image={blog.data.image}
     infoIcon="lucide:info"
   >
+  {/* Pagefind 元信息：封面/日期/分类/标签进索引，供搜索弹窗与搜索页展示 */}
+  <div class="hidden" aria-hidden="true">
+    {blog.data.image && <img src={blog.data.image} alt="" data-pagefind-meta="image[src]" />}
+    <span data-date={new Date(blog.data.pubDate).toISOString().slice(0, 10)} data-pagefind-meta="date[data-date]"></span>
+    <span data-category={(blog.data.categories || []).join(" · ")} data-pagefind-meta="category[data-category]"></span>
+    <span data-tags={(blog.data.tags || []).join(",")} data-pagefind-meta="tags[data-tags]"></span>
+  </div>
   <div class="post-head">
     <h1>{blog.data.title}</h1>
     <span class="post-head-line"></span>
@@ -107,7 +114,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
     <div class="mt-6">
       <div
         id="content"
-        class="prose prose-sm md:prose-base prose-code:text-base max-w-none text-justify prose-headings:scroll-mt-20 prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-img:rounded-2xl prose-img:mx-auto prose-img:cursor-pointer"
+        class="prose prose-sm md:prose-base max-w-none prose-headings:scroll-mt-20 prose-h1:text-2xl md:prose-h1:text-3xl prose-h2:text-xl md:prose-h2:text-2xl prose-h3:text-lg md:prose-h3:text-xl prose-img:rounded-2xl prose-img:mx-auto prose-img:cursor-pointer"
       >
         <Content />
         <div data-pagefind-ignore>
@@ -185,8 +192,8 @@ const needsKatex = blog.body?.includes("$$") ?? false;
       </div>
     )}
     {headings.length > 0 && (
-      <nav class="post-toc-card" aria-label="目录">
-        <div class="post-toc-title">目录</div>
+      <nav class="post-toc-card" aria-label={t("label.tableOfContents")}>
+        <div class="post-toc-title">{t("label.tableOfContents")}</div>
         <ul>
           {headings.map((h) => (
             <li class={`post-toc-d${h.depth}`}>
@@ -197,7 +204,7 @@ const needsKatex = blog.body?.includes("$$") ?? false;
       </nav>
     )}
     <!-- 回到顶部：桌面在目录卡下方左对齐的圆角方钮（纯图标），小屏右下 -->
-    <button type="button" class="post-top-btn" aria-label="回到顶部" title="回到顶部">
+    <button type="button" class="post-top-btn" aria-label={t("common.backToTop")} title={t("common.backToTop")}>
       <Icon name="lucide:arrow-big-up" class="post-top-icon" />
     </button>
   </aside>

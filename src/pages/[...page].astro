@@ -12,6 +12,7 @@ import {
   USER_NAME,
   USER_DESCRIPTION,
   USER_SIDEBAR_SOCIAL_ICONS,
+  SITE_LANGUAGE,
 } from "@config";
 import { generatePageLinks } from "@/lib/blogUtils";
 import { getMainBlogPaginationPaths } from "@/lib/paginationUtils";
@@ -99,7 +100,13 @@ const pageLinks = generatePageLinks(totalPages);
       <WeatherBar />
     </div>
   </div>
-  <script is:inline>
+  <script is:inline define:vars={{ homeI18n: {
+    locale: SITE_LANGUAGE === "en" ? "en-US" : SITE_LANGUAGE === "ja" ? "ja-JP" : "zh-CN",
+    greetLateNight: t("home.greetLateNight"), greetMorning: t("home.greetMorning"),
+    greetForenoon: t("home.greetForenoon"), greetNoon: t("home.greetNoon"),
+    greetAfternoon: t("home.greetAfternoon"), greetEvening: t("home.greetEvening"),
+    greetNight: t("home.greetNight"), yearProgress: t("home.yearProgress"),
+  } }}>
     if (!window.__ryuchanHomeClockBound) {
     window.__ryuchanHomeClockBound = true;
     document.addEventListener("astro:page-load", () => {
@@ -109,16 +116,16 @@ const pageLinks = generatePageLinks(totalPages);
       timeEl.dataset.ready = "1";
       const tick = () => {
         const now = new Date();
-        timeEl.textContent = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-        dateEl.textContent = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
+        timeEl.textContent = now.toLocaleTimeString(homeI18n.locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+        dateEl.textContent = now.toLocaleDateString(homeI18n.locale, { month: "long", day: "numeric", weekday: "long" });
         const h = now.getHours();
         document.querySelector("[data-home-greet]").textContent =
-          h < 6 ? "夜深了，早点休息" : h < 9 ? "早上好，新的一天" : h < 12 ? "上午好，状态不错" :
-          h < 14 ? "中午好，记得吃饭" : h < 18 ? "下午好，继续加油" : h < 22 ? "晚上好，放松一下" : "夜里好，别熬太晚";
+          h < 6 ? homeI18n.greetLateNight : h < 9 ? homeI18n.greetMorning : h < 12 ? homeI18n.greetForenoon :
+          h < 14 ? homeI18n.greetNoon : h < 18 ? homeI18n.greetAfternoon : h < 22 ? homeI18n.greetEvening : homeI18n.greetNight;
         const start = new Date(now.getFullYear(), 0, 1);
         const pct = ((now - start) / (new Date(now.getFullYear() + 1, 0, 1) - start) * 100).toFixed(1);
         document.querySelector("[data-home-year]").style.width = pct + "%";
-        document.querySelector("[data-home-year]").title = now.getFullYear() + " 年已过 " + pct + "%";
+        document.querySelector("[data-home-year]").title = homeI18n.yearProgress.replace("{year}", now.getFullYear()).replace("{pct}", pct);
       };
       tick();
       clearInterval(window.__ryuchanHomeClockTimer);
@@ -137,7 +144,7 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="card-title text-xs sm:text-lg leading-tight mb-0.5">{t("label.archivePage")}</h2>
-          <p class="text-[10px] sm:text-sm opacity-75 truncate">{t("label.archivesPageDescription")}</p>
+          <p class="text-[11px] sm:text-sm opacity-75 truncate">{t("label.archivesPageDescription")}</p>
         </div>
       </div>
     </a>
@@ -150,7 +157,7 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="card-title text-xs sm:text-lg leading-tight mb-0.5">{t("label.categoryPage")}</h2>
-          <p class="text-[10px] sm:text-sm opacity-75 truncate">{t("label.categoriesPageDescription")}</p>
+          <p class="text-[11px] sm:text-sm opacity-75 truncate">{t("label.categoriesPageDescription")}</p>
         </div>
       </div>
     </a>
@@ -163,20 +170,20 @@ const pageLinks = generatePageLinks(totalPages);
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="card-title text-xs sm:text-lg leading-tight mb-0.5">{t("label.tagPage")}</h2>
-          <p class="text-[10px] sm:text-sm opacity-75 truncate">{t("label.tagsPageDescription")}</p>
+          <p class="text-[11px] sm:text-sm opacity-75 truncate">{t("label.tagsPageDescription")}</p>
         </div>
       </div>
     </a>
 
     <!-- Search Card -->
-    <a href="/blog/search" class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 w-full rounded-2xl">
+    <a href="/blog/search" data-search-open class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 w-full rounded-2xl">
       <div class="card-body p-2 sm:p-4 flex flex-row items-center gap-2 sm:gap-3">
         <div class="rounded-full bg-info/10 p-2 sm:p-3 flex-shrink-0">
           <Icon name="lucide:search" class="w-4 h-4 sm:w-6 sm:h-6 text-info" />
         </div>
         <div class="min-w-0 flex-1">
           <h2 class="card-title text-xs sm:text-lg leading-tight mb-0.5">{t("label.searchPage")}</h2>
-          <p class="text-[10px] sm:text-sm opacity-75 truncate">{t("label.searchPageDescription")}</p>
+          <p class="text-[11px] sm:text-sm opacity-75 truncate">{t("label.searchPageDescription")}</p>
         </div>
       </div>
     </a>

@@ -5,6 +5,7 @@ import { pushBlog } from '../services/push-blog'
 import { deleteBlog } from '../services/delete-blog'
 import { useWriteStore } from '../stores/write-store'
 import { useAuthStore } from './use-auth'
+import { tc } from '@/i18n/client'
 
 export function usePublish() {
 	const { loading, setLoading, form, cover, images, mode, originalSlug, originalFileFormat } = useWriteStore()
@@ -20,11 +21,11 @@ export function usePublish() {
 
 	const onPublish = useCallback(async () => {
 		if (!form.title?.trim()) {
-			toast.warning('⚠️ 请输入文章标题')
+			toast.warning(tc('write.titleRequired'))
 			return
 		}
 		if (!form.slug?.trim()) {
-			toast.warning('⚠️ 请输入文章 Slug (URL 路径)')
+			toast.warning(tc('write.slugRequired'))
 			return
 		}
 
@@ -49,18 +50,18 @@ export function usePublish() {
 	const onDelete = useCallback(async () => {
 		const targetSlug = originalSlug || form.slug
 		if (!targetSlug) {
-			toast.error('缺少 Slug，无法删除')
+			toast.error(tc('write.slugMissingDelete'))
 			return
 		}
 		try {
 			setLoading(true)
 			await deleteBlog(targetSlug)
-			toast.success('🗑️ 文章已成功删除', {
-				description: '更改已推送至 GitHub，请等待部署完成。'
+			toast.success(tc('write.deleted'), {
+				description: tc('write.deletedDesc')
 			})
 		} catch (err: any) {
 			console.error(err)
-			toast.error('删除失败', {
+			toast.error(tc('write.deleteFailed'), {
 				description: err?.message
 			})
 		} finally {

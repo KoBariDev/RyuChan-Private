@@ -15,10 +15,10 @@ const shareUrl = encodeURIComponent(String(url));
 const shareTitle = encodeURIComponent(title);
 const socialLinks = [
   {
-    name: "微信",
+    name: t("post.wechat"),
     icon: "simple-icons:wechat",
     class: "bg-[#07c160] hover:bg-[#06ad56]",
-    copy: "链接已复制，去微信粘贴分享",
+    copy: t("post.shareCopyTo", { platform: t("post.wechat") }),
   },
   {
     name: "QQ",
@@ -27,22 +27,22 @@ const socialLinks = [
     url: `https://connect.qq.com/widget/shareqq/index.html?url=${shareUrl}&title=${shareTitle}`,
   },
   {
-    name: "抖音",
+    name: t("post.douyin"),
     icon: "simple-icons:tiktok",
     class: "bg-black hover:bg-gray-800",
-    copy: "链接已复制，去抖音粘贴分享",
+    copy: t("post.shareCopyTo", { platform: t("post.douyin") }),
   },
   {
-    name: "微博",
+    name: t("post.weibo"),
     icon: "simple-icons:sinaweibo",
     class: "bg-[#e6162d] hover:bg-[#cc1328]",
     url: `https://service.weibo.com/share/share.php?url=${shareUrl}&title=${shareTitle}`,
   },
   {
-    name: "小红书",
+    name: t("post.xiaohongshu"),
     icon: "simple-icons:xiaohongshu",
     class: "bg-[#ff2442] hover:bg-[#e61f3a]",
-    copy: "链接已复制，去小红书粘贴分享",
+    copy: t("post.shareCopyTo", { platform: t("post.xiaohongshu") }),
   },
 ];  
 ---  
@@ -133,7 +133,7 @@ const socialLinks = [
             <div class="flex gap-2">
               <!-- Reward Button -->
               <button class="btn btn-secondary btn-outline" onclick="reward_modal.showModal()">
-                赞赏
+                {t("post.reward")}
                 <Icon name="ri:hand-heart-line" class="w-5 h-5" />
               </button>
               <!-- Share Button -->  
@@ -194,13 +194,13 @@ const socialLinks = [
         <button
           type="button"
           class="flex flex-col items-center gap-2 group"
-          title="复制链接"
-          data-share-copy="链接已复制成功！"
+          title={t("common.copyLink")}
+          data-share-copy={t("common.linkCopied")}
         >
           <span class="btn btn-circle btn-lg border-none transition-transform group-hover:scale-110 bg-neutral hover:bg-neutral-focus">
             <Icon name="ri:links-line" class="w-6 h-6 text-white" />
           </span>
-          <span class="text-xs opacity-70">复制链接</span>
+          <span class="text-xs opacity-70">{t("common.copyLink")}</span>
         </button>
       </div>
 
@@ -208,7 +208,7 @@ const socialLinks = [
       <div id="copy-toast" class="absolute left-1/2 -translate-x-1/2 bottom-16 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 w-max">
         <div class="alert alert-success shadow-lg text-white py-2 px-4 text-sm">
           <Icon name="ri:checkbox-circle-line" class="w-5 h-5" />
-          <span id="copy-toast-text">链接已复制成功！</span>
+          <span id="copy-toast-text">{t("common.linkCopied")}</span>
         </div>
       </div>
     </div>
@@ -226,30 +226,30 @@ const socialLinks = [
         </button>
       </form>
       <h3 class="font-bold text-lg text-center">
-        赞赏支持
+        {t("post.rewardSupport")}
       </h3>
-      <p class="text-sm opacity-60 mt-1 mb-5 flex justify-center">谢谢你的支持 ❤️</p>
+      <p class="text-sm opacity-60 mt-1 mb-5 flex justify-center">{t("post.rewardThanks")}</p>
 
       <div class="flex flex-row justify-center items-start gap-5">
         <!-- WeChat -->
         <div class="flex flex-col items-center gap-2.5">
           <div class="w-36 h-36 bg-white rounded-2xl overflow-hidden shadow-md border border-base-300 flex items-center justify-center">
-            <img src={USER_QR_WECHAT} alt="微信收款码" class="w-full h-full object-contain" />
+            <img src={USER_QR_WECHAT} alt={t("post.wechatQrAlt")} class="w-full h-full object-contain" />
           </div>
           <div class="flex items-center gap-1.5 text-success font-bold text-sm">
             <Icon name="ri:wechat-pay-line" class="w-5 h-5" />
-            <span>微信</span>
+            <span>{t("post.wechat")}</span>
           </div>
         </div>
 
         <!-- Alipay -->
         <div class="flex flex-col items-center gap-2.5">
           <div class="w-36 h-36 bg-white rounded-2xl overflow-hidden shadow-md border border-base-300 flex items-center justify-center">
-            <img src={USER_QR_ALIPAY} alt="支付宝收款码" class="w-full h-full object-contain" />
+            <img src={USER_QR_ALIPAY} alt={t("post.alipayQrAlt")} class="w-full h-full object-contain" />
           </div>
           <div class="flex items-center gap-1.5 text-[#1677ff] font-bold text-sm">
             <Icon name="ri:alipay-line" class="w-5 h-5" />
-            <span>支付宝</span>
+            <span>{t("post.alipay")}</span>
           </div>
         </div>
       </div>
@@ -261,7 +261,7 @@ const socialLinks = [
 </div>  
   
 {slug && umamiConfig.enable && (  
-  <script define:vars={{ slug, umamiConfig }} is:inline>  
+  <script define:vars={{ slug, umamiConfig, viewsCountTpl: t("common.viewsCount"), visitorsCountTpl: t("common.visitorsCount") }} is:inline>  
     // 获取浏览量统计  
     async function fetchLicensePageViews() {
       if (window.__ryuchanLicenseViewsLoading === slug) return;
@@ -292,8 +292,8 @@ const socialLinks = [
             const viewsElement = document.getElementById('license-page-views');
             const visitorsElement = document.getElementById('license-page-visitors');
             
-            if (viewsElement) viewsElement.textContent = `${pageViews} 次`;
-            if (visitorsElement) visitorsElement.textContent = `${visits} 人`;
+            if (viewsElement) viewsElement.textContent = viewsCountTpl.replace("{count}", pageViews);
+            if (visitorsElement) visitorsElement.textContent = visitorsCountTpl.replace("{count}", visits);
             
           } catch (error) {
             console.error('Error fetching page views for license:', error);
@@ -336,7 +336,7 @@ const socialLinks = [
   }  
 </style>
 
-<script is:inline>
+<script is:inline define:vars={{ linkCopiedLabel: t("common.linkCopied") }}>
   document.querySelectorAll("[data-share-copy]").forEach((btn) => {
     if (btn.dataset.bound) return;
     btn.dataset.bound = "1";
@@ -346,7 +346,7 @@ const socialLinks = [
       } catch {}
       const toast = document.getElementById("copy-toast");
       const text = document.getElementById("copy-toast-text");
-      if (text) text.textContent = btn.dataset.shareCopy || "链接已复制成功！";
+      if (text) text.textContent = btn.dataset.shareCopy || linkCopiedLabel;
       if (toast) {
         toast.classList.remove("opacity-0", "translate-y-4");
         clearTimeout(window.__shareToastTimer);

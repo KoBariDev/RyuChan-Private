@@ -6,7 +6,7 @@ import LayoutSettings from "./widgets/LayoutSettings.astro";
 import WeatherBar from "./sidebar/WeatherBar.astro";
 import { USER_NAME, USER_DESCRIPTION, WEATHER_CONFIG, USER_SIDEBAR_SOCIAL_ICONS, umamiConfig } from "../config";
 import { getAllPosts } from "@/lib/blogUtils";
-import { SITE_TITLE, SITE_MENU, USER_AVATAR, SITE_TITLE_IMAGE, SITE_TITLE_TYPE } from "../config";      
+import { SITE_TITLE, SITE_MENU, USER_AVATAR, SITE_TITLE_IMAGE, SITE_TITLE_TYPE, t } from "../config";      
       
 // Get current path to determine active link      
 const currentPath = Astro.url.pathname;      
@@ -68,7 +68,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
         <div class="flex items-center space-x-1">
           <a href="/" class:list={["nav-item btn btn-ghost text-lg font-bold px-4 py-0 rounded-xl hover:bg-white/10 transition-all duration-200 text-base-content dark:text-white flex items-center gap-2", currentPath === "/" && "nav-on"]}>
             <Icon name="lucide:home" class="w-5 h-5" />
-            首页
+            {t("nav.home")}
           </a>
           {typedMenu.map((item) => (      
             item.subItems ? (      
@@ -107,6 +107,9 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
               
         <!-- 右侧工具栏 -->      
         <div class="flex items-center space-x-2">      
+          <button type="button" class="btn btn-ghost btn-circle hover:bg-white/10 text-primary" title={`${t("label.search")} (Ctrl+K)`} aria-label={t("label.search")} data-search-open>
+            <Icon name="lucide:search" class="w-5 h-5" />
+          </button>
           <LayoutSettings />
           <!-- 主题切换 -->      
           <ThemeToggle className="btn btn-ghost btn-circle hover:bg-white/10 text-primary" />      
@@ -176,6 +179,10 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
         );
       })}
 
+      <button type="button" class="relative flex items-center justify-center w-10 h-10 rounded-full text-base-content/60 hover:text-primary transition-all duration-300" aria-label={t("label.search")} data-search-open>
+        <Icon name="lucide:search" class="w-6 h-6" />
+      </button>
+
       {/* 移动端设置菜单 */}
       <div class="relative flex items-center justify-center w-10 h-10">
           <MobileSettings />
@@ -186,19 +193,19 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       
 <!-- 左侧栏布局：竖列，hover 展开；autohide 时藏到左边缘，感应带+把手提示 -->
 <div class="rail-zone" aria-hidden="true"></div>
-<nav id="navbar-rail" transition:persist="navbar-rail" class="rail-nav" aria-label="左侧导航">
-  <a href="/" class="rail-me" aria-label="首页">
+<nav id="navbar-rail" transition:persist="navbar-rail" class="rail-nav" aria-label={t("nav.leftNav")}>
+  <a href="/" class="rail-me" aria-label={t("nav.home")}>
     <img src={USER_AVATAR} alt={USER_NAME} class="rail-ava" />
     <span class="rail-lab"><b>{USER_NAME}</b><small>{USER_DESCRIPTION}</small></span>
   </a>
-  <a href="/blog/search" class="rail-item" title="搜索" aria-label="搜索">
+  <a href="/blog/search" class="rail-item" title={`${t("label.search")} (Ctrl+K)`} aria-label={t("label.search")} data-search-open>
     <Icon name="lucide:search" class="w-5 h-5 flex-none" />
-    <span class="rail-lab">搜索</span>
+    <span class="rail-lab">{t("label.search")}</span>
   </a>
   <div class="rail-menu">
     <a href="/" data-astro-prefetch="viewport" class:list={["rail-item", currentPath === "/" && "on"]}>
       <Icon name="lucide:home" class="w-5 h-5 flex-none" />
-      <span class="rail-lab">首页</span>
+      <span class="rail-lab">{t("nav.home")}</span>
     </a>
     {typedMenu.map((item) => (
       <>
@@ -218,24 +225,24 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
   </div>
   <div class="rail-sp"></div>
   <div class="rail-trio-rows">
-    <a href="/blog/tags" class:list={["rail-item", isActivePath("/blog/tags") && "on"]} title="标签" aria-label="标签"><Icon name="lucide:tag" class="w-5 h-5 flex-none" /><span class="rail-lab">标签</span></a>
-    <a href="/blog/categories" class:list={["rail-item", isActivePath("/blog/categories") && "on"]} title="分类" aria-label="分类"><Icon name="lucide:folder" class="w-5 h-5 flex-none" /><span class="rail-lab">分类</span></a>
-    <a href="/blog/archives" class:list={["rail-item", isActivePath("/blog/archives") && "on"]} title="归档" aria-label="归档"><Icon name="lucide:archive" class="w-5 h-5 flex-none" /><span class="rail-lab">归档</span></a>
+    <a href="/blog/tags" class:list={["rail-item", isActivePath("/blog/tags") && "on"]} title={t("label.tagPage")} aria-label={t("label.tagPage")}><Icon name="lucide:tag" class="w-5 h-5 flex-none" /><span class="rail-lab">{t("label.tagPage")}</span></a>
+    <a href="/blog/categories" class:list={["rail-item", isActivePath("/blog/categories") && "on"]} title={t("label.categoryPage")} aria-label={t("label.categoryPage")}><Icon name="lucide:folder" class="w-5 h-5 flex-none" /><span class="rail-lab">{t("label.categoryPage")}</span></a>
+    <a href="/blog/archives" class:list={["rail-item", isActivePath("/blog/archives") && "on"]} title={t("nav.archives")} aria-label={t("nav.archives")}><Icon name="lucide:archive" class="w-5 h-5 flex-none" /><span class="rail-lab">{t("nav.archives")}</span></a>
   </div>
   <div class="rail-tools">
     <div class="rail-item rail-toolrow">
       <ThemeToggle className="btn btn-ghost btn-circle btn-sm text-primary" />
-      <span class="rail-lab" data-rail-theme-label>深色</span>
+      <span class="rail-lab" data-rail-theme-label>{t("nav.dark")}</span>
     </div>
     <div class="rail-item rail-toolrow">
       <LayoutSettings className="btn btn-ghost btn-circle btn-sm text-primary" />
-      <span class="rail-lab">外观</span>
+      <span class="rail-lab">{t("nav.appearance")}</span>
     </div>
   </div>
   {umamiConfig.enable && (
-    <button type="button" class="rail-item rail-stats-btn" data-rail-stats title="站点统计" aria-label="站点统计">
+    <button type="button" class="rail-item rail-stats-btn" data-rail-stats title={t("nav.siteStats")} aria-label={t("nav.siteStats")}>
       <Icon name="lucide:chart-column" class="w-5 h-5 flex-none" />
-      <span class="rail-lab">统计</span>
+      <span class="rail-lab">{t("nav.stats")}</span>
     </button>
   )}
 </nav>
@@ -243,14 +250,14 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 
 <!-- 底部 Dock 布局（桌面 dock 模式 + 手机 rail/dock 模式） -->
 <div class="rail-stats-pop" data-rail-stats-pop hidden>
-  <div><b>{postCount}</b><span>文章</span></div>
-  <div><b data-rail-views>-</b><span>访问量</span></div>
-  <div><b data-rail-visitors>-</b><span>访客数</span></div>
+  <div><b>{postCount}</b><span>{t("common.posts")}</span></div>
+  <div><b data-rail-views>-</b><span>{t("common.views")}</span></div>
+  <div><b data-rail-visitors>-</b><span>{t("common.visitors")}</span></div>
 </div>
-<nav id="navbar-dock" transition:persist="navbar-dock" class="dock-nav" aria-label="底部导航">
+<nav id="navbar-dock" transition:persist="navbar-dock" class="dock-nav" aria-label={t("nav.bottomNav")}>
   <a href="/" class:list={["dock-item", currentPath === "/" && "on"]}>
     <Icon name="lucide:home" class="w-6 h-6" />
-    <span>首页</span>
+    <span>{t("nav.home")}</span>
   </a>
   {typedMenu.map((item) => (
     <a href={item.href} target={item.target || "_self"} class:list={["dock-item", isActivePath(item.href) && "on"]}>
@@ -258,17 +265,22 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
       <span>{item.text}</span>
     </a>
   ))}
+  <button type="button" class="dock-item" aria-label={t("label.search")} data-search-open>
+    <Icon name="lucide:search" class="w-6 h-6" />
+    <span>{t("label.search")}</span>
+  </button>
   <div class="dock-item dock-tool">
     <ThemeToggle className="btn btn-ghost btn-circle btn-sm text-primary" />
-    <span>主题</span>
+    <span>{t("nav.theme")}</span>
   </div>
   <div class="dock-item dock-tool">
     <LayoutSettings className="btn btn-ghost btn-circle btn-sm text-primary" />
-    <span>外观</span>
+    <span>{t("nav.appearance")}</span>
   </div>
 </nav>
 
 <script>
+  import { tc } from "@/i18n/client";
   // 触屏（iPad 等无 hover）：点把手/感应带唤出左栏并展开，点外面收回
   document.addEventListener("astro:page-load", () => {
     // persist 后高亮按当前路径同步
@@ -331,7 +343,7 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
     const syncThemeLabel = () => {
       const dark = document.documentElement.getAttribute("data-theme-type") === "dark";
       document.querySelectorAll("[data-rail-theme-label]").forEach((el) => {
-        el.textContent = dark ? "浅色" : "深色";
+        el.textContent = dark ? tc("nav.light") : tc("nav.dark");
       });
     };
     syncThemeLabel();

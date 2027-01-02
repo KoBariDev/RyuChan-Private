@@ -3,6 +3,7 @@ import { AppToaster } from './components/app-toaster'
 import { useConfigEditor } from './config/use-config-editor'
 import { CATEGORIES, ICONS, type CategoryId } from './config/fields'
 import { createConfigSections } from './config/sections'
+import { tc } from '@/i18n/client'
 
 export function ConfigPage() {
     const ed = useConfigEditor()
@@ -49,7 +50,7 @@ export function ConfigPage() {
                     {(['visual', 'code'] as const).map(m => (
                         <button key={m} type="button" onClick={() => setMode(m)}
                             className={`join-item btn btn-sm border-none ${mode === m ? 'btn-primary shadow' : 'btn-ghost text-base-content/60'}`}>
-                            {m === 'visual' ? '可视化' : '代码'}
+                            {m === 'visual' ? tc('config.modeVisual') : tc('config.modeCode')}
                         </button>
                     ))}
                 </div>
@@ -57,14 +58,14 @@ export function ConfigPage() {
             <div className="flex items-center gap-2.5">
                 {!isAuth && (
                     <button type="button" onClick={handleImportKey}
-                        className="btn btn-sm btn-ghost gap-1.5 rounded-xl bg-base-200" title="导入密钥以解锁保存功能">
+                        className="btn btn-sm btn-ghost gap-1.5 rounded-xl bg-base-200" title={tc('config.verifyTitle')}>
                         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>
-                        验证
+                        {tc('config.verify')}
                     </button>
                 )}
                 <button type="button" onClick={handleSave} disabled={saving || loading || !isAuth}
                     className="btn btn-sm btn-primary rounded-xl px-6 shadow-lg shadow-primary/20">
-                    {saving ? '保存中...' : '保存配置'}
+                    {saving ? tc('config.saving') : tc('config.save')}
                 </button>
             </div>
         </div>
@@ -87,8 +88,8 @@ export function ConfigPage() {
                     {/* 左侧分类栏（与右侧同色阶，移动端变顶部横向 pill） */}
                     <aside className="scrollbar-none overscroll-contain shrink-0 border-base-300 bg-base-200 md:h-full md:w-48 md:overflow-y-auto md:border-r">
                         <div className="px-5 pb-2 pt-5 md:pb-4">
-                            <div className="text-base font-bold">站点配置</div>
-                            <div className="mt-0.5 text-xs text-base-content/50">外观与偏好设置</div>
+                            <div className="text-base font-bold">{tc('config.title')}</div>
+                            <div className="mt-0.5 text-xs text-base-content/50">{tc('config.subtitle')}</div>
                         </div>
                         <nav className="scrollbar-none overscroll-contain flex gap-1.5 overflow-x-auto px-4 pb-4 md:flex-col md:overflow-visible md:px-3">
                             {CATEGORIES.map(c => (
@@ -119,11 +120,11 @@ export function ConfigPage() {
                                     <svg className="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
                                 </div>
                                 <div className="space-y-1.5">
-                                    <h3 className="text-lg font-bold">需要身份验证</h3>
-                                    <p className="text-sm text-base-content/60">请导入您的私钥以开始编辑配置</p>
+                                    <h3 className="text-lg font-bold">{tc('config.authRequired')}</h3>
+                                    <p className="text-sm text-base-content/60">{tc('config.authRequiredDesc')}</p>
                                 </div>
                                 <button type="button" onClick={handleImportKey} className="btn btn-primary btn-wide rounded-xl shadow-lg shadow-primary/20">
-                                    导入密钥 (.pem)
+                                    {tc('config.importKey')}
                                 </button>
                             </div>
                         ) : (

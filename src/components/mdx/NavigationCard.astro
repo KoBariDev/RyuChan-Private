@@ -14,7 +14,8 @@ export interface NavigationCardProps {
 const { name, avatar, description, url, category, id, badge, badgeIcon, badgeColor } = Astro.props as NavigationCardProps;      
       
 import { Image } from "astro:assets";      
-import { Icon } from "astro-icon/components";      
+import { Icon } from "astro-icon/components";
+import { t as translate } from "@config";      
 
 // 基于名称生成固定的随机索引，用于显示随机的可爱标签
 const getHash = (str: string) => {
@@ -28,12 +29,12 @@ const getHash = (str: string) => {
 };
 
 const cuteTags = [
-  { icon: "lucide:sparkles", text: "宝藏资源", color: "text-warning", bg: "bg-warning/10", border: "border-warning/20" },
-  { icon: "lucide:heart", text: "超级好用", color: "text-error", bg: "bg-error/10", border: "border-error/20" },
-  { icon: "lucide:thumbs-up", text: "值得一试", color: "text-info", bg: "bg-info/10", border: "border-info/20" },
-  { icon: "lucide:zap", text: "效率神器", color: "text-secondary", bg: "bg-secondary/10", border: "border-secondary/20" },
-  { icon: "lucide:party-popper", text: "发现惊喜", color: "text-success", bg: "bg-success/10", border: "border-success/20" },
-  { icon: "lucide:star", text: "五星推荐", color: "text-accent", bg: "bg-accent/10", border: "border-accent/20" },
+  { icon: "lucide:sparkles", text: translate("mdx.badgeTreasure"), color: "text-warning", bg: "bg-warning/10", border: "border-warning/20" },
+  { icon: "lucide:heart", text: translate("mdx.badgeSuperUseful"), color: "text-error", bg: "bg-error/10", border: "border-error/20" },
+  { icon: "lucide:thumbs-up", text: translate("mdx.badgeWorthTrying"), color: "text-info", bg: "bg-info/10", border: "border-info/20" },
+  { icon: "lucide:zap", text: translate("mdx.badgeEfficiency"), color: "text-secondary", bg: "bg-secondary/10", border: "border-secondary/20" },
+  { icon: "lucide:party-popper", text: translate("mdx.badgeSurprise"), color: "text-success", bg: "bg-success/10", border: "border-success/20" },
+  { icon: "lucide:star", text: translate("mdx.badgeFiveStar"), color: "text-accent", bg: "bg-accent/10", border: "border-accent/20" },
 ];
 
 let tag: { icon: string; text: string; className: string; style?: any };

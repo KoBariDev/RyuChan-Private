@@ -1,3 +1,4 @@
+import { tc } from "@/i18n/client"
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { usePointerReorder } from "./use-pointer-reorder";
 import GripVertical from 'lucide-react/dist/esm/icons/grip-vertical';
@@ -110,12 +111,12 @@ export default function UpNextPanel({
     >
       <header className="am-noselect flex items-center justify-between gap-2 px-5 pt-5 pb-3">
         <div>
-          <h2 className="text-base font-extrabold tracking-wide">继续播放</h2>
-          <p className="mt-0.5 text-[11px] text-white/45">来自{playlistName} · {songs.length} 首</p>
+          <h2 className="text-base font-extrabold tracking-wide">{tc("music.upNext")}</h2>
+          <p className="mt-0.5 text-[11px] text-white/45">{tc("music.fromPlaylist", { playlist: playlistName, count: songs.length })}</p>
         </div>
         <button
           type="button"
-          aria-label="关闭播放列表"
+          aria-label={tc("music.closePlaylist")}
           onClick={onClose}
           className="grid h-8 w-8 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
         >
@@ -151,7 +152,7 @@ export default function UpNextPanel({
             type="text" inputMode="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="搜索歌曲、歌手"
+            placeholder={tc("music.searchPlaceholder")}
             autoComplete="off"
             className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
           />
@@ -162,7 +163,7 @@ export default function UpNextPanel({
       <div ref={listRef} className="am-queue-list am-noselect custom-music-scroll flex-1 overflow-y-auto px-3 pb-4" onDragStart={e => e.preventDefault()}>
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/15 px-4 py-10 text-center text-sm text-white/40">
-            没有找到匹配的歌曲
+            {tc("music.noMatchingSongs")}
           </div>
         ) : (
           <ul className="space-y-1">
@@ -183,8 +184,8 @@ export default function UpNextPanel({
       <button
         type="button"
         onClick={locateCurrent}
-        aria-label="定位当前歌曲"
-        title="定位当前歌曲"
+        aria-label={tc("music.locateCurrent")}
+        title={tc("music.locateCurrent")}
         className="absolute right-4 bottom-4 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white shadow-md backdrop-blur transition active:scale-95 hover:bg-black/70"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
@@ -236,8 +237,8 @@ const SongRow = memo(function SongRow({ song, index, isActive, draggable, onSele
         <button
           type="button"
           onPointerDown={(e) => onDragStart(e, index)}
-          title="按住拖拽排序"
-          aria-label="拖拽排序"
+          title={tc("music.dragToSortTitle")}
+          aria-label={tc("music.dragToSort")}
           className="am-noselect flex h-11 w-11 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-xl text-white/35 transition-colors hover:bg-white/10 hover:text-white/70 active:cursor-grabbing"
         >
           <GripVertical className="h-5 w-5" />

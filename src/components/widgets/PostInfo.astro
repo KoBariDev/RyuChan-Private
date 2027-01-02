@@ -8,7 +8,7 @@ const { pubDate, badge, word, time, url, hideViews = false } = Astro.props as Po
 const slug = url ? url.split('/').filter(Boolean).pop() : undefined;  
 ---  
   
-<div class="post-info flex flex-col sm:flex-row sm:justify-between gap-y-1 sm:gap-y-2 mb-2 sm:mb-4 text-[10px] sm:text-sm opacity-75">  
+<div class="post-info flex flex-col sm:flex-row sm:justify-between gap-y-1 sm:gap-y-2 mb-2 sm:mb-4 text-[11px] sm:text-sm opacity-75">  
   <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-1 sm:gap-y-2">  
     {  
       pubDate && (  
@@ -48,7 +48,7 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
 </div>  
   
 {!hideViews && slug && umamiConfig.enable && (  
-  <script define:vars={{ slug, umamiConfig }} is:inline>
+  <script define:vars={{ slug, umamiConfig, viewsCountTpl: t("common.viewsCount"), visitorsCountTpl: t("common.visitorsCount") }} is:inline>
     // 获取文章浏览量统计，支持 websiteId 或 shareId
     async function fetchPostViews() {
       if (window.__ryuchanPostInfoViewsLoading === slug) return;
@@ -81,8 +81,8 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
             const viewsElement = document.getElementById(`page-views-${slug}`);
             const visitorsElement = document.getElementById(`page-visitors-${slug}`);
             
-            if (viewsElement) viewsElement.textContent = `${pageViews} 次`;
-            if (visitorsElement) visitorsElement.textContent = `${visits} 人`;
+            if (viewsElement) viewsElement.textContent = viewsCountTpl.replace("{count}", pageViews);
+            if (visitorsElement) visitorsElement.textContent = visitorsCountTpl.replace("{count}", visits);
           } catch (error) {
             console.error('Error fetching page views for', slug, ':', error);
             const viewsElement = document.getElementById(`page-views-${slug}`);

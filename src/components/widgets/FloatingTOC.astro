@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { t } from "@config";
 
 // 左侧栏 / Dock 布局下替代侧边栏 TOCBar：右侧悬浮圆点，hover 展开标题。
 const { headings = [], showTOC = false } = Astro.props;
@@ -7,8 +8,8 @@ const { headings = [], showTOC = false } = Astro.props;
 
 {
   showTOC && headings.length > 0 && (
-    <nav class="floating-toc" aria-label="文章目录">
-      <span class="floating-toc-title">目录</span>
+    <nav class="floating-toc" aria-label={t("label.tableOfContents")}>
+      <span class="floating-toc-title">{t("label.tableOfContents")}</span>
       <ul>
         {headings.map((heading: any, index: number) => (
           <li>

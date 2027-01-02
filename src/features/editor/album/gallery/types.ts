@@ -1,3 +1,4 @@
+import { dateLocale } from '@/i18n/client'
 import type { AlbumItem, Photo } from '@/data/albums'
 
 /** 展平后的一张照片：视图与灯箱共用，编辑操作靠 albumId + photoIndex 回到数据 */
@@ -87,7 +88,5 @@ export const formatShortDate = (date?: string) => {
   if (!date) return ''
   const d = new Date(date)
   if (Number.isNaN(d.getTime())) return date
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}.${month}.${day}`
+  return new Intl.DateTimeFormat(dateLocale(), { year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 }

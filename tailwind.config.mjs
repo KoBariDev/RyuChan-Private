@@ -25,7 +25,7 @@ export default {
       fontFamily: {
         sans: ['"Nunito"', '"Noto Sans SC"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', "sans-serif"],
         banner: ['"ZCOOL KuaiLe"', "cursive"],
-        mono: ['"JetBrains Mono"', "monospace"],
+        mono: ['"JetBrains Mono"', '"Noto Sans Mono CJK SC"', '"Microsoft YaHei"', "monospace"],
       },
     },
   },

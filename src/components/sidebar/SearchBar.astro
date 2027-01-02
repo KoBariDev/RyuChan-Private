@@ -6,13 +6,15 @@ import { t } from "@config";
 
 <Card>
   <div class="p-4">
-    <form action="/blog/search" method="get" class="relative w-full">
+    <form action="/blog/search" method="get" class="relative w-full" data-search-form>
       <div class="search-container w-full relative">
         <input
           type="text"
           name="q"
           placeholder={t("label.search") || "Search..."}
           class="input input-bordered w-full pl-10 pr-16 py-2"
+          data-search-open
+          readonly
           aria-label={t("label.search") || "Search"}
         />
         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -38,10 +40,7 @@ import { t } from "@config";
     const target = e.target as HTMLElement;
     if (e.key === "/" && target && target.tagName !== "INPUT" && target.tagName !== "TEXTAREA") {
       e.preventDefault();
-      const searchInput = document.querySelector('input[name="q"]');
-      if (searchInput) {
-        (searchInput as HTMLInputElement).focus();
-      }
+      window.dispatchEvent(new CustomEvent("ryuchan:search-open"));
     }
   });
   }

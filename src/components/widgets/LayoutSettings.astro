@@ -1,7 +1,7 @@
 ---
 import { THEMES } from "@/lib/themes";
 import { Icon } from "astro-icon/components";
-import { SITE_LAYOUT } from "@config";
+import { SITE_LAYOUT, t } from "@config";
 
 // 布局按钮 + 面板：放在导航栏里（顶部/左侧栏/Dock 各一份），面板默认关闭。
 // 访客选择存 localStorage("ryuchan-layout")，未选过用配置默认值。
@@ -10,36 +10,36 @@ const { className = "btn btn-ghost btn-circle hover:bg-white/10 text-primary" } 
 ---
 
 <div class="layout-settings">
-  <button type="button" class={className} data-layout-toggle title="外观" aria-label="外观设置">
+  <button type="button" class={className} data-layout-toggle title={t("nav.appearance")} aria-label={t("nav.appearanceSettings")}>
     <Icon name="material-symbols:dashboard-customize-outline-rounded" class="w-5 h-5" />
   </button>
   <div class="layout-panel" data-layout-panel hidden>
-    <h5>外观</h5>
+    <h5>{t("nav.appearance")}</h5>
     <a href="/config" class="layout-config-link">
-      <Icon name="material-symbols:settings-outline" class="w-4 h-4" /> 站点配置
+      <Icon name="material-symbols:settings-outline" class="w-4 h-4" /> {t("common.siteConfig")}
     </a>
-    <div class="layout-lab layout-sec-desktop">导航位置</div>
+    <div class="layout-lab layout-sec-desktop">{t("widget.layoutNavPosition")}</div>
     <div class="layout-seg layout-sec-desktop">
-      <button type="button" data-navpos="top">上</button>
-      <button type="button" data-navpos="dock">下</button>
-      <button type="button" data-navpos="left">左</button>
-      <button type="button" data-navpos="right">右</button>
+      <button type="button" data-navpos="top">{t("widget.layoutTop")}</button>
+      <button type="button" data-navpos="dock">{t("widget.layoutBottom")}</button>
+      <button type="button" data-navpos="left">{t("widget.layoutLeft")}</button>
+      <button type="button" data-navpos="right">{t("widget.layoutRight")}</button>
     </div>
-    <div class="layout-lab layout-sec-desktop">文章卡片</div>
+    <div class="layout-lab layout-sec-desktop">{t("widget.layoutPostCards")}</div>
     <div class="layout-seg layout-sec-desktop">
-      <button type="button" data-layout-key="posts" data-layout-value="magazine">杂志网格</button>
-      <button type="button" data-layout-key="posts" data-layout-value="magazine-list">杂志列表</button>
-      <button type="button" data-layout-key="posts" data-layout-value="grid">网格</button>
-      <button type="button" data-layout-key="posts" data-layout-value="list">列表</button>
+      <button type="button" data-layout-key="posts" data-layout-value="magazine">{t("widget.layoutMagazineGrid")}</button>
+      <button type="button" data-layout-key="posts" data-layout-value="magazine-list">{t("widget.layoutMagazineList")}</button>
+      <button type="button" data-layout-key="posts" data-layout-value="grid">{t("widget.layoutGrid")}</button>
+      <button type="button" data-layout-key="posts" data-layout-value="list">{t("widget.layoutList")}</button>
     </div>
-    <div class="layout-lab">Banner 模式</div>
+    <div class="layout-lab">{t("widget.layoutBannerMode")}</div>
     <div class="layout-seg">
       <button type="button" data-banner-seg="normal">Banner</button>
-      <button type="button" data-banner-seg="fullscreen">全屏</button>
-      <button type="button" data-banner-seg="background">背景</button>
-      <button type="button" data-banner-seg="hidden">隐藏</button>
+      <button type="button" data-banner-seg="fullscreen">{t("widget.layoutFullscreen")}</button>
+      <button type="button" data-banner-seg="background">{t("widget.layoutBackground")}</button>
+      <button type="button" data-banner-seg="hidden">{t("widget.layoutHidden")}</button>
     </div>
-    <div class="layout-lab">主题色板</div>
+    <div class="layout-lab">{t("widget.layoutThemePalette")}</div>
     <div class="layout-themes-wrap" data-themes-wrap>
     <div class="layout-themes">
       {themes.map((theme) => (
@@ -50,7 +50,7 @@ const { className = "btn btn-ghost btn-circle hover:bg-white/10 text-primary" } 
       ))}
     </div>
     </div>
-    <button type="button" class="layout-reset" data-layout-reset>恢复站点默认</button>
+    <button type="button" class="layout-reset" data-layout-reset>{t("widget.layoutReset")}</button>
   </div>
 </div>
 

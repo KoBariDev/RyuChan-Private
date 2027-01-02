@@ -1,4 +1,6 @@
 ---
+import { t } from "@config";
+
 interface Props {
   l: string; // left image
   r: string; // right image
@@ -6,7 +8,7 @@ interface Props {
   leftAlt?: string;
 }
 
-const { l, r, rightAlt = "右侧图片", leftAlt = "左侧图片" } = Astro.props;
+const { l, r, rightAlt = t("mdx.diffRightAlt"), leftAlt = t("mdx.diffLeftAlt") } = Astro.props;
 ---
 
 <div
@@ -30,8 +32,8 @@ const { l, r, rightAlt = "右侧图片", leftAlt = "左侧图片" } = Astro.prop
       ⇔
     </div>
   </div>
-  <span class="absolute left-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">之前</span>
-  <span class="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">之后</span>
+  <span class="absolute left-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">{t("mdx.diffBefore")}</span>
+  <span class="absolute right-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">{t("mdx.diffAfter")}</span>
 </div>
 
 <script>

@@ -1,3 +1,4 @@
+import { tc } from "@/i18n/client"
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { LyricPlayer, type LyricPlayerRef } from "@applemusic-like-lyrics/react";
@@ -122,7 +123,7 @@ export default function LyricTab() {
     return (
       <div className="absolute inset-0 flex items-center justify-center">
         <p className={`text-neu-text-muted text-sm ${state === "loading" ? "animate-pulse" : ""}`}>
-          {state === "loading" ? "正在加载歌词…" : "纯音乐，请您欣赏"}
+          {state === "loading" ? tc("music.loadingLyrics") : tc("music.instrumental")}
         </p>
       </div>
     );

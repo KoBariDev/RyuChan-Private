@@ -1,3 +1,4 @@
+import { tc } from "@/i18n/client"
 import { toBase64Utf8, getRef, createTree, createCommit, updateRef, createBlob, type TreeItem } from '@/lib/github-client'
 import { fileToBase64NoPrefix, hashFileSHA256 } from '@/lib/file-utils'
 import { getAuthToken } from '@/lib/auth'
@@ -37,13 +38,13 @@ export type PushBlogParams = {
 export async function pushBlog(params: PushBlogParams): Promise<void> {
     const { form, cover, images, mode = 'create', originalSlug, originalFileFormat } = params
 
-    if (!form?.slug) throw new Error('需要 slug')
+    if (!form?.slug) throw new Error(tc('common.slugRequired'))
 
     const token = await getAuthToken()
-    const toastId = toast.loading('🚀 正在初始化发布...')
+    const toastId = toast.loading(tc('common.initPublish'))
 
     try {
-        toast.loading('📡 正在同步分支信息...', { id: toastId })
+        toast.loading(tc('common.syncingBranch'), { id: toastId })
         const refData = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`)
         const latestCommitSha = refData.sha
 
@@ -61,7 +62,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
             allLocalImages.push({ img: cover, id: cover.id })
         }
 
-        toast.loading('正在准备文件...', { id: toastId })
+        toast.loading(tc('common.preparingFiles'), { id: toastId })
 
         const uploadedHashes = new Set<string>()
         let mdToUpload = form.md
@@ -70,10 +71,10 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
         const treeItems: TreeItem[] = []
 
         if (allLocalImages.length > 0) {
-            toast.loading(`📤 准备上传 ${allLocalImages.length} 张图片...`, { id: toastId })
+            toast.loading(tc('common.preparingUploadImages', { count: allLocalImages.length }), { id: toastId })
             let idx = 1
             for (const { img, id } of allLocalImages) {
-                toast.loading(`📸 正在上传图片 (${idx++}/${allLocalImages.length})...`, { id: toastId })
+                toast.loading(tc('common.uploadingImage', { current: idx++, total: allLocalImages.length }), { id: toastId })
                 const hash = img.hash || (await hashFileSHA256(img.file))
                 const ext = getFileExt(img.file.name)
                 const filename = `${hash}${ext}`
@@ -104,13 +105,13 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
         if (cover?.type === 'url') {
             // Prevent blob: URLs from being saved — they break Astro's Image component at build time
             if (cover.url.startsWith('blob:')) {
-                toast.error('封面图片为本地临时链接，请先上传图片再设置封面', { id: toastId })
+                toast.error(tc('common.coverLocalError'), { id: toastId })
                 throw new Error('Cover image is a blob URL — upload the image first')
             }
             coverPath = cover.url
         }
 
-        toast.loading('正在创建文章内容...', { id: toastId })
+        toast.loading(tc('common.creatingPostContent'), { id: toastId })
 
         const dateStr = form.date || formatDateTimeLocal()
         const frontmatter = {
@@ -126,7 +127,7 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
         const body = form.fileFormat === 'mdx' ? injectMdxImports(mdToUpload) : mdToUpload
         const finalContent = stringifyFrontmatter(frontmatter, body)
 
-        toast.loading('📝 正在生成文章内容...', { id: toastId })
+        toast.loading(tc('common.generatingPostContent'), { id: toastId })
         const mdBlob = await createBlob(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, toBase64Utf8(finalContent), 'base64')
         treeItems.push({
             path: `src/content/blog/${form.slug}.${form.fileFormat}`,
@@ -146,25 +147,25 @@ export async function pushBlog(params: PushBlogParams): Promise<void> {
             })
         }
 
-        toast.loading('正在创建文件树...', { id: toastId })
+        toast.loading(tc('common.creatingTree'), { id: toastId })
         const treeData = await createTree(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, treeItems, latestCommitSha)
 
-        toast.loading('正在创建提交...', { id: toastId })
+        toast.loading(tc('common.creatingCommit'), { id: toastId })
         const commitData = await createCommit(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, commitMessage, treeData.sha, [latestCommitSha])
 
-        toast.loading('正在更新分支...', { id: toastId })
+        toast.loading(tc('common.updatingBranch'), { id: toastId })
         await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, `heads/${GITHUB_CONFIG.BRANCH}`, commitData.sha)
 
-        toast.success(`🎉 ${mode === 'edit' ? '更新' : '发布'}成功！更改已推送到仓库`, {
+        toast.success(mode === 'edit' ? tc('common.updateSuccess') : tc('common.publishSuccess'), {
             id: toastId,
             duration: 5000,
-            description: '平台将自动构建部署您的站点，请稍候。'
+            description: tc('common.deployHint')
         })
     } catch (error) {
         console.error(error)
-        toast.error('操作失败', {
+        toast.error(tc('common.operationFailed'), {
             id: toastId,
-            description: (error instanceof Error ? error.message : undefined) || '发生了未知错误，请重试'
+            description: (error instanceof Error ? error.message : undefined) || tc('common.unknownErrorRetry')
         })
         throw error
     }

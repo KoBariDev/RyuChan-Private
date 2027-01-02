@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useState, useRef, useMemo } from 'react'
 import { AppToaster } from './components/app-toaster'
@@ -32,7 +33,7 @@ const StarRow = ({ value, onChange }: { value: number; onChange?: (v: number) =>
         key={i} type="button" disabled={!onChange}
         onClick={() => onChange?.(value === i ? 0 : i)}
         className={`${onChange ? 'cursor-pointer hover:scale-110 transition-transform' : 'cursor-default'} leading-none`}
-        aria-label={`${i} 星`}
+        aria-label={tc('navEdit.starAria', { count: i })}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill={i <= value ? '#facc15' : 'currentColor'} className={i <= value ? '' : 'text-base-content/25'}>
           <path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64 7.5 13.19l-5-4.36 6.6-.57z" />
@@ -138,7 +139,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   }
 
   const handleSaveAll = async () => {
-    if (!isAuth) { toast.error('请先导入密钥后再保存'); handleImportKey(); return }
+    if (!isAuth) { toast.error(tc('common.importKeyFirst')); handleImportKey(); return }
     try {
       setSaving(true)
       const pendingList = Object.values(pendingAvatars).map(p => ({ catIndex: p.catIndex, itemIndex: p.itemIndex, file: p.file, previewUrl: p.previewUrl }))
@@ -158,15 +159,15 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   // === Item Operations ===
   const addItemToNav = (item: NavItem) => {
     if (navData.length === 0) {
-      setNavData([{ title: '默认分类', icon: 'lucide:folder', items: [item] }])
+      setNavData([{ title: tc('navEdit.defaultCategory'), icon: 'lucide:folder', items: [item] }])
     } else {
       setNavData(prev => prev.map((c, i) => i === 0 ? { ...c, items: [...c.items, item] } : c))
     }
   }
 
   const removeItem = async (catIndex: number, itemIndex: number) => {
-    const name = navData[catIndex].items[itemIndex].name || '(未命名)'
-    if (!(await confirmDeleteItem(`删除「${name}」？`))) return
+    const name = navData[catIndex].items[itemIndex].name || `(${tc('common.unnamed')})`
+    if (!(await confirmDeleteItem(tc('common.deleteItemTitle', { name })))) return
     setNavData(prev => prev.map((c, i) => i === catIndex ? { ...c, items: c.items.filter((_, ii) => ii !== itemIndex) } : c))
     const key = `${catIndex}-${itemIndex}`
     if (pendingAvatars[key]) { URL.revokeObjectURL(pendingAvatars[key].previewUrl); setPendingAvatars(prev => { const n = { ...prev }; delete n[key]; return n }) }
@@ -189,15 +190,15 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const handleAddAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) { toast.error('请选择图片文件'); return }
+    if (!file.type.startsWith('image/')) { toast.error(tc('common.chooseImageFile')); return }
     if (addAvatarPreview) URL.revokeObjectURL(addAvatarPreview)
     setAddAvatarFile(file); setAddAvatarPreview(URL.createObjectURL(file))
     if (e.currentTarget) e.currentTarget.value = ''
   }
 
   const submitAddPage = () => {
-    if (!addItem.name?.trim()) { toast.error('名称不能为空'); return }
-    if (!addItem.url?.trim()) { toast.error('请输入URL'); return }
+    if (!addItem.name?.trim()) { toast.error(tc('common.nameRequired')); return }
+    if (!addItem.url?.trim()) { toast.error(tc('navEdit.urlRequired')); return }
     const tags = parseTags(addTagsText)
     const { badge, badgeIcon, badgeColor, ...restAdd } = addItem
     const item = { ...restAdd, name: addItem.name.trim(), url: addItem.url.trim(), tags, category: tags[0] || '', avatar: addItem.avatar || `https://www.google.com/s2/favicons?domain=${getHostname(addItem.url.trim())}&sz=64` } as NavItem
@@ -207,7 +208,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
       setPendingAvatars(prev => ({ ...prev, [`${ci}-${ii}`]: { catIndex: ci, itemIndex: ii, file: addAvatarFile, previewUrl: addAvatarPreview } }))
     }
     setShowAddPage(false); setAddAvatarFile(null); setAddAvatarPreview('')
-    toast.success('添加成功')
+    toast.success(tc('navEdit.addSuccess'))
   }
 
   // === Edit Page ===
@@ -230,15 +231,15 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
   const handleEditAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) { toast.error('请选择图片文件'); return }
+    if (!file.type.startsWith('image/')) { toast.error(tc('common.chooseImageFile')); return }
     if (editAvatarPreview) URL.revokeObjectURL(editAvatarPreview)
     setEditAvatarFile(file); setEditAvatarPreview(URL.createObjectURL(file))
     if (e.currentTarget) e.currentTarget.value = ''
   }
 
   const submitEditPage = () => {
-    if (!editItem.name?.trim()) { toast.error('名称不能为空'); return }
-    if (!editItem.url?.trim()) { toast.error('请输入URL'); return }
+    if (!editItem.name?.trim()) { toast.error(tc('common.nameRequired')); return }
+    if (!editItem.url?.trim()) { toast.error(tc('navEdit.urlRequired')); return }
     const tags = parseTags(editTagsText)
     const { badge, badgeIcon, badgeColor, ...restEdit } = editItem
     const item = { ...restEdit, name: editItem.name.trim(), url: editItem.url.trim(), tags, category: tags[0] || '', avatar: editItem.avatar || `https://www.google.com/s2/favicons?domain=${getHostname(editItem.url.trim())}&sz=64` } as NavItem
@@ -252,7 +253,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
       setPendingAvatars(prev => ({ ...prev, [key]: { catIndex: editCatIndex, itemIndex: editItemIndex, file: editAvatarFile, previewUrl: editAvatarPreview } }))
     }
     setShowEditPage(false); setEditAvatarFile(null); setEditAvatarPreview('')
-    toast.success('修改已保存')
+    toast.success(tc('navEdit.editSaved'))
   }
 
   // === Display helpers ===
@@ -280,8 +281,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
       <div className="p-6 flex flex-col h-full">
         {globalEditMode && (
           <div className="flex justify-end gap-4 mb-2 -mt-1">
-            <button onClick={(e) => { e.stopPropagation(); openEditPage(ci, ii); }} className="text-sm text-primary hover:opacity-70 transition-opacity">编辑</button>
-            <button onClick={(e) => { e.stopPropagation(); removeItem(ci, ii); }} className="text-sm text-error hover:opacity-70 transition-opacity">删除</button>
+            <button onClick={(e) => { e.stopPropagation(); openEditPage(ci, ii); }} className="text-sm text-primary hover:opacity-70 transition-opacity">{tc('common.edit')}</button>
+            <button onClick={(e) => { e.stopPropagation(); removeItem(ci, ii); }} className="text-sm text-error hover:opacity-70 transition-opacity">{tc('common.delete')}</button>
           </div>
         )}
 
@@ -316,8 +317,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
           <div className="bg-base-100 rounded-[2rem] border border-primary/30 ring-2 ring-primary/20 shadow-lg p-5">
             {renderFormFields(editItem, fn => setEditItem(fn), editAvatarPreview, editAvatarRef, editTagsText, setEditTagsText)}
             <div className="flex gap-3 mt-5">
-              <button onClick={closeEditPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
-              <button onClick={submitEditPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">完成</button>
+              <button onClick={closeEditPage} className="btn btn-ghost flex-1 rounded-xl">{tc('common.cancel')}</button>
+              <button onClick={submitEditPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">{tc('common.done')}</button>
             </div>
           </div>
         </div>
@@ -353,7 +354,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-4">
         <button
-          type="button" onClick={() => avatarRef.current?.click()} title="上传图标"
+          type="button" onClick={() => avatarRef.current?.click()} title={tc('navEdit.uploadIcon')}
           className="shrink-0 w-16 h-16 rounded-2xl overflow-hidden bg-base-200 ring-1 ring-base-300 flex items-center justify-center text-base-content/40 hover:text-primary hover:ring-primary/40 transition-colors"
         >
           {avatarPreview || item.avatar
@@ -363,7 +364,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <input
             className="w-full bg-base-200/60 rounded-lg px-3 py-1.5 text-lg font-bold text-base-content placeholder:text-base-content/35 outline-none focus:ring-2 focus:ring-primary/40"
-            value={item.name || ''} onChange={e => setItem(prev => ({ ...prev, name: e.target.value }))} placeholder="资源名称"
+            value={item.name || ''} onChange={e => setItem(prev => ({ ...prev, name: e.target.value }))} placeholder={tc('navEdit.namePlaceholder')}
           />
           <input
             className="w-full bg-base-200/60 rounded-lg px-3 py-1.5 text-sm text-base-content/70 placeholder:text-base-content/35 outline-none focus:ring-2 focus:ring-primary/40"
@@ -375,12 +376,12 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
         <StarRow value={item.rating || 0} onChange={v => setItem(prev => ({ ...prev, rating: v }))} />
         <input
           className="flex-1 min-w-0 input input-bordered h-9 min-h-9 bg-base-100 text-sm rounded-xl"
-          value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder="标签，用逗号分隔（如：图片, 工具）"
+          value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder={tc('navEdit.tagsPlaceholder')}
         />
       </div>
       <textarea
         className="textarea textarea-bordered w-full bg-base-100 text-sm leading-relaxed rounded-xl h-24"
-        value={item.description || ''} onChange={e => setItem(prev => ({ ...prev, description: e.target.value }))} placeholder="资源介绍..."
+        value={item.description || ''} onChange={e => setItem(prev => ({ ...prev, description: e.target.value }))} placeholder={tc('navEdit.descriptionPlaceholder')}
       />
     </div>
   )
@@ -400,10 +401,10 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
             <div />
             {globalEditMode && (
               <div className="flex gap-3 shrink-0">
-                <button onClick={handleCancelGlobal} className="btn btn-sm btn-ghost rounded-xl border bg-base-100/60 font-semibold">取消</button>
-                <button onClick={handleImportKey} disabled={isAuth} className={`btn btn-sm rounded-xl font-semibold ${isAuth ? 'btn-ghost text-success' : 'btn-outline'}`}>{isAuth ? '已导入' : '导入密钥'}</button>
-                <button onClick={openAddPage} className="btn btn-sm btn-outline gap-1 rounded-xl font-semibold">{svg.plus} 添加</button>
-                <button onClick={handleSaveAll} disabled={saving} className="btn btn-sm btn-primary px-6 shadow-lg shadow-primary/20 font-semibold">{saving ? '保存中...' : '保存'}</button>
+                <button onClick={handleCancelGlobal} className="btn btn-sm btn-ghost rounded-xl border bg-base-100/60 font-semibold">{tc('common.cancel')}</button>
+                <button onClick={handleImportKey} disabled={isAuth} className={`btn btn-sm rounded-xl font-semibold ${isAuth ? 'btn-ghost text-success' : 'btn-outline'}`}>{isAuth ? tc('common.keyImported') : tc('common.importKey')}</button>
+                <button onClick={openAddPage} className="btn btn-sm btn-outline gap-1 rounded-xl font-semibold">{svg.plus} {tc('common.add')}</button>
+                <button onClick={handleSaveAll} disabled={saving} className="btn btn-sm btn-primary px-6 shadow-lg shadow-primary/20 font-semibold">{saving ? tc('common.saving') : tc('common.save')}</button>
               </div>
             )}
           </div>
@@ -411,15 +412,15 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
           <div className="relative flex items-center justify-center">
             <div className="relative w-full max-w-2xl">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">{svg.search}</div>
-              <input type="text" className="block w-full pl-11 pr-4 py-3 bg-base-100 border-none rounded-3xl text-base-content placeholder-base-content/40 focus:ring-2 focus:ring-primary/50 focus:bg-base-100 shadow-sm transition-all duration-300" placeholder="搜索资源..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
+              <input type="text" className="block w-full pl-11 pr-4 py-3 bg-base-100 border-none rounded-3xl text-base-content placeholder-base-content/40 focus:ring-2 focus:ring-primary/50 focus:bg-base-100 shadow-sm transition-all duration-300" placeholder={tc('navEdit.searchPlaceholder')} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
             </div>
             {!globalEditMode && (
-              <button onClick={handleEnterEditMode} className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20 shrink-0 absolute right-0">{svg.edit} 编辑</button>
+              <button onClick={handleEnterEditMode} className="btn btn-sm btn-primary gap-2 rounded-xl font-semibold shadow-lg shadow-primary/20 shrink-0 absolute right-0">{svg.edit} {tc('common.edit')}</button>
             )}
           </div>
 
           <div className="flex gap-3 flex-wrap justify-center" id="category-filters">
-            <button onClick={() => setActiveFilter('all')} className={`rounded-full duration-300 transition-all hover:-translate-y-0.5 px-5 py-2 text-sm font-semibold hover:shadow-md ${activeFilter === 'all' ? 'bg-primary text-primary-content font-bold shadow-md' : 'text-base-content/60 font-medium bg-base-100 hover:bg-primary/10 hover:text-primary'}`}>全部</button>
+            <button onClick={() => setActiveFilter('all')} className={`rounded-full duration-300 transition-all hover:-translate-y-0.5 px-5 py-2 text-sm font-semibold hover:shadow-md ${activeFilter === 'all' ? 'bg-primary text-primary-content font-bold shadow-md' : 'text-base-content/60 font-medium bg-base-100 hover:bg-primary/10 hover:text-primary'}`}>{tc('common.all')}</button>
             {filterCategories.map(cat => (
               <button key={cat} onClick={() => setActiveFilter(cat)} className={`rounded-full duration-300 transition-all hover:-translate-y-0.5 px-5 py-2 text-sm hover:shadow-md ${activeFilter === cat ? 'bg-primary text-primary-content font-bold shadow-md' : 'text-base-content/60 font-medium bg-base-100 hover:bg-primary/10 hover:text-primary'}`}>{cat}</button>
             ))}
@@ -430,8 +431,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-base-200 mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-base-content/40"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               </div>
-              <h3 className="text-lg font-medium text-base-content">未找到相关资源</h3>
-              <p className="mt-2 text-base-content/50">请尝试更换关键词或分类</p>
+              <h3 className="text-lg font-medium text-base-content">{tc('navEdit.noResults')}</h3>
+              <p className="mt-2 text-base-content/50">{tc('navEdit.noResultsHint')}</p>
             </div>
           )}
 
@@ -441,8 +442,8 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
                 <div className="bg-base-100 rounded-[2rem] border border-primary/30 ring-2 ring-primary/20 shadow-lg p-5">
                   {renderFormFields(addItem, fn => setAddItem(fn), addAvatarPreview, addAvatarRef, addTagsText, setAddTagsText)}
                   <div className="flex gap-3 mt-5">
-                    <button onClick={closeAddPage} className="btn btn-ghost flex-1 rounded-xl">取消</button>
-                    <button onClick={submitAddPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">添加</button>
+                    <button onClick={closeAddPage} className="btn btn-ghost flex-1 rounded-xl">{tc('common.cancel')}</button>
+                    <button onClick={submitAddPage} className="btn btn-primary flex-1 rounded-xl shadow-lg shadow-primary/20 font-semibold">{tc('common.add')}</button>
                   </div>
                 </div>
               </div>
@@ -460,7 +461,7 @@ export default function NavEditPage({ initialNavData = [] }: Props) {
 
           {navData.length === 0 && !globalEditMode && (
             <div className="flex flex-col items-center justify-center py-24 text-center space-y-4">
-              <p className="text-base-content/50">还没有导航数据，点击"编辑"开始添加</p>
+              <p className="text-base-content/50">{tc('navEdit.empty')}</p>
             </div>
           )}
         </div>

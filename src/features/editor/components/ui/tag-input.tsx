@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tc } from '@/i18n/client'
 
 type TagInputProps = {
 	tags: string[]
@@ -35,7 +36,7 @@ export function TagInput({ tags, onChange }: TagInputProps) {
 			)}
 			<input
 				type='text'
-				placeholder='添加标签（按回车）'
+				placeholder={tc('write.addTagPlaceholder')}
 				className='w-full bg-transparent text-sm outline-none placeholder:text-base-content/40'
 				value={tagInput}
 				onChange={e => setTagInput(e.target.value)}

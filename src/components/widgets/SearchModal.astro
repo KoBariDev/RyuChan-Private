@@ -1,0 +1,517 @@
+---
+import { Icon } from "astro-icon/components";
+import { getAllPosts, sortPostsByDate } from "@/lib/blogUtils";
+import { t } from "@config";
+
+const smStrings = {
+  noIndex: t("search.noIndex"),
+  noResults: t("search.noResults"),
+  count: t("search.count"),
+  recentUpdated: t("search.recentUpdated"),
+};
+
+// 空输入状态展示的最近文章，构建时序列化注入（客户端脚本不 import config）
+const recentPosts = sortPostsByDate(await getAllPosts())
+  .slice(0, 5)
+  .map((post) => ({
+    title: post.data.title,
+    url: `/blog/${post.slug}`,
+    image: post.data.image || "",
+    excerpt: post.data.description || "",
+    date: new Date(post.data.pubDate).toISOString().slice(0, 10),
+    category: (post.data.categories || []).join(" · "),
+    tags: post.data.tags || [],
+  }));
+---
+
+<div id="search-modal" class="sm-overlay" hidden transition:persist="search-modal" data-pagefind-ignore>
+  <div class="sm-backdrop" data-sm-close></div>
+  <div class="sm-dialog" role="dialog" aria-modal="true" aria-label={t("search.placeholder").replace("…", "")}>
+    <div class="sm-search-row">
+      <Icon name="lucide:search" class="sm-search-icon" />
+      <input
+        id="sm-input"
+        type="text"
+        placeholder={t("search.placeholder")}
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label={t("search.placeholder").replace("…", "")}
+      />
+      <span class="sm-kbd">ESC</span>
+    </div>
+    <div class="sm-list-head" id="sm-list-head" hidden>{t("search.recent")}</div>
+    <div class="sm-results" id="sm-results" role="listbox" aria-label={t("search.results")}></div>
+    <div class="sm-status">
+      <span class="sm-keys"><b>↑↓</b> {t("search.select")} · <b>Enter</b> {t("search.open")} · <b>ESC</b> {t("search.close")}</span>
+      <span id="sm-count"></span>
+    </div>
+  </div>
+  <script type="application/json" id="sm-recent-data" set:html={JSON.stringify(recentPosts)} />
+  <script type="application/json" id="sm-strings-data" set:html={JSON.stringify(smStrings)} />
+</div>
+
+<style is:global>
+  .sm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+  }
+  .sm-overlay[hidden] { display: none; }
+  .sm-backdrop {
+    position: absolute;
+    inset: 0;
+    background: oklch(var(--bc) / 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .sm-dialog {
+    position: relative;
+    width: 640px;
+    max-width: calc(100vw - 32px);
+    margin: 12vh auto 0;
+    background: oklch(var(--b1));
+    color: oklch(var(--bc));
+    border: 1px solid oklch(var(--bc) / 0.12);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px oklch(var(--bc) / 0.28), 0 4px 16px oklch(var(--bc) / 0.16);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  .sm-overlay.open .sm-backdrop { opacity: 1; }
+  .sm-overlay.open .sm-dialog { opacity: 1; transform: none; }
+  .sm-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid oklch(var(--bc) / 0.1);
+  }
+  .sm-search-icon { flex: none; width: 20px; height: 20px; color: oklch(var(--p)); }
+  .sm-search-row input {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: oklch(var(--bc));
+  }
+  .sm-search-row input::placeholder { color: oklch(var(--bc) / 0.4); }
+  .sm-kbd {
+    flex: none;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: oklch(var(--bc) / 0.55);
+    border: 1px solid oklch(var(--bc) / 0.2);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 3px 7px;
+    background: oklch(var(--bc) / 0.05);
+  }
+  .sm-list-head {
+    padding: 12px 20px 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: oklch(var(--bc) / 0.5);
+  }
+  .sm-results {
+    padding: 8px;
+    max-height: min(56vh, 520px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sm-item {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+  }
+  .sm-item.active {
+    background: oklch(var(--p) / 0.1);
+    border-color: oklch(var(--p) / 0.4);
+  }
+  .sm-thumb {
+    position: relative;
+    flex: none;
+    width: 96px;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: oklch(var(--pc, var(--bc)));
+    background: linear-gradient(135deg, oklch(var(--p) / 0.75), oklch(var(--s, var(--p)) / 0.75));
+  }
+  .sm-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sm-item-body { min-width: 0; flex: 1; }
+  .sm-item-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-item-excerpt {
+    font-size: 13px;
+    color: oklch(var(--bc) / 0.65);
+    line-height: 1.45;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-item-meta {
+    font-size: 11px;
+    color: oklch(var(--bc) / 0.45);
+    margin-top: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sm-item-meta .sm-tag { color: oklch(var(--p)); }
+  .sm-results mark {
+    background: none;
+    color: oklch(var(--p));
+    font-weight: 700;
+  }
+  .sm-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: oklch(var(--bc) / 0.55);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .sm-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    font-size: 11px;
+    color: oklch(var(--bc) / 0.5);
+    border-top: 1px solid oklch(var(--bc) / 0.1);
+    background: oklch(var(--b2) / 0.6);
+  }
+  .sm-status b { color: oklch(var(--bc) / 0.7); font-weight: 600; }
+  @media (max-width: 560px) {
+    .sm-dialog { margin-top: 8vh; }
+    .sm-thumb { width: 72px; font-size: 18px; }
+    .sm-item { gap: 10px; padding: 9px 10px; }
+    .sm-keys { display: none; }
+    .sm-status { justify-content: flex-end; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sm-backdrop, .sm-dialog { transition: none; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    if (window.__ryuchanSearchModalBound) return;
+    window.__ryuchanSearchModalBound = true;
+
+    var EDITOR_PATH = /^\/(write|config|navigation|friend|about-edit|projects-edit|project\/edit)(\/|$)/;
+    var pagefindPromise = null;
+    var state = {
+      open: false,
+      items: [],
+      active: 0,
+      seq: 0,
+      debounce: null,
+      lastFocus: null,
+      prevOverflow: "",
+    };
+
+    function els() {
+      return {
+        root: document.getElementById("search-modal"),
+        input: document.getElementById("sm-input"),
+        results: document.getElementById("sm-results"),
+        head: document.getElementById("sm-list-head"),
+        count: document.getElementById("sm-count"),
+      };
+    }
+    function strings() {
+      try {
+        return JSON.parse(document.getElementById("sm-strings-data").textContent || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+    function recent() {
+      try {
+        return JSON.parse(document.getElementById("sm-recent-data").textContent || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function highlight(text, term) {
+      var safe = esc(text);
+      if (!term) return safe;
+      var t = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      try {
+        return safe.replace(new RegExp("(" + t + ")", "gi"), "<mark>$1</mark>");
+      } catch (e) {
+        return safe;
+      }
+    }
+    // Pagefind excerpt 自带 <mark>，只保留 mark 标签
+    function cleanExcerpt(html) {
+      return String(html || "")
+        .replace(/<(?!\/?mark>)[^>]*>/g, "")
+        .trim();
+    }
+
+    function render(items, term, mode, total) {
+      var e = els();
+      state.items = items;
+      state.active = 0;
+      e.head.hidden = mode !== "recent";
+      if (!items.length) {
+        e.results.innerHTML =
+          '<div class="sm-empty">' +
+          (mode === "error"
+            ? strings().noIndex
+            : strings().noResults) +
+          "</div>";
+        e.count.textContent = mode === "error" ? "" : (strings().count || "{count}").replace("{count}", "0");
+        return;
+      }
+      e.results.innerHTML = items.map(function (it, i) {
+        var meta = [it.date, it.category].filter(Boolean).join(" · ");
+        var tags = (it.tags || []).map(function (t) {
+          return '<span class="sm-tag">#' + esc(t) + "</span>";
+        }).join(" ");
+        if (tags) meta = meta ? meta + " · " + tags : tags;
+        var thumb = '<div class="sm-thumb"><span>' + esc((it.title || "?").slice(0, 1)) + "</span>" +
+          (it.image
+            ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.remove()">'
+            : "") +
+          "</div>";
+        return (
+          '<a class="sm-item' + (i === 0 ? " active" : "") + '" role="option" data-sm-index="' + i +
+          '" href="' + esc(it.url) + '">' + thumb +
+          '<div class="sm-item-body">' +
+          '<div class="sm-item-title">' + highlight(it.title, term) + "</div>" +
+          (it.excerpt
+            ? '<div class="sm-item-excerpt">' + (it.excerptHtml ? cleanExcerpt(it.excerpt) : highlight(it.excerpt, term)) + "</div>"
+            : "") +
+          (meta ? '<div class="sm-item-meta">' + meta + "</div>" : "") +
+          "</div></a>"
+        );
+      }).join("");
+      e.results.scrollTop = 0;
+      e.count.textContent =
+        mode === "recent" ? strings().recentUpdated : (strings().count || "{count}").replace("{count}", String(total != null ? total : items.length));
+    }
+
+    function setActive(i, scroll) {
+      var e = els();
+      if (!state.items.length) return;
+      state.active = (i + state.items.length) % state.items.length;
+      var nodes = e.results.querySelectorAll(".sm-item");
+      nodes.forEach(function (n, idx) {
+        n.classList.toggle("active", idx === state.active);
+      });
+      if (scroll && nodes[state.active]) {
+        nodes[state.active].scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function loadPagefind() {
+      if (!pagefindPromise) {
+        pagefindPromise = import("/pagefind/pagefind.js").then(function (pf) {
+          return pf.init ? pf.init().then(function () { return pf; }) : pf;
+        });
+        pagefindPromise.catch(function () { pagefindPromise = null; });
+      }
+      return pagefindPromise;
+    }
+
+    function doSearch(term) {
+      var seq = ++state.seq;
+      if (!term) {
+        render(recent(), "", "recent");
+        return;
+      }
+      loadPagefind()
+        .then(function (pf) { return pf.search(term); })
+        .then(function (search) {
+          if (seq !== state.seq || !state.open) return null;
+          var top = (search.results || []).slice(0, 12);
+          return Promise.all(top.map(function (r) { return r.data(); })).then(function (datas) {
+            if (seq !== state.seq || !state.open) return;
+            var items = datas.map(function (d) {
+              var meta = d.meta || {};
+              return {
+                title: meta.title || d.url,
+                url: d.url,
+                image: meta.image || "",
+                excerpt: d.excerpt || "",
+                excerptHtml: true,
+                date: meta.date || "",
+                category: meta.category || "",
+                tags: meta.tags ? meta.tags.split(",").map(function (t) { return t.trim(); }).filter(Boolean) : [],
+              };
+            });
+            render(items, term, "results", (search.results || []).length);
+          });
+        })
+        .catch(function () {
+          if (seq === state.seq && state.open) render([], term, "error");
+        });
+    }
+
+    function open(query) {
+      var e = els();
+      if (!e.root) return;
+      if (!state.open) {
+        state.lastFocus = document.activeElement;
+        state.prevOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = "hidden";
+        e.root.hidden = false;
+        state.open = true;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { e.root.classList.add("open"); });
+        });
+      }
+      if (typeof query === "string" && query) e.input.value = query;
+      e.input.focus();
+      e.input.select();
+      doSearch(e.input.value.trim());
+      loadPagefind().catch(function () {});
+    }
+
+    function close() {
+      var e = els();
+      if (!e.root || !state.open) return;
+      state.open = false;
+      state.seq++;
+      e.root.classList.remove("open");
+      document.documentElement.style.overflow = state.prevOverflow;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(function () { if (!state.open) e.root.hidden = true; }, reduce ? 0 : 160);
+      if (state.lastFocus && state.lastFocus.focus) state.lastFocus.focus();
+    }
+
+    function isEditable(el) {
+      if (!el) return false;
+      var tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    }
+
+    document.addEventListener("keydown", function (ev) {
+      var key = (ev.key || "").toLowerCase();
+      if ((ev.metaKey || ev.ctrlKey) && key === "k") {
+        if (EDITOR_PATH.test(location.pathname)) return;
+        if (isEditable(ev.target) && !(els().input && ev.target === els().input)) return;
+        ev.preventDefault();
+        state.open ? close() : open();
+        return;
+      }
+      if (!state.open) return;
+      if (key === "escape") {
+        ev.preventDefault();
+        close();
+      } else if (key === "arrowdown") {
+        ev.preventDefault();
+        setActive(state.active + 1, true);
+      } else if (key === "arrowup") {
+        ev.preventDefault();
+        setActive(state.active - 1, true);
+      } else if (key === "enter") {
+        var item = state.items[state.active];
+        if (item) {
+          ev.preventDefault();
+          close();
+          location.href = item.url;
+        }
+      } else if (key === "tab") {
+        // 焦点锁在弹窗内（输入框与结果链接之间循环）
+        var focusables = els().root.querySelectorAll("input, .sm-item");
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    document.addEventListener("input", function (ev) {
+      if (!state.open || ev.target !== els().input) return;
+      var term = ev.target.value.trim();
+      clearTimeout(state.debounce);
+      state.debounce = setTimeout(function () { doSearch(term); }, 150);
+    });
+
+    document.addEventListener("click", function (ev) {
+      var opener = ev.target.closest && ev.target.closest("[data-search-open]");
+      if (opener) {
+        ev.preventDefault();
+        open(opener.getAttribute("data-search-query") || "");
+        return;
+      }
+      if (!state.open) return;
+      if (ev.target.closest("[data-sm-close]")) {
+        close();
+        return;
+      }
+      var itemEl = ev.target.closest(".sm-item");
+      if (itemEl) {
+        // 让链接正常跳转（SPA 路由接管），先关弹窗恢复滚动
+        close();
+      }
+    });
+
+    document.addEventListener("mouseover", function (ev) {
+      if (!state.open) return;
+      var itemEl = ev.target.closest && ev.target.closest(".sm-item");
+      if (itemEl) setActive(Number(itemEl.getAttribute("data-sm-index")), false);
+    });
+
+    document.addEventListener("submit", function (ev) {
+      var form = ev.target.closest && ev.target.closest("[data-search-form]");
+      if (!form) return;
+      ev.preventDefault();
+      var input = form.querySelector('input[name="q"]');
+      open(input ? input.value.trim() : "");
+    });
+
+    window.addEventListener("ryuchan:search-open", function (ev) {
+      open(ev.detail && ev.detail.query ? ev.detail.query : "");
+    });
+    document.addEventListener("astro:before-swap", function () {
+      if (state.open) close();
+    });
+  })();
+</script>

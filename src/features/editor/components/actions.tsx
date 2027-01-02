@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useWriteStore } from '../stores/write-store'
 import { usePreviewStore } from '../stores/preview-store'
 import { usePublish } from '../hooks/use-publish'
+import { tc } from '@/i18n/client'
 
 export function WriteActions() {
 	const { loading, mode, form, originalSlug, updateForm } = useWriteStore()
@@ -19,17 +20,17 @@ export function WriteActions() {
 			keyInputRef.current?.click()
 		} else {
 			const confirmMsg = mode === 'edit'
-				? `确定更新《${form.title}》吗？这将直接推送到 GitHub 仓库。`
-				: `确定发布《${form.title}》吗？这将直接推送到 GitHub 仓库。`
+				? tc('write.confirmUpdate', { title: form.title })
+				: tc('write.confirmPublish', { title: form.title })
 
-			if (await confirmDialog({ title: confirmMsg, confirmText: '确定' })) {
+			if (await confirmDialog({ title: confirmMsg, confirmText: tc('write.confirm') })) {
 				onPublish()
 			}
 		}
 	}
 
 	const handleCancel = async () => {
-		if (!(await confirmDialog({ title: '放弃本次修改？', description: '未保存的内容将丢失。', confirmText: '放弃', danger: true }))) {
+		if (!(await confirmDialog({ title: tc('write.discardTitle'), description: tc('write.discardDesc'), confirmText: tc('write.discard'), danger: true }))) {
 			return
 		}
 		if (mode === 'edit' && originalSlug) {
@@ -39,15 +40,15 @@ export function WriteActions() {
 		}
 	}
 
-	const buttonText = isAuth ? (mode === 'edit' ? '更新' : '发布') : '导入密钥'
+	const buttonText = isAuth ? (mode === 'edit' ? tc('write.update') : tc('write.publish')) : tc('write.importKey')
 
 	const handleDelete = async () => {
 		if (!isAuth) {
-			toast.info('请先导入私钥以进行操作')
+			toast.info(tc('write.importKeyFirst'))
 			return
 		}
-		const confirmMsg = form?.title ? `删除《${form.title}》？` : '删除当前文章？'
-		if (await confirmDialog({ title: confirmMsg, description: '该操作不可恢复。', confirmText: '删除', danger: true })) {
+		const confirmMsg = form?.title ? tc('write.deleteConfirm', { title: form.title }) : tc('write.deleteCurrentConfirm')
+		if (await confirmDialog({ title: confirmMsg, description: tc('write.deleteIrreversible'), confirmText: tc('config.remove'), danger: true })) {
 			onDelete()
 		}
 	}
@@ -60,7 +61,7 @@ export function WriteActions() {
 		const file = e.target.files?.[0]
 		if (!file) return
 
-		if (form.md && !(await confirmDialog({ title: '导入 Markdown 文件？', description: '这将覆盖当前编辑的内容。', confirmText: '导入', danger: true }))) {
+		if (form.md && !(await confirmDialog({ title: tc('write.importMdTitle'), description: tc('write.importMdDesc'), confirmText: tc('write.import'), danger: true }))) {
 			if (e.currentTarget) e.currentTarget.value = ''
 			return
 		}
@@ -68,9 +69,9 @@ export function WriteActions() {
 		try {
 			const text = await file.text()
 			updateForm({ md: text })
-			toast.success('Markdown 文件导入成功')
+			toast.success(tc('write.importMdSuccess'))
 		} catch (error) {
-			toast.error('导入失败，请重试')
+			toast.error(tc('write.importMdFailed'))
 		} finally {
 			if (e.currentTarget) e.currentTarget.value = ''
 		}
@@ -97,14 +98,14 @@ export function WriteActions() {
 					{loading && (
 						<>
 							<span className='loading loading-spinner loading-sm text-primary' />
-							<span>处理中…</span>
+							<span>{tc('write.processing')}</span>
 						</>
 					)}
 				</li>
 				{mode === 'edit' && (
 					<>
 						<motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className='flex items-center gap-2'>
-							<div className='rounded-lg border border-primary/25 bg-primary/10 px-4 py-2 text-sm text-primary'>编辑模式</div>
+							<div className='rounded-lg border border-primary/25 bg-primary/10 px-4 py-2 text-sm text-primary'>{tc('write.editMode')}</div>
 						</motion.div>
 
 						<motion.button
@@ -115,7 +116,7 @@ export function WriteActions() {
 							className='btn btn-sm btn-error btn-outline rounded-xl'
 							disabled={loading}
 							onClick={handleDelete}>
-							删除
+							{tc('config.remove')}
 						</motion.button>
 
 						<motion.button
@@ -124,7 +125,7 @@ export function WriteActions() {
 							onClick={handleCancel}
 							disabled={saving}
 							className='btn btn-sm btn-ghost rounded-xl'>
-							取消
+							{tc('write.cancel')}
 						</motion.button>
 					</>
 				)}
@@ -137,7 +138,7 @@ export function WriteActions() {
 					className='btn btn-sm btn-ghost rounded-xl'
 					disabled={loading}
 					onClick={handleImportMd}>
-					导入 MD
+					{tc('write.importMd')}
 				</motion.button>
 				<motion.button
 					initial={{ opacity: 0, scale: 0.6 }}
@@ -147,7 +148,7 @@ export function WriteActions() {
 					className='btn btn-sm btn-ghost rounded-xl'
 					disabled={loading}
 					onClick={openPreview}>
-					预览
+					{tc('write.preview')}
 				</motion.button>
 				<motion.button
 					initial={{ opacity: 0, scale: 0.6 }}

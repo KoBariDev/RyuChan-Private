@@ -3,11 +3,11 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import MusicPlayer from "@/components/widgets/MusicPlayer.astro";
 import MusicFullscreenLauncher from "@/components/music/MusicFullscreenLauncher";
 import { musicList, playlistCounts, playlistSongs } from "@/data/music";
-import { MUSIC_CONFIG } from "@/config";
+import { MUSIC_CONFIG, t } from "@/config";
 
 const basePlaylists = MUSIC_CONFIG?.playlists || [];
 const playlists = [
-  { id: "all", name: "全部音乐" },
+  { id: "all", name: t("widget.musicAll") },
   ...basePlaylists.map(pl => ({ id: pl.id, name: pl.name }))
 ];
 
@@ -15,7 +15,7 @@ const counts = { ...playlistCounts, "all": musicList.length };
 const songs = { ...playlistSongs, "all": musicList };
 ---
 
-<BaseLayout title="音乐" showSidebar={true} showTOC={false} isIndexed={false}>
+<BaseLayout title={t("nav.music")} showSidebar={true} showTOC={false} isIndexed={false}>
   <div class="py-8 px-4">
     <MusicPlayer
       list={musicList}

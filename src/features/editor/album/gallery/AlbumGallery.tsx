@@ -1,4 +1,5 @@
 'use client'
+import { tc } from '@/i18n/client'
 
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'motion/react'
@@ -27,11 +28,11 @@ type GalleryViewMode = 'timeline' | 'masonry' | 'justified' | 'scatter'
 
 const VIEW_MODE_STORAGE_KEY = 'ryuchan-album-view-mode'
 
-const VIEW_MODES: Array<{ id: GalleryViewMode; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'timeline', label: '时间轴', icon: CalendarDays },
-  { id: 'masonry', label: '瀑布流', icon: Columns3 },
-  { id: 'justified', label: '摄影墙', icon: Rows3 },
-  { id: 'scatter', label: '散落', icon: Sparkles },
+const VIEW_MODES: Array<{ id: GalleryViewMode; labelKey: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'timeline', labelKey: 'album.viewTimeline', icon: CalendarDays },
+  { id: 'masonry', labelKey: 'album.viewMasonry', icon: Columns3 },
+  { id: 'justified', labelKey: 'album.viewJustified', icon: Rows3 },
+  { id: 'scatter', labelKey: 'album.viewScatter', icon: Sparkles },
 ]
 
 interface Props {
@@ -136,11 +137,11 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
   // 删图二次确认（四视图编辑条与灯箱共用）；保存前取消编辑可整体恢复，保存后才同步仓库。
   // 返回是否真删了，灯箱据此决定要不要调整当前下标
   const handleDeletePhoto = async (item: FlatPhoto): Promise<boolean> => {
-    const name = item.title?.trim() || item.description?.trim() || '这张照片'
+    const name = item.title?.trim() || item.description?.trim() || tc('album.thisPhoto')
     const ok = await confirmDialog({
-      title: `删除照片「${name}」？`,
-      description: '保存后不可恢复；保存前点「取消」退出编辑可恢复。',
-      confirmText: '删除',
+      title: tc('album.deletePhotoTitle', { name }),
+      description: tc('album.deletePhotoDescription'),
+      confirmText: tc('common.delete'),
       danger: true,
     })
     if (!ok) return false
@@ -160,12 +161,12 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
     const newYear = getYear(date)
     if (selectedYear !== 'all' && newYear && newYear !== selectedYear) {
       setSelectedYear(newYear)
-      toast.info(`已移动到 ${newYear} 年`)
+      toast.info(tc('album.movedToYear', { year: newYear }))
     }
     setLocate({ key: photoKey(item), nonce: Date.now() })
   }
 
-  const albumName = (album: AlbumItem) => album.event || album.title || '未命名'
+  const albumName = (album: AlbumItem) => album.event || album.title || tc('common.unnamed')
 
   const handleCreateAlbum = (name: string) => {
     const album: AlbumItem = {
@@ -274,13 +275,13 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
       <>
         <div className="py-20 text-center text-base-content/40">
           <Camera className="mx-auto mb-4 h-16 w-16 opacity-20" />
-          <p className="text-lg">还没有相册</p>
+          <p className="text-lg">{tc('album.noAlbums')}</p>
           <p className="mt-1 text-sm">
-            {isEditMode ? '新建一个相册，或点「上传」时当场新建。' : '点击右上角「编辑」后即可开始上传。'}
+            {isEditMode ? tc('album.noAlbumsEditHint') : tc('album.noAlbumsHint')}
           </p>
           {isEditMode && (
             <button type="button" onClick={() => setAlbumDialog({ kind: 'create' })} className={`${chipClass(false)} mt-4`}>
-              ＋ 新建相册
+              ＋ {tc('album.newAlbum')}
             </button>
           )}
         </div>
@@ -333,7 +334,7 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
                     />
                   )}
                   <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{mode.label}</span>
+                  <span>{tc(mode.labelKey)}</span>
                 </button>
               )
             })}
@@ -344,7 +345,7 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
             {years.length > 0 && (
               <>
                 <button type="button" onClick={() => selectYear('all')} className={chipClass(selectedYear === 'all')}>
-                  全部
+                  {tc('common.all')}
                 </button>
                 {years.map((year) => (
                   <button
@@ -359,7 +360,7 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
               </>
             )}
             <span className="ml-1 shrink-0 whitespace-nowrap text-xs tabular-nums text-base-content/55">
-              共 {items.length} 张
+              {tc('album.photoCount', { count: items.length })}
             </span>
             {!isScatter && (
               <button
@@ -368,7 +369,7 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
                 className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-base-200 bg-base-100/80 px-2.5 py-1.5 text-xs text-base-content/65 backdrop-blur-sm transition-colors hover:text-base-content sm:px-3"
               >
                 {reversed ? <ArrowUpNarrowWide className="h-3.5 w-3.5" /> : <ArrowDownWideNarrow className="h-3.5 w-3.5" />}
-                <span>{reversed ? '倒序' : '正序'}</span>
+                <span>{reversed ? tc('album.sortDesc') : tc('album.sortAsc')}</span>
               </button>
             )}
           </div>
@@ -386,13 +387,13 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
                 ) : (
                   <Images className="h-3.5 w-3.5 shrink-0" />
                 )}
-                {album.event || album.title || '未命名'}
+                {album.event || album.title || tc('common.unnamed')}
               </button>
             ))}
             {isEditMode && selectedYear === 'all' && selectedAlbum && (
               <>
                 <button type="button" onClick={() => setAlbumDialog({ kind: 'create' })} className={chipClass(false)}>
-                  ＋ 新建相册
+                  ＋ {tc('album.newAlbum')}
                 </button>
                 <button
                   type="button"
@@ -405,14 +406,14 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
                   }
                   className={chipClass(false)}
                 >
-                  改名
+                  {tc('album.rename')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAlbumDialog({ kind: 'delete', albumId: selectedAlbum.id, name: albumName(selectedAlbum) })}
                   className={chipClass(false)}
                 >
-                  删除相册
+                  {tc('album.deleteAlbum')}
                 </button>
               </>
             )}
@@ -423,7 +424,7 @@ export default function AlbumGallery({ initialAlbumId }: Props) {
 
         {items.length === 0 ? (
           <div className="flex items-center justify-center pb-24 pt-10 text-center text-sm text-base-content/55">
-            {selectedYear === 'all' ? '这个相册还没有照片，编辑模式下点「上传」将归入当前相册。' : `${selectedYear} 年还没有照片。`}
+            {selectedYear === 'all' ? tc('album.emptyAlbum') : tc('album.emptyYear', { year: selectedYear })}
           </div>
         ) : (
           <>

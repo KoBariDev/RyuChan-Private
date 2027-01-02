@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
+import { tc } from '@/i18n/client'
 
 export interface ConfirmOptions {
   title: string
@@ -13,7 +14,7 @@ export interface ConfirmOptions {
 
 function ConfirmDialogView({ options, onClose }: { options: ConfirmOptions; onClose: (ok: boolean) => void }) {
   const cancelRef = useRef<HTMLButtonElement>(null)
-  const { title, description, confirmText = '确定', cancelText = '取消', danger } = options
+  const { title, description, confirmText = tc('common.ok'), cancelText = tc('common.cancel'), danger } = options
 
   useEffect(() => {
     cancelRef.current?.focus()

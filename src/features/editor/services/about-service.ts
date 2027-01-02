@@ -1,3 +1,4 @@
+import { tc } from '@/i18n/client'
 import { putFile } from '@/lib/github-client'
 import { getAuthToken } from '@/lib/auth'
 import { GITHUB_CONFIG } from '@/consts'
@@ -8,7 +9,7 @@ const ABOUT_FILE_PATH = 'src/pages/about.astro'
 
 export async function saveAboutCodeToGitHub(code: string): Promise<void> {
   const token = await getAuthToken()
-  const toastId = toast.loading('正在保存关于页代码...')
+  const toastId = toast.loading(tc('common.savingAbout'))
 
   try {
     const base64Content = toBase64Utf8(code)
@@ -23,15 +24,15 @@ export async function saveAboutCodeToGitHub(code: string): Promise<void> {
       GITHUB_CONFIG.BRANCH,
     )
 
-    toast.success('保存成功！', {
+    toast.success(tc('common.saveSuccess'), {
       id: toastId,
-      description: '更改已推送到仓库，GitHub Actions 将更新页面。',
+      description: tc('common.aboutSavedDescription'),
     })
   } catch (error) {
     console.error(error)
-    toast.error('保存失败', {
+    toast.error(tc('common.saveFailed'), {
       id: toastId,
-      description: (error instanceof Error ? error.message : undefined) || '发生未知错误',
+      description: (error instanceof Error ? error.message : undefined) || tc('common.unknownError'),
     })
     throw error
   }

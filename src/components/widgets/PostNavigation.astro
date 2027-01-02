@@ -1,4 +1,5 @@
 ---
+import { t } from "@config";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -13,13 +14,13 @@ const { prevPost, nextPost } = Astro.props;
   {
     nextPost ? (
       <a href={`/blog/${nextPost.slug}`} class="nav-card group" data-pagefind-ignore>
-        <div class="nav-label">← 更新一篇</div>
+        <div class="nav-label">← {t("post.newer")}</div>
         <div class="nav-title group-hover:text-primary">{nextPost.data.title}</div>
       </a>
     ) : (
       <div class="nav-card empty">
-        <div class="nav-label">← 更新一篇</div>
-        <div class="nav-title opacity-50">已经是最新啦</div>
+        <div class="nav-label">← {t("post.newer")}</div>
+        <div class="nav-title opacity-50">{t("post.alreadyNewest")}</div>
       </div>
     )
   }
@@ -27,13 +28,13 @@ const { prevPost, nextPost } = Astro.props;
   {
     prevPost ? (
       <a href={`/blog/${prevPost.slug}`} class="nav-card group text-right" data-pagefind-ignore>
-        <div class="nav-label">更早一篇 →</div>
+        <div class="nav-label">{t("post.older")} →</div>
         <div class="nav-title group-hover:text-primary">{prevPost.data.title}</div>
       </a>
     ) : (
       <div class="nav-card empty text-right">
-        <div class="nav-label">更早一篇 →</div>
-        <div class="nav-title opacity-50">已经到底啦</div>
+        <div class="nav-label">{t("post.older")} →</div>
+        <div class="nav-title opacity-50">{t("post.alreadyOldest")}</div>
       </div>
     )
   }

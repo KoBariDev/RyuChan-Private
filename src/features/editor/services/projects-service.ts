@@ -1,3 +1,4 @@
+import { tc } from '@/i18n/client'
 import {
   readTextFileFromRepo,
   toBase64Utf8,
@@ -47,7 +48,7 @@ export async function saveProjectsToGitHub(
   pendingAvatars?: Record<number, { file: File; previewUrl: string }>
 ): Promise<void> {
   const token = await getAuthToken()
-  const toastId = toast.loading('正在保存项目数据...')
+  const toastId = toast.loading(tc('projects.savingProjects'))
 
   try {
     const treeItems: TreeItem[] = []
@@ -59,7 +60,7 @@ export async function saveProjectsToGitHub(
         const ext = file.name.split('.').pop()?.toLowerCase() || 'png'
         const avatarPath = `public/images/projects/avatar-${index}.${ext}`
 
-        toast.loading(`正在上传头像 ${index + 1}...`, { id: toastId })
+        toast.loading(tc('common.uploadingAvatar', { index: index + 1 }), { id: toastId })
 
         const base64Content = await fileToBase64NoPrefix(file)
         const { sha: blobSha } = await createBlob(
@@ -86,7 +87,7 @@ export async function saveProjectsToGitHub(
     const yamlContent = yaml.dump(projects, { lineWidth: -1, noRefs: true })
     const base64Content = toBase64Utf8(yamlContent)
 
-    toast.loading('正在准备文件...', { id: toastId })
+    toast.loading(tc('common.preparingFiles'), { id: toastId })
     const { sha: yamlBlobSha } = await createBlob(
       token,
       GITHUB_CONFIG.OWNER,
@@ -103,7 +104,7 @@ export async function saveProjectsToGitHub(
     })
 
     // Get current branch state
-    toast.loading('正在获取分支信息...', { id: toastId })
+    toast.loading(tc('common.fetchingBranch'), { id: toastId })
     const refName = `heads/${GITHUB_CONFIG.BRANCH}`
     const ref = await getRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName)
     const currentCommitSha = ref.sha
@@ -112,7 +113,7 @@ export async function saveProjectsToGitHub(
     const baseTreeSha = commit.tree.sha
 
     // Create new tree
-    toast.loading('正在创建文件树...', { id: toastId })
+    toast.loading(tc('common.creatingTree'), { id: toastId })
     const { sha: newTreeSha } = await createTree(
       token,
       GITHUB_CONFIG.OWNER,
@@ -122,7 +123,7 @@ export async function saveProjectsToGitHub(
     )
 
     // Create commit
-    toast.loading('正在创建提交...', { id: toastId })
+    toast.loading(tc('common.creatingCommit'), { id: toastId })
     const { sha: newCommitSha } = await createCommit(
       token,
       GITHUB_CONFIG.OWNER,
@@ -133,18 +134,18 @@ export async function saveProjectsToGitHub(
     )
 
     // Update branch ref
-    toast.loading('正在更新分支...', { id: toastId })
+    toast.loading(tc('common.updatingBranch'), { id: toastId })
     await updateRef(token, GITHUB_CONFIG.OWNER, GITHUB_CONFIG.REPO, refName, newCommitSha)
 
-    toast.success('项目数据保存成功！', {
+    toast.success(tc('projects.savedProjects'), {
       id: toastId,
-      description: '更改已推送到仓库，GitHub Actions 将会自动重新部署。'
+      description: tc('common.pushedDescription')
     })
   } catch (error) {
     console.error(error)
-    toast.error('保存失败', {
+    toast.error(tc('common.saveFailed'), {
       id: toastId,
-      description: (error instanceof Error ? error.message : undefined) || '发生了未知错误，请重试'
+      description: (error instanceof Error ? error.message : undefined) || tc('common.unknownErrorRetry')
     })
     throw error
   }

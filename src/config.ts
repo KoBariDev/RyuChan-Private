@@ -7,7 +7,7 @@ import yaml from "js-yaml";
 // 配置文件路径
 const configPath = path.resolve("ryuchan.config.yaml");
 // 翻译文件路径
-const translationsPath = path.resolve("src/i18n/translations.yaml");
+const translationsPath = path.resolve("src/i18n/translations.json");
 // 读取并解析 YAML 文件
 const config = yaml.load(fs.readFileSync(configPath, "utf8")) as Config;
 // 读取并解析翻译文件
@@ -125,37 +125,25 @@ export const MUSIC_API = config.music?.api || 'https://music.kobari.de5.net/api'
 // 创建翻译缓存
 const translationCache: Record<string, string> = {};
 
-export function t(key: string): string {
-  // 检查缓存中是否已存在此翻译
-  if (translationCache[key] !== undefined) {
-    return translationCache[key];
+export function t(key: string, vars?: Record<string, string | number>): string {
+  if (translationCache[key] === undefined) {
+    const lookup = (dict: any): string | undefined => {
+      let result = dict;
+      for (const part of key.split(".")) {
+        if (!result || typeof result !== "object") return undefined;
+        result = result[part];
+      }
+      return typeof result === "string" ? result : undefined;
+    };
+    // 当前语言缺失时回退中文，再缺失才返回 key 本身
+    translationCache[key] =
+      lookup(TRANSLATIONS[SITE_LANGUAGE]) ?? lookup(TRANSLATIONS.zh) ?? key;
   }
-
-  // 获取当前语言的翻译
-  const currentLangTranslations = TRANSLATIONS[SITE_LANGUAGE];
-  if (!currentLangTranslations) {
-    translationCache[key] = key; // 缓存结果
-    return key;
-  }
-
-  // 查找嵌套翻译
-  const keyParts = key.split(".");
-  let result = currentLangTranslations;
-
-  for (let i = 0; i < keyParts.length; i++) {
-    const part = keyParts[i];
-
-    if (!result || typeof result !== "object") {
-      translationCache[key] = key; // 缓存结果
-      return key;
-    }
-
-    result = result[part];
-  }
-
-  // 保存结果到缓存
-  translationCache[key] = typeof result === "string" ? result : key;
-  return translationCache[key];
+  const raw = translationCache[key];
+  if (!vars) return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, name) =>
+    vars[name] !== undefined ? String(vars[name]) : `{${name}}`,
+  );
 }
 
 // Umami 配置接口
