@@ -284,6 +284,19 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     <script is:inline>
       if (!window.__ryuchanCopyBound) {
       window.__ryuchanCopyBound = true;
+      // 触屏无 hover：点代码块显示复制按钮，点别处收起；点按钮本身不拦截
+      document.addEventListener("click", (e) => {
+        if (!window.matchMedia("(hover: none)").matches) return;
+        const block = e.target.closest?.(".ryuchan-code");
+        document.querySelectorAll(".ryuchan-code.copy-show").forEach((el) => {
+          if (el !== block) el.classList.remove("copy-show");
+        });
+        if (block && !e.target.closest(".btn-copy")) {
+          // 长按选文字后松手也会触发 click，有选区时不切换
+          if (window.getSelection()?.toString()) return;
+          block.classList.add("copy-show");
+        }
+      });
       document.addEventListener("astro:page-load", () => {
         document.querySelectorAll(".btn-copy").forEach((button) => {
           if (button.dataset.bound) return;
@@ -317,6 +330,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
                 copyIcon.classList.remove("hidden");
                 successIcon.classList.add("hidden");
                 button.classList.remove("copy-success");
+                codeBlock.classList.remove("copy-show");
               }, 1000);
             } catch (err) {
               console.error("Failed to copy:", err);

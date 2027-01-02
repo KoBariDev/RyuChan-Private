@@ -31,8 +31,18 @@ type WritePreviewProps = {
 /* 预览代码块与正文一致：无顶栏无行号，右上角浮动复制图标 */
 function PreviewCodeBlock({ lang, codeText }: { lang: string; codeText: string }) {
     const [copied, setCopied] = useState(false)
+    const [shown, setShown] = useState(false)
     return (
-        <div className="ryuchan-code-block relative rounded-2xl overflow-hidden my-5 border border-base-content/10">
+        <div
+            className={`ryuchan-code-block relative rounded-2xl overflow-hidden my-5 border border-base-content/10 ${shown ? 'copy-show' : ''}`}
+            onClick={(e) => {
+                // 触屏无 hover：点代码块显示复制按钮（点按钮本身不拦截）
+                if (!window.matchMedia('(hover: none)').matches) return
+                if ((e.target as HTMLElement).closest('.ryuchan-code-copy-btn')) return
+                if (window.getSelection()?.toString()) return
+                setShown(true)
+            }}
+        >
             <button
                 type="button"
                 aria-label="Copy code"
@@ -41,7 +51,7 @@ function PreviewCodeBlock({ lang, codeText }: { lang: string; codeText: string }
                     try {
                         await navigator.clipboard?.writeText(codeText)
                         setCopied(true)
-                        setTimeout(() => setCopied(false), 1000)
+                        setTimeout(() => { setCopied(false); setShown(false) }, 1000)
                     } catch { /* clipboard unavailable */ }
                 }}
             >
