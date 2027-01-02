@@ -12,7 +12,7 @@ const { className = "" } = Astro.props as ThemeToggleProps;
   
 <button  
   id={uniqueId}  
-  class:list={["btn btn-circle btn-md bg-transparent backdrop-blur-md shadow-sm hover:scale-110", className]}  
+  class:list={["btn btn-circle", className]}  
   aria-label="Toggle theme"  
   data-theme-toggle  
   title={t("label.themeToggle")}  

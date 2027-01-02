@@ -206,7 +206,7 @@
   box-shadow: 0 16px 40px rgba(40, 80, 140, 0.22);
   color: oklch(var(--bc));
 }
-[data-navbar="top"] .layout-panel { top: 92px; right: 24px; }
+[data-navbar="top"] .layout-panel { top: 74px; right: 24px; }
 [data-navbar="rail"] .layout-panel { left: calc(var(--rail-w-open) + 26px); bottom: 14px; }
 [data-navbar="dock"] .layout-panel { left: 50%; transform: translateX(-50%); bottom: 104px; }
 @media (max-width: 767px) {
@@ -901,8 +901,10 @@ html .home-side-widgets .card-base.card-base {
 /* 侧边栏统计图标占位 + 弹出卡 */
 .rail-stats-btn:hover { background: oklch(var(--p) / 0.12); color: oklch(var(--p)); }
 .rail-stats-pop {
+  /* top 由 JS 设为统计按钮底边，卡片向上展开、底边与按钮底边对齐，
+     避免按钮靠底部时居中定位把卡片下沿推出视口 */
   position: fixed; left: calc(var(--rail-w-open) + 26px); top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(-100%);
   z-index: 60; display: flex; flex-direction: column; gap: 10px;
   width: min(264px, calc(100vw - 124px));
   padding: 14px 16px 10px; border-radius: 18px;

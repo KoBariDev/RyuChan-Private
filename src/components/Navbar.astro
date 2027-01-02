@@ -56,14 +56,14 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 <nav class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-opacity duration-300 ease-out opacity-100 pointer-events-auto" id="navbar-desktop" transition:persist="navbar-desktop" style="will-change: opacity; transform: translateZ(0); backface-visibility: hidden;">      
   <div class="max-w-blog mx-auto px-4">      
     <!-- 透明背景，添加毛玻璃效果 -->      
-    <div id="navbar-bg" class="bg-base-100/80 backdrop-blur-xl border border-white/20 px-6 py-0 rounded-full shadow-2xl transition-colors duration-300">
+    <div id="navbar-bg" class="bg-base-100/80 backdrop-blur-xl border border-white/20 px-6 py-0 rounded-[24px] shadow-2xl transition-colors duration-300">
       <div class="flex items-center justify-between">      
 
         <!-- 品牌标识 - 支持图片或文本 -->        
-        <a href="/" class="flex items-center hover:scale-105 transition-transform duration-300 h-14 md:h-[72px]">
+        <a href="/" class="flex items-center hover:scale-105 transition-transform duration-300 h-12 md:h-14">
           {SITE_TITLE_TYPE === 'image' && SITE_TITLE_IMAGE ? (
-            <div class="flex items-center justify-center mr-3 p-1 md:p-2 rounded-md bg-base-100/0" style="min-width:48px">
-              <img src={SITE_TITLE_IMAGE} alt={SITE_TITLE} class="h-12 md:h-14 w-auto object-contain my-0 flex-shrink-0" />
+            <div class="flex items-center justify-center mr-3 p-1 rounded-md bg-base-100/0" style="min-width:48px">
+              <img src={SITE_TITLE_IMAGE} alt={SITE_TITLE} class="h-10 w-auto object-contain my-0 flex-shrink-0" />
             </div>
           ) : (
             <div class="flex items-center justify-center mr-3 px-2">
@@ -347,8 +347,15 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
         if (v) pop.querySelector("[data-rail-views]").textContent = v;
         if (u) pop.querySelector("[data-rail-visitors]").textContent = u;
         const r = e.currentTarget.getBoundingClientRect();
-        pop.style.top = `${r.top + r.height / 2}px`;
+        // 卡片底边与统计按钮底边对齐（CSS translateY(-100%) 向上展开）
+        pop.style.top = `${r.bottom}px`;
         pop.removeAttribute("hidden");
+        // 钳制在视口内（左右 rail 共用此逻辑，水平位置由 CSS 按 side 处理）
+        const pr = pop.getBoundingClientRect();
+        let top = r.bottom;
+        if (pr.bottom > window.innerHeight - 8) top -= pr.bottom - (window.innerHeight - 8);
+        if (pr.top < 8) top += 8 - pr.top;
+        pop.style.top = `${top}px`;
       } else pop.setAttribute("hidden", "");
     });
     document.addEventListener("click", (e) => {

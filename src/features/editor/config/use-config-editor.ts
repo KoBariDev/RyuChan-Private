@@ -23,7 +23,19 @@ import { tc } from '@/i18n/client'
 export function useConfigEditor() {
     const [configContent, setConfigContent] = useState('')
     const [, setLastFetchedContent] = useState<string | null>(null)
-    const [isDirty, setIsDirty] = useState(false)
+    const [isDirty, setIsDirtyState] = useState(false)
+    // dirty 的 ref 镜像：loadConfig 是异步的，导入密钥触发重载时闭包里的
+    // isDirty 是重载开始那一刻的值；用户在重载完成前改了字段，闭包仍是
+    // false，重载完成就会把刚改的内容覆盖回远程配置，保存时自然无改动。
+    // 所有 dirty 读写都走 ref 实时判断，避免 stale closure。
+    const isDirtyRef = useRef(false)
+    const setIsDirty = (v: boolean) => {
+        isDirtyRef.current = v
+        setIsDirtyState(v)
+    }
+    // 当前内容的 ref 镜像，供异步 loadConfig 完成时做语义比对
+    const parsedConfigRef = useRef<any>(null)
+    const configContentRef = useRef('')
     const [loading, setLoading] = useState(false)
     const [saving, setSaving] = useState(false)
     const [mode, setMode] = useState<'visual' | 'code'>('visual')
@@ -46,6 +58,9 @@ export function useConfigEditor() {
     const [musicDataDirty, setMusicDataDirty] = useState(false)
     // 自定义歌单的原始 JSON 文本（未解析），解决编辑时 JSON 解析失败导致输入无法更新的问题
     const [customPlaylistText, setCustomPlaylistText] = useState<Record<string, string>>({})
+
+    useEffect(() => { parsedConfigRef.current = parsedConfig }, [parsedConfig])
+    useEffect(() => { configContentRef.current = configContent }, [configContent])
 
     useEffect(() => {
         loadConfig()
@@ -172,9 +187,40 @@ export function useConfigEditor() {
             }
 
             if (content) {
-                if (isDirty) {
+                // dirty 只是「动过」的标记：改了又改回原样时语义上与远程一致，
+                // 不应误报本地更改、更不应跳过远程覆盖（会看到过期配置）。
+                // 与远程做语义比对（忽略 yaml 格式/键序差异）后才决定。
+                const normalize = (obj: any): string => {
+                    const sort = (v: any): any => {
+                        if (Array.isArray(v)) return v.map(sort)
+                        if (v && typeof v === 'object' && !(v instanceof Date)) {
+                            return Object.fromEntries(Object.keys(v).sort().map(k => [k, sort(v[k])]))
+                        }
+                        return v instanceof Date ? v.toISOString() : v
+                    }
+                    const copy = JSON.parse(JSON.stringify(obj ?? {}))
+                    if (!copy.music) copy.music = { api: 'https://163.hyc.moe', playlists: [] }
+                    if (!copy.music.api) copy.music.api = 'https://163.hyc.moe'
+                    if (!copy.music.playlists) copy.music.playlists = []
+                    if (copy.music.playlists.length === 0) {
+                        const sp = (window as any).__SERVER_PLAYLISTS__
+                        if (sp && Array.isArray(sp) && sp.length > 0) copy.music.playlists = sp
+                    }
+                    return JSON.stringify(sort(copy))
+                }
+                let hasLocalChanges = isDirtyRef.current
+                if (hasLocalChanges) {
+                    try {
+                        const remoteParsed = yaml.load(content) as any
+                        const localParsed = parsedConfigRef.current ?? yaml.load(configContentRef.current)
+                        if (normalize(remoteParsed) === normalize(localParsed)) hasLocalChanges = false
+                    } catch { /* 本地 yaml 解析失败时按有改动处理，保留本地 */ }
+                }
+                if (hasLocalChanges) {
                     toast.info(tc('config.localChangesSkipped'))
                 } else {
+                    // 基线 = 本次加载的配置原文，此刻无本地改动
+                    setIsDirty(false)
                     setConfigContent(content)
                     try {
                         const parsed = yaml.load(content) as any
