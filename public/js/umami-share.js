@@ -124,11 +124,19 @@
         .then((rows) => {
           const map = new Map();
           for (const row of Array.isArray(rows) ? rows : []) {
-            // 同一路径带/不带尾斜杠是两行，合并
-            const path = String(row.name || '').replace(/\/+$/, '') || '/';
-            const prev = map.get(path) || { pageViews: 0, visitors: 0 };
+            // 同一路径带/不带尾斜杠是两行：浏览量相加（一次访问只记一条，不重复）；
+            // 访客数只取主路径（不带尾斜杠的规范 URL）那行，相加会把同一人算两次。
+            // 若只有带斜杠行，则用那行的访客数。
+            const raw = String(row.name || '');
+            const path = raw.replace(/\/+$/, '') || '/';
+            const prev = map.get(path) || { pageViews: 0, visitors: 0, hasMain: false };
             prev.pageViews += Number(row.pageviews) || 0;
-            prev.visitors += Number(row.visitors) || 0;
+            if (!raw.endsWith('/') || path === '/') {
+              prev.visitors = Number(row.visitors) || 0;
+              prev.hasMain = true;
+            } else if (!prev.hasMain) {
+              prev.visitors = Number(row.visitors) || 0;
+            }
             map.set(path, prev);
           }
           return map;

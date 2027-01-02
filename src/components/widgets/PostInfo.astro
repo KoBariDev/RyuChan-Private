@@ -68,13 +68,14 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
         // Adjust this path if your URL structure is different
         const queryPath = `/blog/${slug}`;
         
-        const statsData = await window.fetchUmamiStats(umamiConfig.baseUrl, umamiConfig.shareId, {
-          timezone: umamiConfig.timezone,
-          path: queryPath
+        // 与首页卡片同一口径：批量 metrics 已合并带/不带尾斜杠两条路径
+        const metrics = await window.fetchUmamiPathMetrics(umamiConfig.baseUrl, umamiConfig.shareId, {
+          timezone: umamiConfig.timezone
         });
-        
-        const pageViews = (typeof statsData.pageviews === 'object' ? statsData.pageviews.value : statsData.pageviews) || 0;
-        const visits = (typeof statsData.visitors === 'object' ? statsData.visitors.value : statsData.visitors) || 0;
+        const statsData = metrics.get(queryPath) || { pageViews: 0, visitors: 0 };
+
+        const pageViews = statsData.pageViews || 0;
+        const visits = statsData.visitors || 0;
         
         const viewsElement = document.getElementById(`page-views-${slug}`);
         const visitorsElement = document.getElementById(`page-visitors-${slug}`);
@@ -90,7 +91,7 @@ const slug = url ? url.split('/').filter(Boolean).pop() : undefined;
         if (visitorsElement) visitorsElement.textContent = '-';
         }
       };
-      if (window.__ryuchanUmamiReady && typeof window.fetchUmamiStats === 'function') run();
+      if (window.__ryuchanUmamiReady && typeof window.fetchUmamiPathMetrics === 'function') run();
       else document.addEventListener('ryuchan:umami-ready', run, { once: true });
     }
     
