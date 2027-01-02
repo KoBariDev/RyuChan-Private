@@ -66,7 +66,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     />
     <title>{`${title} - ${SITE_TAB}`}</title>
 
-    <!-- Umami分析（自建） -->
+    <!-- Umami分析（自建）；umami-share.js 带版本号防浏览器长缓存旧脚本，改该脚本时递增 v -->
     {
       umamiConfig.enable && umamiConfig.websiteId && (
         <script
@@ -79,42 +79,35 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     }
     {
       umamiConfig.enable && (
-        <script is:inline defer src="/js/umami-share.js"></script>
+        <script is:inline defer src="/js/umami-share.js?v=3"></script>
         <script define:vars={{ umamiConfig, viewsCountTpl: t("common.viewsCount"), visitorsCountTpl: t("common.visitorsCount") }} is:inline>
-          // 文章卡阅读量：全局一份，遍历页面所有卡片
-          window.postStatsCache = window.postStatsCache || {};
+          // 文章卡阅读量：全局一份，一次批量请求拿全部路径的浏览量与访客数
+          function onUmamiReady(fn) {
+            if (window.__ryuchanUmamiReady && typeof window.fetchUmamiPathMetrics === "function") fn();
+            else document.addEventListener("ryuchan:umami-ready", fn, { once: true });
+          }
           async function loadPostStats() {
             const els = document.querySelectorAll('[id^="page-views-"]');
             if (!els.length) return;
-            let tries = 0;
-            while (typeof window.fetchUmamiStats !== "function" && tries++ < 100) {
-              await new Promise((r) => setTimeout(r, 100));
-            }
-            if (typeof window.fetchUmamiStats !== "function") return;
+            let metrics;
+            try {
+              metrics = await window.fetchUmamiPathMetrics(umamiConfig.baseUrl, umamiConfig.shareId, {
+                timezone: umamiConfig.timezone,
+              });
+            } catch { return; }
             for (const el of els) {
               const slug = el.id.replace("page-views-", "").replace(/-(mobile|desktop)$/, "");
-              try {
-                let stats = window.postStatsCache[slug];
-                if (!stats) {
-                  const d = await window.fetchUmamiStats(umamiConfig.baseUrl, umamiConfig.shareId, {
-                    timezone: umamiConfig.timezone,
-                    path: "/blog/" + slug,
-                  });
-                  stats = {
-                    pageViews: (typeof d.pageviews === "object" ? d.pageviews.value : d.pageviews) || 0,
-                    visits: (typeof d.visitors === "object" ? d.visitors.value : d.visitors) || 0,
-                  };
-                  window.postStatsCache[slug] = stats;
-                }
-                el.textContent = viewsCountTpl.replace("{count}", stats.pageViews);
-                const vEl = document.getElementById("page-visitors-" + slug + "-mobile");
-                if (vEl) vEl.textContent = visitorsCountTpl.replace("{count}", stats.visits);
-              } catch {}
+              const stats = metrics.get("/blog/" + slug) || { pageViews: 0, visitors: 0 };
+              el.textContent = viewsCountTpl.replace("{count}", stats.pageViews);
+              for (const layout of ["mobile", "desktop"]) {
+                const vEl = document.getElementById("page-visitors-" + slug + "-" + layout);
+                if (vEl) vEl.textContent = visitorsCountTpl.replace("{count}", stats.visitors);
+              }
             }
           }
           if (!window.__ryuchanPostStatsBound) {
             window.__ryuchanPostStatsBound = true;
-            document.addEventListener("astro:page-load", loadPostStats);
+            document.addEventListener("astro:page-load", () => onUmamiReady(loadPostStats));
           }
         </script>
       )

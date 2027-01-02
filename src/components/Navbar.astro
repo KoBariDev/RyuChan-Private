@@ -9,7 +9,10 @@ import { getAllPosts } from "@/lib/blogUtils";
 import { SITE_TITLE, SITE_MENU, USER_AVATAR, SITE_TITLE_IMAGE, SITE_TITLE_TYPE, t } from "../config";      
       
 // Get current path to determine active link      
-const currentPath = Astro.url.pathname;      
+const currentPath = Astro.url.pathname;
+
+// 统计看板链接：优先配置的 dashboardUrl，为空回退 Umami 分享页
+const dashboardUrl = umamiConfig.dashboardUrl || (umamiConfig.shareId ? `${umamiConfig.baseUrl}/share/${umamiConfig.shareId}` : "");      
       
 // Type safely process SITE_MENU before rendering      
 type SubMenuItem = {      
@@ -32,6 +35,11 @@ type MenuItem = {
 // Ensure the menu is properly typed      
 const typedMenu = SITE_MENU as MenuItem[];
 const postCount = (await getAllPosts()).length;
+// 数字缩写与侧栏统计一致：21409 -> 21.4k，<1000 原样
+const formatCount = (n: number) =>
+  n < 1000 ? String(n) : n < 1000000
+    ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k"
+    : (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
 const socialHref = (icon: any) => {
   let href = icon.href;
   const isMail = icon.svg.includes("mail") || (icon.svg.includes("at-line") && !icon.svg.includes("wechat"));
@@ -250,9 +258,17 @@ const isActivePath = (href: string) => currentPath === href || (href !== "/" && 
 
 <!-- 底部 Dock 布局（桌面 dock 模式 + 手机 rail/dock 模式） -->
 <div class="rail-stats-pop" data-rail-stats-pop hidden>
-  <div><b>{postCount}</b><span>{t("common.posts")}</span></div>
-  <div><b data-rail-views>-</b><span>{t("common.views")}</span></div>
-  <div><b data-rail-visitors>-</b><span>{t("common.visitors")}</span></div>
+  <div class="rail-stats-row">
+    <div><b>{formatCount(postCount)}</b><span>{t("common.posts")}</span></div>
+    <div><b data-rail-views>-</b><span>{t("common.views")}</span></div>
+    <div><b data-rail-visitors>-</b><span>{t("common.visitors")}</span></div>
+  </div>
+  {umamiConfig.enable && dashboardUrl && (
+    <a class="rail-stats-dashboard" href={dashboardUrl} target="_blank" rel="noopener">
+      {t("nav.viewDashboard")}
+      <Icon name="lucide:arrow-up-right" class="w-3.5 h-3.5" />
+    </a>
+  )}
 </div>
 <nav id="navbar-dock" transition:persist="navbar-dock" class="dock-nav" aria-label={t("nav.bottomNav")}>
   <a href="/" class:list={["dock-item", currentPath === "/" && "on"]}>
