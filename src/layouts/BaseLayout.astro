@@ -79,7 +79,7 @@ const defaultThemeName = defaultIsDark ? SITE_THEME.dark : SITE_THEME.light;
     }
     {
       umamiConfig.enable && (
-        <script is:inline defer src="/js/umami-share.js?v=3"></script>
+        <script is:inline defer src="/js/umami-share.js?v=4"></script>
         <script define:vars={{ umamiConfig, viewsCountTpl: t("common.viewsCount"), visitorsCountTpl: t("common.visitorsCount") }} is:inline>
           // 文章卡阅读量：全局一份，一次批量请求拿全部路径的浏览量与访客数
           function onUmamiReady(fn) {
